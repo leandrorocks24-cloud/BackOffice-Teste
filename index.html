@@ -7297,18 +7297,66 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
     };
 
-    // Hook no handleSaveDemandForm para salvar ipProtocol, clientEmail e abrir script pós-abertura
+// Hook V44 no handleSaveDemandForm: salva Protocolo IP, E-mail e dispara abertura (Cliente + Parceiro)
     var _origHandleSaveDemandFormV42 = handleSaveDemandForm;
     handleSaveDemandForm = function(e) {
       var ipProto = document.getElementById('modalIpProtocolInput') ? document.getElementById('modalIpProtocolInput').value.trim() : '';
       var cEmail = document.getElementById('modalClientEmailInput') ? document.getElementById('modalClientEmailInput').value.trim() : '';
-      _origHandleSaveDemandFormV42(e);
+
+      // Segura o envio simples do V42 para enviarmos uma única vez com os gatilhos de e-mail
+      var _origSendMutation = sendMutationToSheet;
+      sendMutationToSheet = function() { return Promise.resolve(); };
+      try {
+        _origHandleSaveDemandFormV42(e);
+      } finally {
+        sendMutationToSheet = _origSendMutation;
+      }
+
       if (allTickets.length > 0 && document.getElementById('modalOverlay').style.display === 'none') {
         var newest = allTickets[0];
         newest.ipProtocol = ipProto;
         newest.clientEmail = cEmail;
         saveStoredTickets();
-        sendMutationToSheet('create', newest, false);
+
+        registerPendingOp('create', newest);
+        setSyncBadge('syncing', '⏳ Salvando e disparando e-mails...');
+
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'create',
+            id: newest.id,
+            ticket: newest,
+            sendOpeningEmails: true,
+            notifyClient: !!newest.clientEmail,
+            notifyPartner: true
+          })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(resp) {
+          if (resp && (resp.status === 'ok' || resp.status === 'created')) {
+            var k = getKnownSheetIds();
+            k[newest.id] = true;
+            saveKnownSheetIds(k);
+            confirmPendingOp(newest.id);
+            setSyncBadge('', '↻ ● Sincronizado');
+
+            if (resp.sentClient && resp.sentPartner) {
+              showToast('E-mails enviados ao Cliente e ao Parceiro!');
+            } else if (resp.sentPartner) {
+              showToast('Parceiro acionado por e-mail!');
+            } else if (resp.sentClient) {
+              showToast('Confirmação enviada ao Cliente!');
+            }
+          }
+        })
+        .catch(function(err) {
+          console.warn('Falha no envio inicial:', err);
+          setSyncBadge('offline', '↻ ● Pendente');
+        });
+
         openScriptModalForTicket(newest);
       }
     };
