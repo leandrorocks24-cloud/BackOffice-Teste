@@ -4725,17 +4725,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var ids = Object.keys(ops);
       if (ids.length === 0) return Promise.resolve();
 
-      var promises = ids.map(function(id) {
-        if (inFlightMutations[id]) {
-          return inFlightMutations[id];
-        }
+      // Envia UMA por vez (sequencial) para não estourar o LockService do Apps Script
+      var chain = Promise.resolve();
+      ids.forEach(function(id) {
         var op = ops[id];
-        if (!op.confirmed) {
+        if (!op || op.confirmed) return;
+        chain = chain.then(function() {
+          if (inFlightMutations[id]) return inFlightMutations[id];
           return sendMutationToSheet(op.action, op.ticket, true);
-        }
-        return Promise.resolve();
+        });
       });
-      return Promise.all(promises);
+      return chain;
     }
 
     function sendMutationToSheet(actionType, ticketData, isRetry) {
