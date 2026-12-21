@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>TruckPag Backoffice • Central Operacional & B.I. de SLA (TESTE)</title>
+  <style>
+    :root {
+      --tp-green: #00D659;
+      --tp-green-hover: #00bf4f;
+      --tp-green-subtle: rgba(0, 214, 89, 0.12);
+      --tp-green-border: rgba(0, 214, 89, 0.35);
+
+      --bg-base: #141518;
+      --bg-surface: #1E2024;
+      --bg-card: #25282E;
+      --bg-input: #181A1E;
+
+      --border-subtle: #30333C;
+      --border-focus: #00D659;
+
+      --text-main: #FFFFFF;
+      --text-muted: #9BA1B0;
+      --text-subtle: #686E7D;
+
+      --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-base); color: var(--text-main); font-size: 12.5px; line-height: 1.45; overflow-x: hidden; }
+
+    /* Topbar */
+    .topbar { background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); padding: 11px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--card-shadow); gap: 12px; flex-wrap: wrap; }
+    .brand-section { display: flex; align-items: center; gap: 12px; }
+    .brand-logo-text { font-size: 19px; font-weight: 900; letter-spacing: -0.5px; color: var(--tp-green); display: flex; align-items: center; gap: 4px; }
+    .brand-logo-text span { color: #fff; font-weight: 400; font-size: 13px; margin-left: 8px; border-left: 1px solid var(--border-subtle); padding-left: 10px; }
+
+    .nav-tabs { display: flex; background: var(--bg-input); padding: 3px; border-radius: 6px; gap: 4px; border: 1px solid var(--border-subtle); }
+    .tab-btn { padding: 6px 14px; border: none; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: all 0.15s; }
+    .tab-btn.active { background: var(--bg-card); color: var(--tp-green); font-weight: 700; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .operator-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 4px 9px; font-size: 11.5px; color: var(--text-muted); }
+    .operator-pill select { background: transparent; border: none; color: #fff; font-weight: 800; font-size: 11.5px; outline: none; cursor: pointer; }
+    .operator-pill select option { background: var(--bg-surface); color: #fff; }
+
+    .sync-status { font-size: 11px; font-weight: 700; color: var(--tp-green); display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 5px; background: var(--tp-green-subtle); border: 1px solid var(--tp-green-border); cursor: pointer; transition: all 0.15s; user-select: none; }
+    .sync-status:hover { background: rgba(0, 214, 89, 0.2); }
+    .sync-status.syncing { color: #FBBF24; background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.35); }
+    .sync-status.offline { color: #F87171; background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.35); }
+
+    .btn-action { padding: 6px 13px; font-size: 12px; font-weight: 700; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
+    .btn-action:hover { border-color: var(--text-subtle); }
+    .btn-action.primary { background: var(--tp-green); color: #0E1013; border: none; font-weight: 800; }
+    .btn-action.primary:hover { background: var(--tp-green-hover); }
+
+    .main-wrapper { max-width: 1440px; margin: 0 auto; padding: 18px 24px; }
+
+    /* Filtros */
+    .filter-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 11px 16px; margin-bottom: 16px; box-shadow: var(--card-shadow); }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .filter-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-label { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .input-compact { padding: 6px 10px; font-size: 11.5px; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-main); outline: none; }
+    .input-compact:focus { border-color: var(--border-focus); }
+    .btn-clear-filters { padding: 6px 12px; font-size: 11.5px; font-weight: 700; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-muted); cursor: pointer; }
+    .btn-clear-filters:hover { color: #fff; border-color: var(--text-subtle); }
+
+    /* KPI Strip (Régua Semafórica) */
+    .kpi-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 22px; }
+    @media (max-width: 1024px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 11px 14px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--card-shadow); transition: all 0.15s; }
+    .kpi-box.clickable { cursor: pointer; }
+    .kpi-box.clickable:hover { border-color: var(--border-focus); }
+    .kpi-box.active-green { border-color: var(--tp-green); background: rgba(0, 214, 89, 0.08); }
+    .kpi-box.active-amber { border-color: #F59E0B; background: rgba(245, 158, 11, 0.09); }
+    .kpi-box.active-red { border-color: #EF4444; background: rgba(239, 68, 68, 0.09); }
+    .kpi-box.active-blue { border-color: #38BDF8; background: rgba(56, 189, 248, 0.09); }
+    .kpi-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 20px; font-weight: 900; color: #fff; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 10.5px; color: var(--text-subtle); margin-top: 2px; }
+
+    /* Colunas Em Aberto */
+    .in-progress-section { margin-bottom: 24px; }
+    .section-title-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .section-title-bar h2 { font-size: 14px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+    .product-columns-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 950px) { .product-columns-grid { grid-template-columns: 1fr; } }
+
+    .product-column { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 220px; }
+    .product-column-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .col-count-badge { font-size: 11px; padding: 2px 8px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: #fff; font-weight: 800; }
+    .column-cards-list { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+    /* Card Dinâmico */
+    .progress-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 12px 14px; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 6px; border-left: 4px solid var(--border-subtle); }
+    .progress-card:hover { transform: translateY(-2px); border-color: var(--border-focus); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+
+    .card-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-client-title { font-weight: 800; font-size: 13.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-agent-pill { font-size: 10px; font-weight: 700; color: var(--text-muted); background: var(--bg-input); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border-subtle); flex-shrink: 0; }
+    .card-solicitation-line { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .card-solicitation-line strong { color: #E2E8F0; }
+
+    .card-badges-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .tag-pill { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px; }
+    .tag-proto { background: rgba(56, 189, 248, 0.12); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.3); font-family: monospace; }
+    .tag-wait { background: rgba(168, 85, 247, 0.15); color: #D8B4FE; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .tag-stale { background: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .tag-sched { background: rgba(56, 189, 248, 0.14); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-sched.late { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.4); }
+
+    .timers-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-input); border-radius: 5px; padding: 7px 10px; margin-top: 2px; border: 1px solid var(--border-subtle); }
+    .timer-item { display: flex; flex-direction: column; }
+    .timer-label { font-size: 9.5px; font-weight: 700; color: var(--text-subtle); text-transform: uppercase; }
+    .timer-val { font-size: 11.5px; font-weight: 800; color: #fff; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    .aging-bar-track { width: 100%; height: 4px; background: var(--bg-input); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+    .aging-bar-fill { height: 100%; border-radius: 3px; }
+
+    /* Tabela Finalizados */
+    .table-card { background: var(--bg-surface); border: 1px solid rgba(0, 214, 89, 0.25); border-radius: 8px; overflow: hidden; box-shadow: var(--card-shadow); }
+    .table-card-header { padding: 12px 16px; background: rgba(0, 214, 89, 0.08); border-bottom: 1px solid rgba(0, 214, 89, 0.2); display: flex; justify-content: space-between; align-items: center; }
+    .table-card-header h3 { font-size: 12.5px; font-weight: 800; color: var(--tp-green); display: flex; align-items: center; gap: 6px; }
+    table.dense-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    table.dense-table thead tr { background: var(--bg-input); border-bottom: 1px solid var(--border-subtle); }
+    table.dense-table th { padding: 10px 14px; font-weight: 800; color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    table.dense-table td { padding: 10px 14px; border-bottom: 1px solid rgba(0, 214, 89, 0.12); vertical-align: middle; }
+    table.dense-table tbody tr { cursor: pointer; transition: background 0.15s; background: rgba(0, 214, 89, 0.045); border-left: 3px solid rgba(0, 214, 89, 0.5); }
+    table.dense-table tbody tr:hover { background: rgba(0, 214, 89, 0.11); }
+    .btn-row-delete { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 4px 10px; font-size: 10.5px; font-weight: 700; border-radius: 4px; cursor: pointer; }
+    .btn-row-delete:hover { background: rgba(239, 68, 68, 0.25); }
+
+    /* Relatório Gerencial B.I. */
+    .sla-report-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .sla-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 18px 20px; box-shadow: var(--card-shadow); }
+    .sla-card.col-12 { grid-column: span 12; }
+    .sla-card.col-6 { grid-column: span 6; }
+    @media (max-width: 900px) { .sla-card.col-6 { grid-column: span 12; } }
+
+    .headline-box { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .action-headline { font-size: 14px; font-weight: 800; color: #fff; }
+    .action-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .gradient-legend { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--text-muted); background: var(--bg-input); padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border-subtle); }
+    .gradient-bar-sample { width: 70px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #00D659 0%, #F59E0B 50%, #EF4444 100%); }
+    .sla-pill-gradient { display: inline-flex; align-items: center; justify-content: center; padding: 3px 9px; border-radius: 4px; font-weight: 800; font-family: monospace; font-size: 11.5px; min-width: 68px; }
+    .mini-track { width: 100%; height: 7px; background: var(--bg-input); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .mini-fill { height: 100%; border-radius: 4px; }
+    .chart-bar-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 11.5px; }
+    .bar-label { width: 220px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #E2E8F0; }
+    .bar-track { flex: 1; height: 16px; background: var(--bg-input); border-radius: 3px; overflow: hidden; display: flex; align-items: center; }
+    .bar-fill { height: 100%; border-radius: 3px; }
+    .bar-value { width: 65px; text-align: right; font-weight: 800; font-family: monospace; color: #fff; font-size: 11px; }
+    .exec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .exec-table th { background: var(--bg-input); padding: 9px 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; font-size: 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    .exec-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    .exec-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    /* Drawer Lateral */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 200; display: none; justify-content: flex-end; backdrop-filter: blur(2px); }
+    .drawer-content { width: 520px; max-width: 95vw; background: var(--bg-surface); height: 100vh; border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.5); }
+    .drawer-header { padding: 18px 22px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: flex-start; background: var(--bg-card); }
+    .drawer-header-left { flex: 1; }
+    .drawer-client-title { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.2; word-break: break-word; }
+    .drawer-meta-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+    .badge-product { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; background: var(--bg-input); border: 1px solid var(--border-subtle); color: #fff; }
+    .badge-solicitation { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; background: var(--tp-green-subtle); color: var(--tp-green); border: 1px solid var(--tp-green-border); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+
+    .contact-clean-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .contact-clean-label { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+    .contact-clean-phone { font-size: 14px; font-weight: 800; color: #fff; font-family: monospace; margin-top: 1px; }
+    .btn-copy-clean { padding: 5px 11px; font-size: 11px; font-weight: 700; border-radius: 4px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: #fff; cursor: pointer; transition: all 0.15s; }
+    .btn-copy-clean:hover { border-color: var(--tp-green); color: var(--tp-green); }
+
+    .quick-ops-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-quick-op { padding: 7px 10px; font-size: 11px; font-weight: 700; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: #E2E8F0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.15s; }
+    .btn-quick-op:hover { border-color: var(--tp-green); color: var(--tp-green); background: var(--tp-green-subtle); }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+    .detail-cell { background: var(--bg-card); border-radius: 6px; padding: 9px 12px; border: 1px solid var(--border-subtle); }
+    .detail-cell.full { grid-column: span 2; }
+    .detail-cell-label { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+    .detail-cell-val { font-weight: 700; color: #fff; margin-top: 3px; word-break: break-word; }
+    .complementary-text { background: var(--bg-input); border-radius: 6px; padding: 10px 12px; border: 1px solid var(--border-subtle); color: #E2E8F0; font-size: 12px; white-space: pre-wrap; line-height: 1.45; }
+
+    .drawer-edit-form { display: none; flex-direction: column; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-focus); border-radius: 8px; padding: 14px; }
+    .edit-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .edit-label { font-size: 10.5px; font-weight: 800; color: #E2E8F0; margin-bottom: 3px; display: block; }
+    .edit-input, .edit-select, .edit-textarea { width: 100%; padding: 7px 10px; font-size: 12px; border-radius: 4px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: #fff; outline: none; }
+    .edit-input:focus, .edit-select:focus, .edit-textarea:focus { border-color: var(--border-focus); }
+
+    .checkbox-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #E2E8F0; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 6px 10px; cursor: pointer; user-select: none; }
+    .checkbox-pill input { accent-color: var(--tp-green); cursor: pointer; }
+
+    .pareceres-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; }
+    .pareceres-header { font-size: 12px; font-weight: 800; color: #fff; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; margin-bottom: 10px; }
+    .pareceres-step { margin-bottom: 10px; font-size: 11.5px; }
+    .step-time { font-size: 10.5px; color: var(--text-muted); font-family: monospace; font-weight: 600; }
+    .step-title { font-weight: 800; color: #fff; margin-top: 1px; }
+    .step-desc { color: var(--text-muted); font-size: 11px; margin-top: 1px; }
+    .sla-final-highlight { background: var(--tp-green-subtle); border: 1px solid var(--tp-green-border); color: var(--tp-green); border-radius: 6px; padding: 10px 14px; font-size: 12px; font-weight: 800; text-align: center; }
+
+    /* Modais */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); z-index: 300; display: none; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+    .modal-card { width: 570px; max-width: 95%; max-height: 92vh; overflow-y: auto; background: var(--bg-surface); border-radius: 8px; border: 1px solid var(--border-subtle); box-shadow: 0 20px 30px rgba(0,0,0,0.6); }
+    .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); position: sticky; top: 0; z-index: 2; }
+    .modal-head h2 { font-size: 14.5px; font-weight: 800; color: #fff; }
+    .modal-form { padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .form-col-full { grid-column: span 2; }
+    .field-label { font-size: 11px; font-weight: 800; color: #E2E8F0; margin-bottom: 4px; display: block; }
+    .field-input, .field-select, .field-textarea { width: 100%; padding: 8px 10px; font-size: 12px; border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: #fff; outline: none; }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--border-focus); }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 22px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast-msg { background: #1E2024; color: #fff; border: 1px solid var(--tp-green); border-left: 4px solid var(--tp-green); padding: 10px 16px; border-radius: 6px; font-size: 12px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(10px); transition: all 0.22s ease; }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+    .toast-msg.warn { border-color: #F59E0B; border-left-color: #F59E0B; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand-section">
+      <div class="brand-logo-text">
+        truckpag <span>Backoffice Demandas (TESTE)</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" id="btnTabRecords" onclick="switchMainTab('records')">
+        Fila Operacional & Registros
+      </button>
+      <button class="tab-btn" id="btnTabReport" onclick="switchMainTab('report')">
+        Relatório Gerencial (B.I. SLA)
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="operator-pill" title="Sessão atual (preenchimento automático)">
+        <span>👤 Operador:</span>
+        <select id="activeOperatorSelect" onchange="handleActiveOperatorChange()"></select>
+      </div>
+      <span class="sync-status" id="syncStatusIndicator" onclick="manualSyncNow()" title="Clique para sincronizar agora">
+        ↻ ● Sincronizado
+      </span>
+      <button class="btn-action" onclick="exportArchivedCSV()" title="Exportar demandas finalizadas em CSV">
+        Exportar Finalizadas
+      </button>
+      <button class="btn-action primary" onclick="openNewModal()">
+        + Nova Demanda
+      </button>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <!-- TELA 1: FILA OPERACIONAL -->
+    <div id="viewPaneRecords">
+
+      <!-- FILTROS NO TOPO -->
+      <div class="filter-panel">
+        <div class="filter-row">
+          <div class="filter-items">
+            <span class="filter-label">Filtros da Fila:</span>
+            <select class="input-compact" id="filterMonthSelect" onchange="renderAll()">
+              <option value="" selected>Mês: Todos</option>
+              <option value="12-2026">Mês: 12-2026 (Vigente)</option>
+              <option value="11-2026">Mês: 11-2026</option>
+              <option value="10-2026">Mês: 10-2026</option>
+              <option value="09-2026">Mês: 09-2026</option>
+              <option value="08-2026">Mês: 08-2026</option>
+              <option value="07-2026">Mês: 07-2026</option>
+            </select>
+            <select class="input-compact" id="filterAgentSelect" onchange="renderAll()">
+              <option value="">Agente: Todos</option>
+            </select>
+            <select class="input-compact" id="filterProductSelect" onchange="renderAll()">
+              <option value="">Produto: Todos</option>
+              <option value="PEDÁGIO">Pedágio</option>
+              <option value="ABASTECIMENTO">Abastecimento</option>
+              <option value="MANUTENÇÃO">Manutenção</option>
+            </select>
+            <select class="input-compact" id="filterServiceSelect" onchange="renderAll()">
+              <option value="">Solicitação: Todas</option>
+              <option value="Contestação">Contestação</option>
+              <option value="Chamado T.I">Chamado T.I</option>
+              <option value="Isenção">Isenção</option>
+              <option value="Logistica">Logística</option>
+              <option value="Cancelamento">Cancelamento</option>
+              <option value="Cobrança fora da TAG">Cobrança fora da TAG</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <select class="input-compact" id="filterThirdSelect" onchange="renderAll()">
+              <option value="">Terceiro: Todos</option>
+              <option value="MoveMais">MoveMais</option>
+              <option value="T.I">T.I</option>
+              <option value="Financeiro">Financeiro</option>
+              <option value="Cadastro">Cadastro</option>
+            </select>
+            <button type="button" class="btn-clear-filters" onclick="clearFilters()">
+              Limpar Filtros
+            </button>
+          </div>
+          <input type="text" class="input-compact" id="searchInput" placeholder="Buscar cliente, protocolo IP, DAF..." style="width:240px;" onkeyup="renderAll()" />
+        </div>
+      </div>
+
+      <!-- KPIS DINÂMICOS (RÉGUA SEMAFÓRICA DE SLA + AGENDAMENTOS) -->
+      <div class="kpi-strip">
+        <div class="kpi-box clickable" id="kpiAllOpenBox" onclick="setSeverityFilter('all')">
+          <span class="kpi-title">Total em Aberto</span>
+          <span class="kpi-value" id="kpiTotalOpen">0</span>
+          <span class="kpi-sub">Ordenados por % do SLA</span>
+        </div>
+        <div class="kpi-box clickable" id="kpiGreenBox" onclick="setSeverityFilter('green')">
+          <span class="kpi-title">Fluxo Normal (Verdes)</span>
+          <span class="kpi-value" style="color:var(--tp-green);" id="kpiGreenCount">0</span>
+          <span class="kpi-sub">0% a 65% do SLA médio</span>
+        </div>
+        <div class="kpi-box clickable" id="kpiAmberBox" onclick="setSeverityFilter('amber')">
+          <span class="kpi-title">Atenção / Cobrar (Amarelos)</span>
+          <span class="kpi-value" style="color:#F59E0B;" id="kpiAmberCount">0</span>
+          <span class="kpi-sub">66% a 95% do SLA médio</span>
+        </div>
+        <div class="kpi-box clickable" id="kpiRedBox" onclick="setSeverityFilter('red')">
+          <span class="kpi-title">Críticos / No Limite</span>
+          <span class="kpi-value" style="color:#EF4444;" id="kpiRedCount">0</span>
+          <span class="kpi-sub">≥95% do SLA ou vencido</span>
+        </div>
+        <div class="kpi-box clickable" id="kpiSchedBox" onclick="setSeverityFilter('scheduled')">
+          <span class="kpi-title">Agendados Hoje / Vencidos</span>
+          <span class="kpi-value" style="color:#38BDF8;" id="kpiSchedCount">0</span>
+          <span class="kpi-sub">Lembretes / Isenções</span>
+        </div>
+      </div>
+
+      <!-- DEMANDAS EM ABERTO: 3 COLUNAS -->
+      <section class="in-progress-section">
+        <div class="section-title-bar">
+          <h2>
+            Demandas Em Aberto por Produto
+            <span style="font-size:11px; color:var(--text-muted); font-weight:normal;" id="inProgressCountLabel"></span>
+          </h2>
+          <div class="gradient-legend">
+            <span>Verde (&lt;65%)</span>
+            <div class="gradient-bar-sample"></div>
+            <span>Crítico (≥95%)</span>
+          </div>
+        </div>
+
+        <div class="product-columns-grid">
+          <div class="product-column">
+            <div class="product-column-head" style="color:#D97706;">
+              Abastecimento
+              <span class="col-count-badge" id="countColAbast">0</span>
+            </div>
+            <div class="column-cards-list" id="colCardsAbast"></div>
+          </div>
+
+          <div class="product-column">
+            <div class="product-column-head" style="color:#38BDF8;">
+              Pedágio
+              <span class="col-count-badge" id="countColPed">0</span>
+            </div>
+            <div class="column-cards-list" id="colCardsPed"></div>
+          </div>
+
+          <div class="product-column">
+            <div class="product-column-head" style="color:var(--tp-green);">
+              Manutenção
+              <span class="col-count-badge" id="countColManut">0</span>
+            </div>
+            <div class="column-cards-list" id="colCardsManut"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTÓRICO FINALIZADOS -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>✓ Histórico de Demandas Finalizadas (Concluídas)</h3>
+          <span style="font-size:11px; color:#A7F3D0; font-weight:700;" id="finalizedCountLabel">0 demandas finalizadas</span>
+        </div>
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th id="thMonthOrDate">Mês / Abertura</th>
+              <th>Conclusão</th>
+              <th>Protocolo IP</th>
+              <th>Cliente / Transportadora</th>
+              <th>Produto</th>
+              <th>Solicitação</th>
+              <th>Terceiro</th>
+              <th>SLA Final</th>
+              <th>Agente</th>
+              <th style="text-align:center;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TELA 2: RELATÓRIO GERENCIAL DE B.I. -->
+    <div id="viewPaneReport" style="display:none;">
+      <div class="sla-report-grid">
+        <div class="sla-card col-6">
+          <div class="headline-box">
+            <div>
+              <div class="action-headline">SLA Médio por Produto (Tempo Real)</div>
+              <div class="action-sub">Chamados marcados como [Aguardando Cliente] não distorcem a média</div>
+            </div>
+          </div>
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Concluídos</th>
+                <th>SLA Médio</th>
+                <th>Mediana</th>
+              </tr>
+            </thead>
+            <tbody id="productSlaTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="sla-card col-6">
+          <div class="headline-box">
+            <div>
+              <div class="action-headline">Acompanhamento Dinâmico de SLA Operacional</div>
+              <div class="action-sub">Médias reais apuradas por categoria</div>
+            </div>
+          </div>
+          <div id="chartBarsContainer"></div>
+        </div>
+
+        <div class="sla-card col-12">
+          <div class="headline-box" style="margin-bottom:8px;">
+            <div>
+              <div class="action-headline">Parceiros Externos vs. Setores Internos</div>
+              <div class="action-sub">Referência executiva de tempo médio de tratativa</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+            <div style="background:var(--bg-card); padding:16px 20px; border-radius:6px; border:1px solid var(--border-subtle); border-left:4px solid #EF4444;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:800; font-size:13px; color:#fff;">Parceiros Externos - Média</span>
+                <span style="color:#EF4444; font-size:16px; font-weight:900;" id="slaExternoMedia">-</span>
+              </div>
+            </div>
+            <div style="background:var(--bg-card); padding:16px 20px; border-radius:6px; border:1px solid var(--border-subtle); border-left:4px solid var(--tp-green);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:800; font-size:13px; color:#fff;">Setores Internos - Média</span>
+                <span style="color:var(--tp-green); font-size:16px; font-weight:900;" id="slaInternoMedia">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sla-card col-12">
+          <div class="headline-box">
+            <div>
+              <div class="action-headline">Matriz Consolidada de SLA por Solicitação & Responsável</div>
+              <div class="action-sub">Base de cálculo da régua dinâmica dos cards abertos</div>
+            </div>
+            <div class="gradient-legend">
+              <span>Ágil (≤5d)</span>
+              <div class="gradient-bar-sample"></div>
+              <span>Crítico (≥15d)</span>
+            </div>
+          </div>
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>Segmento / Solicitação Especificada</th>
+                <th>Terceiro Responsável</th>
+                <th>Volume</th>
+                <th style="width:170px;">SLA Médio (Semáforo)</th>
+                <th>Mediana</th>
+              </tr>
+            </thead>
+            <tbody id="partnerMatrixTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- DRAWER LATERAL -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer(event)">
+    <div class="drawer-content" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <div class="drawer-header-left">
+          <div class="drawer-client-title" id="drawerClientTitle">Cliente</div>
+          <div class="drawer-meta-badges">
+            <span class="badge-product" id="drawerProductBadge">PRODUTO</span>
+            <span class="badge-solicitation" id="drawerSolicitationBadge">SOLICITAÇÃO</span>
+            <span class="tag-pill tag-proto" id="drawerProtoBadge" style="display:none;">IP: -</span>
+          </div>
+        </div>
+        <button onclick="closeDrawerDirect()" title="Fechar (ESC)" style="border:none; background:none; cursor:pointer; font-size:18px; color:var(--text-muted); padding:4px;">✖</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="contact-clean-box">
+          <div>
+            <div class="contact-clean-label">Telefone de Retorno</div>
+            <div class="contact-clean-phone" id="drawerPhoneDisplay">-</div>
+          </div>
+          <button class="btn-copy-clean" onclick="copyDrawerPhone()">Copiar Número</button>
+        </div>
+
+        <!-- Ações Rápidas de Mensageria -->
+        <div class="quick-ops-strip" id="drawerQuickOpsStrip">
+          <button type="button" class="btn-quick-op" onclick="copyOpeningScriptFromDrawer()">
+            💬 Msg Abertura (Cliente)
+          </button>
+          <button type="button" class="btn-quick-op" onclick="copyPartnerFollowupScript()">
+            📨 Cobrança p/ Parceiro
+          </button>
+        </div>
+
+        <!-- Ações Principais -->
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action primary" id="btnCompleteTicket" style="flex:1; justify-content:center; padding:10px;" onclick="openCompleteModal()">
+            ✓ Finalizar Demanda
+          </button>
+          <button class="btn-action" id="btnToggleEdit" style="padding:10px 14px;" onclick="toggleEditDrawerForm()">
+            Editar
+          </button>
+          <button class="btn-action" id="btnDeleteTicket" style="background:rgba(239,68,68,0.15); color:#F87171; border-color:rgba(239,68,68,0.3); padding:10px 14px;" onclick="deleteSelectedTicket()">
+            Excluir
+          </button>
+        </div>
+
+        <!-- FORMULÁRIO DE EDIÇÃO -->
+        <form class="drawer-edit-form" id="drawerEditForm" onsubmit="handleSaveDrawerEdit(event)">
+          <div style="font-weight:800; font-size:12px; color:var(--tp-green); border-bottom:1px solid var(--border-subtle); padding-bottom:6px;">
+            Editar Demanda
+          </div>
+          <div>
+            <label class="edit-label">Cliente / Transportadora *</label>
+            <input class="edit-input" type="text" id="editDrawerClient" required />
+          </div>
+          <div class="edit-grid-2">
+            <div>
+              <label class="edit-label">Protocolo IP</label>
+              <input class="edit-input" type="text" id="editDrawerIpProtocol" placeholder="Ex.: 2026123456" />
+            </div>
+            <div>
+              <label class="edit-label">E-mail do Cliente (Opcional)</label>
+              <input class="edit-input" type="email" id="editDrawerClientEmail" placeholder="cliente@empresa.com.br" />
+            </div>
+          </div>
+          <div class="edit-grid-2">
+            <div>
+              <label class="edit-label">Produto</label>
+              <select class="edit-select" id="editDrawerProduct" onchange="onEditDrawerProductChange()">
+                <option value="PEDÁGIO">Pedágio</option>
+                <option value="MANUTENÇÃO">Manutenção</option>
+                <option value="ABASTECIMENTO">Abastecimento</option>
+              </select>
+            </div>
+            <div>
+              <label class="edit-label">Solicitação</label>
+              <select class="edit-select" id="editDrawerSolicitacao" onchange="onEditDrawerSolicitacaoChange()"></select>
+            </div>
+          </div>
+          <div class="edit-grid-2">
+            <div>
+              <label class="edit-label">Telefone / Contato</label>
+              <input class="edit-input" type="text" id="editDrawerContact" />
+            </div>
+            <div>
+              <label class="edit-label">Agente</label>
+              <select class="edit-select" id="editDrawerOperator"></select>
+            </div>
+          </div>
+          <div class="edit-grid-2">
+            <div>
+              <label class="edit-label">Terceiro / Setor</label>
+              <select class="edit-select" id="editDrawerTerceiro">
+                <option value="MoveMais">MoveMais</option>
+                <option value="ConnectCar">ConnectCar</option>
+                <option value="Financeiro">Financeiro</option>
+                <option value="T.I">T.I</option>
+                <option value="Cadastro">Cadastro</option>
+              </select>
+            </div>
+            <div>
+              <label class="edit-label">Agendar Retorno / Lembrete (Opcional)</label>
+              <input class="edit-input" type="date" id="editDrawerReturnDate" />
+            </div>
+          </div>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="editDrawerWaitingClient" />
+            <span>[Aguardando Cliente] — não distorcer SLA do parceiro no B.I.</span>
+          </label>
+          <div id="editDrawerDafGroup" style="display:none;" class="edit-grid-2">
+            <div>
+              <label class="edit-label" style="color:var(--tp-green);">Casa DAF</label>
+              <select class="edit-select" id="editDrawerDafRede" onchange="onEditDrawerDafChange()">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+            <div>
+              <label class="edit-label" style="color:var(--tp-green);">Município DAF</label>
+              <select class="edit-select" id="editDrawerDafMuni">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+          </div>
+          <div id="editDrawerLinkGroup" style="display:none;">
+            <label class="edit-label" id="editDrawerLinkLabel" style="color:#818CF8;">Link do E-mail / Chamado *</label>
+            <input class="edit-input" type="url" id="editDrawerLink" placeholder="https://..." />
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label class="edit-label" style="margin:0;" id="editDrawerDescLabel">Informações Complementares / Pareceres</label>
+              <button type="button" onclick="appendTimestampedNote()" style="background:var(--bg-input); color:var(--tp-green); border:1px solid var(--tp-green-border); border-radius:4px; padding:2px 7px; font-size:10px; font-weight:700; cursor:pointer;">
+                + Carimbo Data/Hora
+              </button>
+            </div>
+            <textarea class="edit-textarea" id="editDrawerDescription" rows="5"></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn-action" onclick="toggleEditDrawerForm()">Cancelar</button>
+            <button type="submit" class="btn-action primary">Salvar Alterações</button>
+          </div>
+        </form>
+
+        <!-- GRID DE DETALHES -->
+        <div class="detail-grid" id="drawerDetailGrid">
+          <div class="detail-cell">
+            <div class="detail-cell-label">Status</div>
+            <div class="detail-cell-val" id="drawerStatusVal">-</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-cell-label">Agente Responsável</div>
+            <div class="detail-cell-val" id="drawerAgentVal">-</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-cell-label">Terceiro / Setor</div>
+            <div class="detail-cell-val" style="color:#38BDF8;" id="drawerThirdVal">-</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-cell-label">E-mail do Cliente</div>
+            <div class="detail-cell-val" style="font-size:11.5px;" id="drawerEmailVal">-</div>
+          </div>
+          <div class="detail-cell full" id="drawerDafCell" style="display:none;">
+            <div class="detail-cell-label">Concessionária DAF & Município</div>
+            <div class="detail-cell-val" id="drawerDafVal">-</div>
+          </div>
+          <div class="detail-cell full" id="drawerBitrixCell" style="display:none;">
+            <div class="detail-cell-label" id="drawerBitrixLabel">Link (E-mail/Chamado)</div>
+            <div class="detail-cell-val">
+              <a href="#" target="_blank" rel="noreferrer" style="color:#818CF8; font-weight:800;" id="drawerBitrixLink">
+                Acessar Referência ↗
+              </a>
+            </div>
+          </div>
+          <div class="detail-cell full">
+            <div class="detail-cell-label">Informações Complementares (Uso Interno)</div>
+            <div class="complementary-text" id="drawerDescVal">-</div>
+          </div>
+        </div>
+
+        <div class="pareceres-box">
+          <div class="pareceres-header">Histórico & Pareceres</div>
+          <div class="pareceres-step">
+            <div class="step-time" id="step1Time">-</div>
+            <div class="step-title">Demanda Aberta</div>
+            <div class="step-desc">Recebida e encaminhada para tratativa.</div>
+          </div>
+          <div class="pareceres-step">
+            <div class="step-time" id="step2Time">-</div>
+            <div class="step-title" id="step2Title">Acionado Terceiro</div>
+            <div class="step-desc" id="step2Desc">Aguardando retorno.</div>
+          </div>
+          <div class="pareceres-step" id="step3Container" style="display:none; border-top:1px dashed var(--border-subtle); padding-top:8px;">
+            <div class="step-time" id="step3Time">-</div>
+            <div class="step-title" style="color:var(--tp-green);">Retorno Prestado ao Cliente</div>
+            <div class="step-desc" id="step3Desc">Resolução comunicada.</div>
+          </div>
+        </div>
+
+        <div class="sla-final-highlight" id="slaFinalHighlight" style="display:none;">-</div>
+
+        <div id="drawerProgressClocks" style="background:var(--bg-card); padding:10px 14px; border-radius:6px; border:1px solid var(--border-subtle); font-size:11.5px;">
+          <div style="font-weight:800; margin-bottom:3px; color:#fff;">Acompanhamento Dinâmico</div>
+          <div id="drawerClockElapsed" style="font-weight:800;">-</div>
+          <div id="drawerClockSlaPct" style="color:var(--text-muted); font-size:11px; margin-top:2px;">-</div>
+          <div id="drawerClockSched" style="color:#7DD3FC; font-weight:700; margin-top:3px; display:none;">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVA DEMANDA -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalDirect(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Nova Demanda (Pós-Atendimento IP)</h2>
+        <button onclick="closeModalDirect(null)" title="Fechar (ESC)" style="border:none; background:none; cursor:pointer; font-size:18px; color:var(--text-muted);">✖</button>
+      </div>
+      <form class="modal-form" id="newDemandForm" onsubmit="handleSaveDemandForm(event)">
+        <div class="form-col-full">
+          <label class="field-label">Cliente / Transportadora *</label>
+          <input class="field-input" type="text" name="client" required placeholder="Razão social ou nome do cliente" />
+        </div>
+        <div>
+          <label class="field-label">Protocolo IP (Único do cliente)</label>
+          <input class="field-input" type="text" name="ipProtocol" placeholder="Ex.: 2026123456" />
+        </div>
+        <div>
+          <label class="field-label">E-mail do Cliente (Opcional)</label>
+          <input class="field-input" type="email" name="clientEmail" placeholder="cliente@empresa.com.br" />
+        </div>
+        <div>
+          <label class="field-label">Telefone para Retorno *</label>
+          <input class="field-input" type="text" name="contact" required placeholder="(00) 00000-0000" />
+        </div>
+        <div>
+          <label class="field-label">Agente Responsável</label>
+          <select class="field-select" id="modalOperatorSelect" name="operator"></select>
+        </div>
+        <div>
+          <label class="field-label">Produto *</label>
+          <select class="field-select" id="modalProductSelect" name="product" onchange="onModalProductChange()">
+            <option value="PEDÁGIO">Pedágio</option>
+            <option value="MANUTENÇÃO">Manutenção</option>
+            <option value="ABASTECIMENTO">Abastecimento</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Solicitação *</label>
+          <select class="field-select" id="modalServiceSelect" name="solicitacao" onchange="onModalServiceChange()"></select>
+        </div>
+        <div class="form-col-full">
+          <label class="field-label">Terceiro / Setor *</label>
+          <select class="field-select" name="terceiro" id="modalTerceiroSelect" required>
+            <option value="MoveMais">MoveMais</option>
+            <option value="ConnectCar">ConnectCar</option>
+            <option value="Financeiro">Financeiro</option>
+            <option value="T.I">T.I</option>
+            <option value="Cadastro">Cadastro</option>
+          </select>
+        </div>
+        <div class="form-col-full" id="modalDafGroup" style="display:none; background:var(--tp-green-subtle); padding:10px; border-radius:6px; border:1px solid var(--tp-green-border);">
+          <div style="font-weight:800; color:var(--tp-green); font-size:11px; margin-bottom:6px;">
+            Casa DAF & Município * (Obrigatório para Manutenção)
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div>
+              <label class="field-label" style="color:var(--tp-green);">Casa DAF *</label>
+              <select class="field-select" id="modalDafSelect" name="dafRede" onchange="onModalDafCasaChange()">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" style="color:var(--tp-green);">Município *</label>
+              <select class="field-select" id="modalDafMunicipioSelect" name="dafMunicipio">
+                <option value="">Selecione a Casa...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-col-full" id="modalLinkGroup" style="display:none; background:rgba(99,102,241,0.15); padding:8px 12px; border-radius:6px; border:1px solid rgba(99,102,241,0.35);">
+          <label class="field-label" id="modalLinkLabel" style="color:#A5B4FC;">Link do E-mail / Chamado *</label>
+          <input class="field-input" type="url" id="modalLinkInput" name="bitrixLink" placeholder="https://..." />
+        </div>
+        <div class="form-col-full" style="background:var(--bg-input); padding:10px; border-radius:6px; border:1px solid var(--border-subtle);">
+          <label class="field-label" style="color:#7DD3FC;">Agendar Retorno / Lembrete (Opcional — ideal para Isenções)</label>
+          <input class="field-input" type="date" name="returnDate" id="modalReturnDateInput" />
+          <div style="font-size:10.5px; color:var(--text-muted); margin-top:4px;" id="modalFeedbackText">
+            Deixe em branco para fluxo normal: a cor do card muda automaticamente conforme o tempo de SLA consumido.
+          </div>
+        </div>
+        <div class="form-col-full">
+          <label class="field-label" id="modalDescLabel">Informações Complementares (Uso Interno)</label>
+          <textarea class="field-textarea" name="desc" id="modalDescInput" rows="3" placeholder="Detalhes da demanda..."></textarea>
+        </div>
+        <div class="form-col-full" style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="btn-action" onclick="closeModalDirect(null)">Cancelar</button>
+          <button type="submit" class="btn-action primary">+ Planilhar Demanda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PÓS-ABERTURA (MENSAGEM PADRÃO P/ CLIENTE) -->
+  <div class="modal-overlay" id="scriptModalOverlay" onclick="closeScriptModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()" style="width:500px;">
+      <div class="modal-head">
+        <h2>✓ Demanda Registrada • Mensagem para o Cliente</h2>
+        <button onclick="closeScriptModalDirect()" style="border:none; background:none; cursor:pointer; font-size:18px; color:var(--text-muted);">✖</button>
+      </div>
+      <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px;">
+        <div style="font-size:12px; color:var(--text-muted);">
+          Copie o texto padronizado abaixo e envie para o cliente antes de encerrar o atendimento na IP:
+        </div>
+        <textarea class="field-textarea" id="scriptModalText" rows="6" readonly style="font-size:12.5px; line-height:1.5; border-color:var(--tp-green-border);"></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-action" onclick="closeScriptModalDirect()">Fechar</button>
+          <button type="button" class="btn-action primary" onclick="copyOpeningScriptFromModal()">📋 Copiar Mensagem</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAÇÃO DE CONCLUSÃO (+ E-MAIL OPCIONAL AO CLIENTE) -->
+  <div class="modal-overlay" id="completeModalOverlay" onclick="closeCompleteModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()" style="width:520px;">
+      <div class="modal-head">
+        <h2>✓ Finalizar Demanda</h2>
+        <button onclick="closeCompleteModalDirect()" style="border:none; background:none; cursor:pointer; font-size:18px; color:var(--text-muted);">✖</button>
+      </div>
+      <form style="padding:18px 20px; display:flex; flex-direction:column; gap:12px;" onsubmit="confirmCompleteTicket(event)">
+        <div>
+          <label class="field-label">E-mail do Cliente</label>
+          <input class="field-input" type="email" id="completeClientEmail" placeholder="cliente@empresa.com.br (opcional)" />
+        </div>
+        <div>
+          <label class="field-label">Parecer Final para o Cliente (limpo — não envia anotações internas)</label>
+          <textarea class="field-textarea" id="completeResolutionMsg" rows="4" placeholder="Ex.: Contestação acatada pela operadora e estorno confirmado na próxima fatura."></textarea>
+        </div>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="completeSendEmailCheck" />
+          <span>Enviar e-mail automático de conclusão para o cliente</span>
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="btn-action" onclick="closeCompleteModalDirect()">Cancelar</button>
+          <button type="submit" class="btn-action primary">Confirmar Finalização</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // URL do Google Apps Script da planilha de TESTE
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umgu5p9f8NxsGE8I5E1RIq2zS4MxIr8rGdsSbXJ4ofh29oSftVaCWaHswaQ/exec";
+    const STORAGE_KEY = "truckpag_demandas_test_v30";
+    const TOMBSTONE_KEY = "truckpag_deleted_tombstones_test_v30";
+    const PENDING_KEY = "truckpag_pending_mutations_test_v30";
+    const OPERATOR_KEY = "truckpag_active_operator_test_v30";
+    const TEAM_LIST_KEY = "truckpag_team_list_test_v30";
+
+    var DAF_CASA_MUNICIPALES = {
+      "DAF ALIS": ["AGUA BOA/MT", "CUIABA/MT", "RONDONOPOLIS/MT", "SINOP/MT"],
+      "DAF AVANTY": ["BENEVIDES/PA", "MARABA/PA", "PARAGOMINAS/PA"],
+      "DAF BARIGUI": ["CASCAVEL/PR", "CONCORDIA/SC", "CORDILHEIRA ALTA/SC", "ITAJAI/SC", "SAO JOSE DOS PINHAIS/PR", "TUBARAO/SC"],
+      "DAF CAIOBA TRUCKS": ["CAMPO GRANDE/MS", "CHAPADAO DO SUL/MS", "DOURADOS/MS", "TRES LAGOAS/MS"],
+      "DAF CAMINHO": ["ARACATUBA/SP", "ARARAQUARA/SP", "PONTA GROSSA/PR", "RIBEIRAO PRETO/SP", "SAO JOSE DO RIO PRETO/SP"],
+      "DAF DU GREGORIO": ["BRASILIA/DF", "COLINAS DO TOCANTINS/TO", "ESTREITO/MA", "LUIS EDUARDO MAGALHAES/BA", "LUZIANIA/GO", "PARAISO DO TOCANTINS/TO", "SAO LUIS/MA", "VALPARAISO DE GOIAS/GO"],
+      "DAF ELDORADO": ["CAXIAS DO SUL/RS", "ELDORADO DO SUL/RS", "ESTRELA/RS", "IJUI/RS", "PASSO FUNDO/RS", "PELOTAS/RS", "PORTAO/RS", "TRES CACHOEIRAS/RS"],
+      "DAF FORNECEDORA": ["BOM JESUS/PI", "CAMPINA GRANDE/PB", "ITAITINGA/CE", "MOSSORO/RN", "SAO JOSE DE MIPIBU/RN", "TERESINA/PI", "TIANGUA/CE"],
+      "DAF MACPONTA": ["BOITUVA/SP", "MARIALVA/PR", "PALMITAL/SP", "PONTA GROSSA/PR", "SAO MANUEL/SP", "SUMARE/SP"],
+      "DAF NISSEY": ["CANDEIAS DO JAMARI/RO", "MANAUS/AM", "RIO BRANCO/AC", "VILHENA/RO"],
+      "DAF NOVA": ["JABOATAO DOS GUARARAPES/PE", "MACEIO/AL", "NOSSA SENHORA DO SOCORRO/SE", "PETROLINA/PE", "TACAIMBO/PE"],
+      "DAF SANCAR PONTUAL": ["CAMPANHA/MG", "DIVINOPOLIS/MG", "DUQUE DE CAXIAS/RJ", "MURIAE/MG"],
+      "DAF SOMAFERTIL": ["APARECIDA DE GOIANIA/GO", "PATOS DE MINAS/MG", "RIO VERDE/GO", "UBERLANDIA/MG"],
+      "DAF VIA TRUCKS": ["CONTAGEM/MG", "CUBATAO/SP", "GOVERNADOR VALADARES/MG", "GUARULHOS/SP", "MONTES CLAROS/MG", "SAO BERNARDO DO CAMPO/SP"],
+      "DAF VITORIA": ["FEIRA DE SANTANA/BA", "SIMOES FILHO/BA", "VIANA/ES", "VITORIA DA CONQUISTA/BA"]
+    };
+
+    var COMPACT_HISTORICAL_DONE = [
+      ["HIST-001","07-2026","Leandro","PEDÁGIO","MARES DO SUL","(48) 99903-4132","Chamado T.I","T.I","30/07/2026 10:47","14/08/2026 16:20",15.2,"","Ausência de registro de VPO - Integração API MM."],
+      ["HIST-003","07-2026","Leandro","PEDÁGIO","Rufatto","(45) 99107-8477","Contestação","MoveMais","03/07/2026 10:00","16/09/2026 08:00",74.9,"","Ausência de passagens - BEN7033."],
+      ["HIST-005","07-2026","Leandro","PEDÁGIO","Bennter Argamassas Canoas","51 8140-3005","Contestação","MoveMais","30/07/2026 14:30","19/08/2026 16:16",20.1,"","Contestação: Cobrança Indevida - IOT0C12"],
+      ["HIST-011","08-2026","Leandro","MANUTENÇÃO","AUTO ELETRICA DO CHICO","(67) 98114-9090","Chamado T.I","T.I","06/08/2026 10:08","10/08/2026 14:07",4.2,"","Erro no XML"],
+      ["HIST-012","08-2026","Leandro","ABASTECIMENTO","UNIDAO TRANSPORTES","(51) 93500-0138","Chamado T.I","T.I","06/08/2026 16:33","10/08/2026 10:46",3.8,"","Erro de integração"],
+      ["HIST-015","08-2026","Mirian","PEDÁGIO","QUERO-QUERO-CD05","(51) 99663-1487","Chamado T.I","T.I","07/08/2026 17:24","11/09/2026 08:04",34.6,"","Tags canceladas com passagem ativa"],
+      ["HIST-017","08-2026","Mirian","MANUTENÇÃO","DAF CAMINHO - SAO JOSE DO RIO PRETO","(19) 99891-3619","Chamado T.I","T.I","10/08/2026 15:55","12/08/2026 11:53",1.8,"","Erro importação xml"],
+      ["HIST-021","08-2026","Mirian","PEDÁGIO","Interports","(41) 99102-9403","Contestação","MoveMais","11/08/2026 00:00","25/08/2026 08:34",14.4,"","Eixos cobrados a mais"],
+      ["HIST-023","08-2026","Mirian","MANUTENÇÃO","Al transporte","(83) 99197-8795","Outros","Financeiro","12/08/2026 16:18","14/08/2026 10:20",1.8,"","Acordo financeiro"],
+      ["HIST-024","08-2026","Leandro","PEDÁGIO","Mares do Sul","(48) 99964-2662","Contestação","MoveMais","13/08/2026 09:26","31/08/2026 16:25",18.3,"","Contestação pedágio"],
+      ["HIST-025","08-2026","Leandro","PEDÁGIO","HN TRANSPORTES","(34) 99238-3911","Contestação","MoveMais","13/08/2026 10:32","19/08/2026 16:07",6.2,"","Contestação OVK2A45"],
+      ["HIST-026","08-2026","Leandro","PEDÁGIO","Machado transportes","16 99185-7571","Chamado T.I","T.I","13/08/2026 13:54","24/08/2026 09:11",10.8,"","Inconsistência ativação"],
+      ["HIST-029","08-2026","Leandro","ABASTECIMENTO","Cavalheiro Log.","(65) 98135-1096","Chamado T.I","T.I","13/08/2026 17:29","17/08/2026 09:14",3.7,"","E-mail em supressão"],
+      ["HIST-030","08-2026","Mirian","PEDÁGIO","ARDIGO TRANSPORTES","(41) 99968-5144","Chamado T.I","T.I","17/08/2026 14:22","10/09/2026 08:14",23.7,"","Emissões VPO"],
+      ["HIST-032","08-2026","Mirian","PEDÁGIO","EA TRANSPORTES E LOGISTICA","(15) 98137-3408","Contestação","MoveMais","18/08/2026 15:13","15/09/2026 11:23",27.8,"","Exclusão contrato"],
+      ["HIST-034","08-2026","Mirian","MANUTENÇÃO","DAF CAMINHO","(16) 3040-9531","Chamado T.I","T.I","20/08/2026 17:06","15/09/2026 11:23",25.8,"","Validação layout"],
+      ["HIST-036","08-2026","Mirian","MANUTENÇÃO","TLGA GRALHA AZUL","(41) 99746-9444","Outros","Financeiro","21/08/2026 09:17","02/09/2026 11:02",12.1,"","Lançamento NF"],
+      ["HIST-037","08-2026","Mirian","MANUTENÇÃO","Eldorado Caminhoes","(54) 99947-2440","Chamado T.I","T.I","21/08/2026 16:21","02/09/2026 11:01",11.8,"","Erro xml dealer"],
+      ["HIST-038","08-2026","Leandro","MANUTENÇÃO","DAF MACPONTA","(18) 99115-1753","Chamado T.I","T.I","24/08/2026 16:31","31/08/2026 16:26",7.0,"","Erro XML Layout"],
+      ["HIST-039","08-2026","Leandro","PEDÁGIO","Transportadora Mahle","(45) 99116-4124","Contestação","MoveMais","25/08/2026 09:17","25/08/2026 17:38",0.3,"","Concessionaria EPR"],
+      ["HIST-040","08-2026","Mirian","PEDÁGIO","GLOBOAVES SAO PAULO","(45) 99810-0235","Contestação","MoveMais","25/08/2026 09:38","26/08/2026 15:32",1.2,"","Site EPR"],
+      ["HIST-041","08-2026","Leandro","PEDÁGIO","MedLive","(51) 99649-7205","Contestação","MoveMais","25/08/2026 10:05","26/08/2026 13:13",1.1,"","Concessionaria EPR"],
+      ["HIST-042","08-2026","Leandro","PEDÁGIO","Rio Pardo","(44) 99139-7500","Contestação","MoveMais","25/08/2026 10:48","25/08/2026 16:17",0.2,"","Concessionaria EPR"],
+      ["HIST-043","08-2026","Mirian","MANUTENÇÃO","Gustavo Rodrigues - Lemar","(11) 98583-0330","Outros","Financeiro","25/08/2026 15:59","16/10/2026 14:01",51.9,"","Lançamento NF 49652"],
+      ["HIST-044","08-2026","Mirian","MANUTENÇÃO","DAF CAMINHO - RP","(14) 99749-7248","Chamado T.I","T.I","26/08/2026 16:13","10/09/2026 08:11",14.7,"","Erro importação xml"],
+      ["HIST-045","08-2026","Mirian","ABASTECIMENTO","FIBRA FORTE COMERCIAL","(66) 99658-0541","Chamado T.I","T.I","27/08/2026 14:54","01/09/2026 10:20",4.8,"","Estorno pré pago"],
+      ["HIST-046","08-2026","Leandro","PEDÁGIO","Breno","(45) 99949-0042","Contestação","MoveMais","28/08/2026 17:26","01/09/2026 10:20",3.7,"","Contestação pedágio"],
+      ["HIST-047","08-2026","Leandro","PEDÁGIO","MEDLIVE","(51) 99649-7205","Contestação","MoveMais","31/08/2026 10:22","31/08/2026 16:29",0.3,"","Passagens pedágio"],
+      ["HIST-050","09-2026","Leandro","ABASTECIMENTO","Menezes","(65) 99259-7532","Logistica","Cadastro","31/08/2026 18:25","01/09/2026 11:43",0.7,"","Não recebimento cartão"],
+      ["HIST-051","09-2026","Leandro","PEDÁGIO","Breno interno","(45) 99949-0042","Contestação","MoveMais","01/09/2026 10:28","03/09/2026 10:25",2.0,"","Contestação eixos"],
+      ["HIST-052","09-2026","Leandro","PEDÁGIO","JC Gruber","(47) 99621-7041","Contestação","MoveMais","01/09/2026 16:44","09/09/2026 18:38",8.1,"","Contestação eixos"],
+      ["HIST-053","09-2026","Mirian","PEDÁGIO","MOINHO CONSOLATA","(45) 99970-2362","Contestação","MoveMais","02/09/2026 08:10","19/10/2026 00:00",46.7,"","Passagens fora da tag"],
+      ["HIST-054","09-2026","Mirian","PEDÁGIO","Interportes","(41) 99247-1885","Contestação","MoveMais","02/09/2026 08:37","09/09/2026 09:31",7.0,"","Contestação passagem"],
+      ["HIST-055","09-2026","Leandro","PEDÁGIO","Cristal Azul","(46) 99902-6031","Contestação","MoveMais","02/09/2026 09:08","22/09/2026 10:27",20.1,"","Passagens fora da tag"],
+      ["HIST-058","09-2026","Leandro","PEDÁGIO","Rasador","(54) 99244-3338","Contestação","MoveMais","03/09/2026 10:49","09/09/2026 18:26",6.3,"","Passagens fora da tag"],
+      ["HIST-059","09-2026","Leandro","PEDÁGIO","Ludovico isenção","(49) 98834-6580","Isenção","Financeiro","04/09/2026 15:18","16/10/2026 14:04",41.9,"","Isenção mensalidade"],
+      ["HIST-060","09-2026","Leandro","PEDÁGIO","MOINHO CONSOLATA","(45) 99970-2362","Contestação","MoveMais","04/09/2026 15:23","08/09/2026 10:57",3.8,"","Duplicidade"],
+      ["HIST-061","09-2026","Leandro","MANUTENÇÃO","Macponta Jessica","(19) 99550-8805","Chamado T.I","T.I","04/09/2026 17:20","08/09/2026 10:58",3.7,"","Acesso GM DAF"],
+      ["HIST-062","09-2026","Leandro","PEDÁGIO","Medlive","(51) 99649-7205","Contestação","MoveMais","08/09/2026 09:17","16/10/2026 14:04",38.2,"","Fora da tag"],
+      ["HIST-063","09-2026","Leandro","PEDÁGIO","Mares do Sul","(48) 3198-8243","Contestação","MoveMais","08/09/2026 09:40","29/09/2026 16:21",21.3,"","Autuação tag ativa"],
+      ["HIST-065","09-2026","Leandro","PEDÁGIO","P & M","(51) 99960-1369","Contestação","MoveMais","08/09/2026 15:28","22/09/2026 17:06",14.1,"","Fora da tag"],
+      ["HIST-066","09-2026","Leandro","PEDÁGIO","ReckLog","(54) 98428-7212","Contestação","MoveMais","08/09/2026 15:49","23/09/2026 10:40",14.8,"","Fora da tag"],
+      ["HIST-067","09-2026","Leandro","PEDÁGIO","Plastytech","(45) 98840-8118","Contestação","MoveMais","09/09/2026 09:26","11/09/2026 09:40",2.0,"","Fora da TAG"],
+      ["HIST-068","09-2026","Leandro","PEDÁGIO","Duas Marias","(45) 98840-8118","Contestação","MoveMais","09/09/2026 09:27","16/10/2026 14:04",37.2,"","Fora da TAG"],
+      ["HIST-069","09-2026","Mirian","PEDÁGIO","Ouro negro","(48) 98813-6709","Contestação","MoveMais","10/09/2026 13:26","02/10/2026 08:08",21.8,"","Fora da tag"],
+      ["HIST-071","09-2026","Leandro","PEDÁGIO","CRJ logistica","(45) 99113-9089","Contestação","MoveMais","10/09/2026 15:47","23/09/2026 10:46",12.8,"","Fora da TAG"],
+      ["HIST-073","09-2026","Mirian","PEDÁGIO","Ouro negro","(48) 98813-6709","Contestação","MoveMais","11/09/2026 10:15","16/10/2026 14:15",35.2,"","Fora da tag"],
+      ["HIST-074","09-2026","Leandro","PEDÁGIO","Interportes","(41) 98487-8345","Contestação","MoveMais","11/09/2026 15:02","15/09/2026 10:33",3.8,"","Contestação eixos"],
+      ["HIST-076","09-2026","Mirian","PEDÁGIO","LOJAS QUERO-QUERO CD2","(51) 99608-4314","Chamado T.I","T.I","14/09/2026 10:41","05/11/2026 10:06",52.0,"","Cobrança tag cancelada"],
+      ["HIST-082","09-2026","Leandro","MANUTENÇÃO","Daf caminho","(17) 99673-2561","Outros","Financeiro","17/09/2026 16:58","21/09/2026 13:37",3.9,"","Cadastro gestores"],
+      ["HIST-083","09-2026","Mirian","PEDÁGIO","Vitor mahle","(42) 3122-3743","Contestação","MoveMais","21/09/2026 17:24","15/10/2026 16:03",23.9,"","Relação passagens"],
+      ["HIST-086","09-2026","Leandro","MANUTENÇÃO","DAF Barigui SJP","(41) 3098-8010","Chamado T.I","T.I","22/09/2026 15:53","22/09/2026 16:38",0.1,"","Layout XML"],
+      ["HIST-087","09-2026","Leandro","PEDÁGIO","Globoaves Julia","(41) 3098-8010","Chamado T.I","T.I","22/09/2026 16:15","22/09/2026 16:43",0.1,"","Liberação tela"],
+      ["HIST-088","09-2026","Mirian","PEDÁGIO","KIELING MULTIMODAL","(51) 98442-2309","Contestação","MoveMais","23/09/2026 16:41","15/10/2026 16:03",22.0,"","SENATRAN"],
+      ["HIST-089","09-2026","Mirian","MANUTENÇÃO","lima transportes","(85) 99171-4943","Outros","Financeiro","23/09/2026 17:13","16/10/2026 14:20",22.9,"","Lançamento nfs"],
+      ["HIST-091","09-2026","Mirian","ABASTECIMENTO","POSTO MARKET DUTRA","(11) 97091-1872","Chamado T.I","T.I","24/09/2026 15:17","25/09/2026 08:27",0.7,"","Divergência transações"],
+      ["HIST-097","09-2026","Leandro","PEDÁGIO","Medlive","(51) 99649-7205","Contestação","MoveMais","30/09/2026 15:31","15/10/2026 16:52",15.1,"","MoveMais e concessionária"],
+      ["HIST-098","10-2026","Mirian","PEDÁGIO","KIELING MULTIMODAL","(51) 98442-2309","Contestação","MoveMais","02/10/2026 09:19","16/10/2026 14:22",14.2,"","Chamado MoveMais"],
+      ["HIST-101","10-2026","Mirian","MANUTENÇÃO","DAF NOVA Maceio","(81) 99867-2785","Outros","Financeiro","07/10/2026 13:57","15/10/2026 17:23",8.1,"","Layout xml"],
+      ["HIST-105","10-2026","Mirian","MANUTENÇÃO","Daf somafertil","(62) 99910-3293","Chamado T.I","T.I","15/10/2026 10:27","22/10/2026 10:04",7.0,"","Layout DealerNet"],
+      ["HIST-106","10-2026","Mirian","MANUTENÇÃO","DAF DU GREGORIO","(62) 99801-1889","Chamado T.I","T.I","15/10/2026 11:49","15/10/2026 17:23",0.2,"","Erro layout nfe"],
+      ["HIST-114","10-2026","Isabelli","MANUTENÇÃO","DAF CAMINHO/SAMARA","(16) 3040-9531","Chamado T.I","T.I","22/10/2026 16:31","30/10/2026 11:54",7.8,"","Implementação layout"],
+      ["HIST-123","10-2026","Isabelli","PEDÁGIO","Rasador","(54) 99244-3338","Contestação","MoveMais","27/10/2026 17:28","05/11/2026 16:25",9.0,"","Chamado MoveMais"],
+      ["HIST-124","10-2026","Isabelli","PEDÁGIO","Profitto","(49) 3441-7618","Contestação","MoveMais","27/10/2026 17:29","05/11/2026 16:34",9.0,"","Chamado MoveMais"],
+      ["HIST-127","10-2026","Mirian","PEDÁGIO","KIELING MULTIMODAL","51 8971-4182","Contestação","MoveMais","29/10/2026 09:05","03/11/2026 15:18",5.3,"","Transferência tag"]
+    ];
+
+    var RAW_INITIAL_RECORDS = [
+      {"id":"REC-RETRO-001","mes":"11-2026","operator":"Isabelli","product":"MANUTENÇÃO","client":"DAF FORNECEDORA - ITAITINGA","contact":"(85) 99699-0138","solicitacao":"Chamado T.I","terceiro":"T.I","bitrixLink":"https://truckpag.bitrix24.com.br/online/?IM_DIALOG=chat276039","dafRede":"DAF FORNECEDORA","dafMunicipio":"ITAITINGA/CE","status":"Em andamento","startDate":"30/10/2026 09:00","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"layout","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-RETRO-002","mes":"11-2026","operator":"Isabelli","product":"PEDÁGIO","client":"TRANSCAMILA","contact":"(43) 99680-3737","solicitacao":"Cobrança fora da TAG","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"27/10/2026 15:15","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"RJG6D24 atribuida a tag / Aguardando inclusão da AOX5C70","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-RETRO-003","mes":"11-2026","operator":"Isabelli","product":"PEDÁGIO","client":"JC GRUBER","contact":"(47) 99621-7041","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"03/11/2026 09:00","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Protocolo de contestação 13452813487","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-RETRO-004","mes":"11-2026","operator":"Isabelli","product":"PEDÁGIO","client":"bennter campo bom","contact":"(51) 99331-2805","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"16/10/2026 09:00","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Contestação de passagem em rodovia pedagiada.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-RETRO-005","mes":"11-2026","operator":"Mirian","product":"PEDÁGIO","client":"GP TRANSPORTE","contact":"(14) 99689-6964","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"26/10/2026 09:00","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Contestação de pedágio.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-089","mes":"11-2026","operator":"Mirian","product":"PEDÁGIO","client":"Rapido Igrejinha","contact":"(51) 98112-9045","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"06/11/2026 17:02","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Contestação de passagem de pedágio.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-087","mes":"11-2026","operator":"Mirian","product":"MANUTENÇÃO","client":"DAF ALIS - CUIABA | 60506 |","contact":"(65) 99665-6898","solicitacao":"Chamado T.I","terceiro":"T.I","bitrixLink":"https://truckpag.bitrix24.com.br/workgroups/group/12/tasks/task/view/4087/","dafRede":"DAF ALIS","dafMunicipio":"CUIABA/MT","status":"Em andamento","startDate":"05/11/2026 16:16","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Erro de layout xml na emissão DealerNet.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-086","mes":"11-2026","operator":"Mirian","product":"PEDÁGIO","client":"RMK TRANSPORTES E LOGISTICA","contact":"(51) 98015-6189","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"05/11/2026 15:21","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Exclusão da placa no contrato ativo e estorno de taxa.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-084","mes":"11-2026","operator":"Mirian","product":"PEDÁGIO","client":"Andrei, TRANSPORTES WOLSCHICK","contact":"(45) 9999-2586","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"05/11/2026 11:05","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Passagem duplicada em rodovia pedagiada.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-083","mes":"11-2026","operator":"Mirian","product":"PEDÁGIO","client":"Globopiso","contact":"(48) 99610-0095","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"05/11/2026 08:33","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Transferência de cobrança free flow.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-082","mes":"11-2026","operator":"Mirian","product":"PEDÁGIO","client":"COESUL-CONSTRUTORA EXTREMO SUL","contact":"(51) 99883-7068","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"04/11/2026 17:23","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Transferência de cobrança free flow.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-081-O","mes":"11-2026","operator":"Leandro","product":"PEDÁGIO","client":"Holdi Transportes","contact":"(47) 99122-3344","solicitacao":"Contestação","terceiro":"MoveMais","bitrixLink":"","dafRede":"","dafMunicipio":"","status":"Em andamento","startDate":"10/11/2026 12:01","endDate":"","durationDays":null,"returnDate":"","isAutoReturn":false,"description":"Contestação de evasão de pedágio.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-088","mes":"11-2026","operator":"Leandro","product":"ABASTECIMENTO","client":"HB TRANSPORTE","contact":"(47) 99245-0912","solicitacao":"Chamado T.I","terceiro":"T.I","status":"Concluído","startDate":"05/11/2026 16:54","endDate":"06/11/2026 11:07","durationDays":0.8,"returnDate":"","description":"Erro de integração e relatório no aplicativo.","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""},
+      {"id":"REC-085","mes":"11-2026","operator":"Isabelli","product":"PEDÁGIO","client":"Daniel Ludovico","contact":"(49) 98834-6580","solicitacao":"Isenção","terceiro":"Financeiro","status":"Concluído","startDate":"05/11/2026 15:14","endDate":"09/11/2026 08:29","durationDays":3.7,"returnDate":"","description":"Isenção de mensalidade faturas (Novembro).","ipProtocol":"","clientEmail":"","waitingClient":false,"lastNoteAt":"","resolutionMessage":""}
+    ].concat(COMPACT_HISTORICAL_DONE.map(function(arr) {
+      return {
+        id: arr[0], mes: arr[1], operator: arr[2], product: arr[3], client: arr[4],
+        contact: arr[5], solicitacao: arr[6], terceiro: arr[7], bitrixLink: "",
+        dafRede: "", dafMunicipio: "", status: "Concluído", startDate: arr[8],
+        endDate: arr[9], durationDays: arr[10], returnDate: arr[11], isAutoReturn: false,
+        description: arr[12], ipProtocol: "", clientEmail: "", waitingClient: false,
+        lastNoteAt: "", resolutionMessage: ""
+      };
+    }));
+
+    // =========================================================================
+    // TOAST & UTILITÁRIOS
+    // =========================================================================
+    function showToast(message, isWarn) {
+      var container = document.getElementById('toastContainer');
+      if (!container) return;
+      var el = document.createElement('div');
+      el.className = 'toast-msg' + (isWarn ? ' warn' : '');
+      el.innerHTML = '<span>' + (isWarn ? '⚠️' : '✓') + '</span><span>' + escapeHtml(message) + '</span>';
+      container.appendChild(el);
+      requestAnimationFrame(function() { el.classList.add('show'); });
+      setTimeout(function() {
+        el.classList.remove('show');
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function parseDateBR(str) {
+      if (!str) return null;
+      var s = String(str).trim();
+      if (!s || s === "-" || s === "null" || s === "undefined") return null;
+      if (s.indexOf('T') !== -1) {
+        var dtIso = new Date(s);
+        return isNaN(dtIso.getTime()) ? null : dtIso;
+      }
+      if (s.indexOf('/') !== -1) {
+        var parts = s.split(' ');
+        var dmy = parts[0].split('/');
+        if (dmy.length < 3) return null;
+        var hm = parts[1] ? parts[1].split(':') : [0, 0];
+        var dtBr = new Date(parseInt(dmy[2],10), parseInt(dmy[1],10)-1, parseInt(dmy[0],10), parseInt(hm[0]||0,10), parseInt(hm[1]||0,10));
+        return isNaN(dtBr.getTime()) ? null : dtBr;
+      }
+      var dtFallback = new Date(s);
+      return isNaN(dtFallback.getTime()) ? null : dtFallback;
+    }
+
+    function formatOnlyDateBR(d) {
+      if (!d) return "";
+      var s = String(d).trim();
+      if (!s || s === "-" || s === "A definir" || s === "null" || s === "undefined") return "";
+      var brMatch = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (brMatch) return brMatch[1] + "/" + brMatch[2] + "/" + brMatch[3];
+      var isoDateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoDateOnly) return isoDateOnly[3] + "/" + isoDateOnly[2] + "/" + isoDateOnly[1];
+      if (s.indexOf('T') !== -1) {
+        var p0 = s.split('T')[0].split('-');
+        if (p0.length === 3) return p0[2] + "/" + p0[1] + "/" + p0[0];
+      }
+      return s;
+    }
+
+    function brDateToIsoInput(d) {
+      var br = formatOnlyDateBR(d);
+      if (!br || br.indexOf('/') === -1) return "";
+      var p = br.split('/');
+      return p.length === 3 ? (p[2] + "-" + p[1] + "-" + p[0]) : "";
+    }
+
+    function formatDateDisplay(d) {
+      if (!d) return "-";
+      var s = String(d).trim();
+      if (s.indexOf('T') !== -1) {
+        var dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          return String(dt.getDate()).padStart(2,'0') + "/" + String(dt.getMonth()+1).padStart(2,'0') + "/" + dt.getFullYear() + " " +
+                 String(dt.getHours()).padStart(2,'0') + ":" + String(dt.getMinutes()).padStart(2,'0');
+        }
+      }
+      return s;
+    }
+
+    function formatShortOpening(d) {
+      var dt = parseDateBR(d);
+      if (!dt) return "-";
+      return String(dt.getDate()).padStart(2,'0') + "/" + String(dt.getMonth()+1).padStart(2,'0') + " " +
+             String(dt.getHours()).padStart(2,'0') + ":" + String(dt.getMinutes()).padStart(2,'0');
+    }
+
+    function normalizeProduct(p) {
+      var raw = String(p || "").trim().toUpperCase();
+      if (raw.indexOf("ABAST") !== -1) return "ABASTECIMENTO";
+      if (raw.indexOf("MANUT") !== -1) return "MANUTENÇÃO";
+      if (raw.indexOf("PED") !== -1) return "PEDÁGIO";
+      return raw || "PEDÁGIO";
+    }
+
+    function normalizeStatus(st) {
+      var raw = String(st || "").trim().toLowerCase();
+      if (raw.indexOf("concl") !== -1) return "Concluído";
+      if (raw.indexOf("canc") !== -1) return "Cancelado";
+      return "Em andamento";
+    }
+
+    function normalizeMes(m) {
+      if (!m) return "12-2026";
+      var s = String(m).trim().toLowerCase();
+      if (s.indexOf("12") !== -1 || s.indexOf("dez") !== -1) return "12-2026";
+      if (s.indexOf("11") !== -1 || s.indexOf("nov") !== -1) return "11-2026";
+      if (s.indexOf("10") !== -1 || s.indexOf("out") !== -1) return "10-2026";
+      if (s.indexOf("09") !== -1 || s.indexOf("set") !== -1 || s.indexOf("9") !== -1) return "09-2026";
+      if (s.indexOf("08") !== -1 || s.indexOf("ago") !== -1 || s.indexOf("8") !== -1) return "08-2026";
+      if (s.indexOf("07") !== -1 || s.indexOf("jul") !== -1 || s.indexOf("7") !== -1) return "07-2026";
+      return "12-2026";
+    }
+
+    function isBlacklisted(ticket) {
+      if (!ticket) return false;
+      var id = String(ticket.id || "").trim();
+      var client = String(ticket.client || "").trim().toLowerCase();
+      return (id === "REC-090" || client.indexOf("knbei") !== -1);
+    }
+
+    // =========================================================================
+    // OPERADOR ATIVO & EQUIPE
+    // =========================================================================
+    function getTeamList() {
+      try {
+        var saved = localStorage.getItem(TEAM_LIST_KEY);
+        if (saved) { var arr = JSON.parse(saved); if (Array.isArray(arr) && arr.length > 0) return arr; }
+      } catch(e) {}
+      return ["Leandro", "Mirian", "Isabelli"];
+    }
+    function saveTeamList(list) { try { localStorage.setItem(TEAM_LIST_KEY, JSON.stringify(list)); } catch(e) {} }
+    function getActiveOperator() { try { return localStorage.getItem(OPERATOR_KEY) || "Leandro"; } catch(e) { return "Leandro"; } }
+    function setActiveOperator(name) { try { localStorage.setItem(OPERATOR_KEY, name); } catch(e) {} }
+
+    function refreshOperatorDropdowns() {
+      var team = getTeamList();
+      var active = getActiveOperator();
+      if (team.indexOf(active) === -1) { team.push(active); saveTeamList(team); }
+
+      var topSel = document.getElementById('activeOperatorSelect');
+      if (topSel) {
+        topSel.innerHTML = team.map(function(m) { return '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>'; }).join('') + '<option value="__NEW__">+ Novo Operador...</option>';
+        topSel.value = active;
+      }
+      var filtSel = document.getElementById('filterAgentSelect');
+      if (filtSel) {
+        var curF = filtSel.value;
+        filtSel.innerHTML = '<option value="">Agente: Todos</option>' + team.map(function(m) { return '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>'; }).join('');
+        filtSel.value = curF;
+      }
+      ['modalOperatorSelect', 'editDrawerOperator'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+          var cur = el.value;
+          el.innerHTML = team.map(function(m) { return '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>'; }).join('');
+          if (cur && team.indexOf(cur) !== -1) el.value = cur;
+        }
+      });
+    }
+
+    function handleActiveOperatorChange() {
+      var sel = document.getElementById('activeOperatorSelect');
+      if (!sel) return;
+      if (sel.value === '__NEW__') {
+        var newName = prompt("Digite o nome do novo integrante da equipe:");
+        if (newName && newName.trim()) {
+          var clean = newName.trim();
+          var team = getTeamList();
+          if (team.indexOf(clean) === -1) { team.push(clean); saveTeamList(team); }
+          setActiveOperator(clean);
+          refreshOperatorDropdowns();
+          showToast("Operador ativo: " + clean);
+        } else {
+          sel.value = getActiveOperator();
+        }
+        return;
+      }
+      setActiveOperator(sel.value);
+      showToast("Sessão ativa: " + sel.value);
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA & SINCRONIZAÇÃO
+    // =========================================================================
+    function getDeletedIds() {
+      var base = ["REC-090", "knbei", "knbei lucas"];
+      try {
+        var raw = localStorage.getItem(TOMBSTONE_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) arr.forEach(function(i) { if (base.indexOf(i) === -1) base.push(i); });
+        }
+      } catch(e) {}
+      return base;
+    }
+    function saveDeletedIds(arr) { try { localStorage.setItem(TOMBSTONE_KEY, JSON.stringify(arr)); } catch(e) {} }
+    function isDeletedTicket(ticket, delList) {
+      if (!ticket) return false;
+      if (isBlacklisted(ticket)) return true;
+      var list = delList || getDeletedIds();
+      var tid = String(ticket.id || "").trim();
+      return tid ? (list.indexOf(tid) !== -1) : false;
+    }
+    function getPendingOps() {
+      try { var r = localStorage.getItem(PENDING_KEY); if (r) return JSON.parse(r) || {}; } catch(e) {}
+      return {};
+    }
+    function savePendingOps(ops) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(ops)); } catch(e) {} }
+    function registerPendingOp(actionType, ticket, sendClientEmail) {
+      if (!ticket || !ticket.id) return;
+      var ops = getPendingOps();
+      ops[String(ticket.id).trim()] = { action: actionType, ticket: ticket, sendClientEmail: !!sendClientEmail, timestamp: Date.now(), confirmed: false };
+      savePendingOps(ops);
+    }
+    function confirmPendingOp(id) {
+      var ops = getPendingOps();
+      var k = String(id || "").trim();
+      if (ops[k]) { ops[k].confirmed = true; ops[k].confirmedAt = Date.now(); savePendingOps(ops); }
+    }
+    function pruneConfirmedOps() {
+      var ops = getPendingOps(), now = Date.now(), ch = false;
+      Object.keys(ops).forEach(function(k) {
+        if (ops[k].confirmed && (now - (ops[k].confirmedAt || ops[k].timestamp) > 15000)) { delete ops[k]; ch = true; }
+      });
+      if (ch) savePendingOps(ops);
+      return ops;
+    }
+
+    function getStoredTickets() {
+      var delList = getDeletedIds();
+      var map = {};
+      RAW_INITIAL_RECORDS.forEach(function(r) { if (!isDeletedTicket(r, delList)) map[r.id] = Object.assign({}, r); });
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) parsed.forEach(function(t) { if (t && t.id && !isDeletedTicket(t, delList)) map[t.id] = t; });
+        }
+      } catch(e) {}
+      var ops = getPendingOps();
+      Object.keys(ops).forEach(function(id) {
+        if (ops[id].action === "delete") delete map[id];
+        else if (ops[id].ticket && !isDeletedTicket(ops[id].ticket, delList)) map[id] = ops[id].ticket;
+      });
+      return Object.keys(map).map(function(k) { return map[k]; });
+    }
+    function saveStoredTickets() {
+      var delList = getDeletedIds();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allTickets.filter(function(t) { return !isDeletedTicket(t, delList); }))); } catch(e) {}
+    }
+
+    var allTickets = getStoredTickets();
+    var activeSelectedTicket = null;
+    var activeSeverityFilter = "all";
+    var lastOpenedScript = "";
+    var isSyncingNow = false;
+
+    function mapSheetRowToTicket(row) {
+      var tid = String(row.id || row['ID'] || "").trim();
+      var start = formatDateDisplay(row.startDate || row['Data de início'] || "");
+      var end = formatDateDisplay(row.endDate || row['Data de término'] || "");
+      var dur = (row.durationDays !== undefined && row.durationDays !== null && row.durationDays !== "") ? parseFloat(row.durationDays) : null;
+      return {
+        id: tid,
+        mes: normalizeMes(row.mes || start),
+        operator: String(row.operator || "Leandro").trim(),
+        product: normalizeProduct(row.product || "PEDÁGIO"),
+        client: String(row.client || "").trim(),
+        contact: String(row.contact || "").trim(),
+        solicitacao: String(row.solicitacao || "Contestação").trim(),
+        terceiro: String(row.terceiro || "MoveMais").trim(),
+        bitrixLink: String(row.bitrixLink || "").trim(),
+        dafRede: String(row.dafRede || "").trim(),
+        dafMunicipio: String(row.dafMunicipio || "").trim(),
+        status: normalizeStatus(row.status || "Em andamento"),
+        startDate: start === "-" ? "" : start,
+        endDate: end === "-" ? "" : end,
+        durationDays: isNaN(dur) ? null : dur,
+        returnDate: formatOnlyDateBR(row.returnDate || ""),
+        isAutoReturn: row.isAutoReturn === true || row.isAutoReturn === "true",
+        description: String(row.description || "").trim(),
+        updatedAt: String(row.updatedAt || ""),
+        ipProtocol: String(row.ipProtocol || "").trim(),
+        clientEmail: String(row.clientEmail || "").trim(),
+        waitingClient: row.waitingClient === true || row.waitingClient === "true",
+        lastNoteAt: String(row.lastNoteAt || "").trim(),
+        resolutionMessage: String(row.resolutionMessage || "").trim()
+      };
+    }
+
+    function setSyncBadge(state, text) {
+      var ind = document.getElementById('syncStatusIndicator');
+      if (!ind) return;
+      ind.className = 'sync-status' + (state ? ' ' + state : '');
+      ind.innerText = text;
+    }
+
+    function sendMutationToSheet(actionType, ticketData, isRetry, sendClientEmail) {
+      if (!isRetry) registerPendingOp(actionType, ticketData, sendClientEmail);
+      setSyncBadge('syncing', '⏳ Salvando...');
+      var cleanTicket = Object.assign({}, ticketData, { returnDate: formatOnlyDateBR(ticketData.returnDate) });
+      return fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: actionType, ticket: cleanTicket, sendClientEmail: !!sendClientEmail })
+      })
+      .then(function(r) { return r.json().catch(function() { return {}; }); })
+      .then(function(resp) {
+        confirmPendingOp(ticketData.id);
+        setSyncBadge('', '↻ ● Sincronizado');
+        if (resp && resp.emailSent) showToast("E-mail de conclusão enviado ao cliente!");
+      })
+      .catch(function() {
+        setSyncBadge('offline', '↻ ● Pendente');
+      });
+    }
+
+    function flushPendingOps() {
+      var ops = pruneConfirmedOps();
+      var ids = Object.keys(ops).filter(function(id) { return !ops[id].confirmed; });
+      if (!ids.length) return Promise.resolve();
+      return Promise.all(ids.map(function(id) { return sendMutationToSheet(ops[id].action, ops[id].ticket, true, ops[id].sendClientEmail); }));
+    }
+
+    function syncFromGoogleSheets(isManualClick) {
+      if (isSyncingNow) return;
+      isSyncingNow = true;
+      setSyncBadge('syncing', '⏳ Sincronizando...');
+      flushPendingOps().then(function() {
+        var controller = new AbortController();
+        var timer = setTimeout(function() { controller.abort(); }, 10000);
+        return fetch(GOOGLE_SCRIPT_URL + "?t=" + Date.now(), { signal: controller.signal, cache: "no-store" })
+          .then(function(res) { clearTimeout(timer); return res.json(); });
+      })
+      .then(function(resp) {
+        isSyncingNow = false;
+        if (!resp || resp.status !== "success") { setSyncBadge('', '↻ ● Sincronizado'); return; }
+        var delList = getDeletedIds();
+        if (Array.isArray(resp.deletedIds)) {
+          resp.deletedIds.forEach(function(d) { var cd = String(d||"").trim(); if (cd && delList.indexOf(cd) === -1) delList.push(cd); });
+          saveDeletedIds(delList);
+        }
+        var sheetMap = {};
+        if (Array.isArray(resp.data)) {
+          resp.data.map(mapSheetRowToTicket).forEach(function(t) { if (t.id && !isDeletedTicket(t, delList)) sheetMap[t.id] = t; });
+        }
+        var activePending = pruneConfirmedOps();
+        var merged = {};
+        RAW_INITIAL_RECORDS.forEach(function(r) { if (!isDeletedTicket(r, delList)) merged[r.id] = Object.assign({}, r); });
+        Object.keys(sheetMap).forEach(function(id) { merged[id] = sheetMap[id]; });
+        allTickets.forEach(function(lt) {
+          var lid = String(lt.id || "").trim();
+          if (!lid || isDeletedTicket(lt, delList)) return;
+          if (activePending[lid]) {
+            if (activePending[lid].action === "delete") delete merged[lid];
+            else if (activePending[lid].ticket) merged[lid] = activePending[lid].ticket;
+          }
+        });
+        allTickets = Object.keys(merged).map(function(k) { return merged[k]; });
+        saveStoredTickets();
+        setSyncBadge('', '↻ ● Sincronizado');
+        renderAll();
+        if (isManualClick) showToast("Base sincronizada!");
+      })
+      .catch(function() {
+        isSyncingNow = false;
+        setSyncBadge('offline', '↻ ● Offline');
+      });
+    }
+
+    function manualSyncNow() { syncFromGoogleSheets(true); }
+    setInterval(function() {
+      var m1 = document.getElementById('modalOverlay').style.display === 'flex';
+      var m2 = document.getElementById('drawerEditForm').style.display === 'flex';
+      var m3 = document.getElementById('completeModalOverlay').style.display === 'flex';
+      if (!m1 && !m2 && !m3) syncFromGoogleSheets(false);
+    }, 20000);
+
+    // =========================================================================
+    // MOTOR DE SLA, RÉGUA DINÂMICA (% CONSUMIDO) E ALERTA DE CARD ESFRIANDO
+    // =========================================================================
+    function calcMedian(vals) {
+      if (!vals || !vals.length) return 0;
+      var s = vals.slice().sort(function(a,b) { return a - b; });
+      var mid = Math.floor(s.length / 2);
+      return s.length % 2 !== 0 ? s[mid] : ((s[mid-1] + s[mid]) / 2);
+    }
+
+    function getBiCategory(t) {
+      var p = normalizeProduct(t.product);
+      var s = String(t.solicitacao || "").trim();
+      if (p === 'PEDÁGIO') {
+        if (s === 'Cancelamento') return 'Pedágio MoveMais - Cancelamento';
+        if (s === 'Contestação') return 'Pedágio MoveMais - Contestação';
+        if (s === 'Isenção') return 'Pedágio Financeiro - Isenção';
+        if (s === 'Chamado T.I') return 'Pedágio T.I - Chamado T.I';
+        if (s === 'Cobrança fora da TAG') return 'Pedágio MoveMais - Cobrança fora da TAG';
+        if (s === 'Logistica') return 'Pedágio Cadastro - Logística';
+        return 'Pedágio - ' + s;
+      }
+      if (p === 'MANUTENÇÃO') {
+        if (s === 'Chamado T.I') return 'Manutenção T.I - Chamado T.I';
+        if (s === 'Outros') return 'Manutenção Financeiro - Outros';
+        return 'Manutenção - ' + s;
+      }
+      if (p === 'ABASTECIMENTO') {
+        if (s === 'Logistica') return 'Abastecimento Cadastro - Logística';
+        if (s === 'Chamado T.I') return 'Abastecimento T.I - Chamado T.I';
+        if (s === 'Isenção') return 'Abastecimento Financeiro - Isenção';
+        return 'Abastecimento - ' + s;
+      }
+      return p + ' - ' + s;
+    }
+
+    function getCategorySlaMean(ticket) {
+      var cat = getBiCategory(ticket);
+      var done = allTickets.filter(function(t) {
+        return t.status === 'Concluído' && t.durationDays !== null && !isNaN(parseFloat(t.durationDays)) && !t.waitingClient && getBiCategory(t) === cat;
+      });
+      if (done.length > 0) {
+        var sum = done.reduce(function(a,b) { return a + parseFloat(b.durationDays); }, 0);
+        return Math.max(1, sum / done.length);
+      }
+      if (ticket.solicitacao === 'Contestação' || ticket.solicitacao === 'Cobrança fora da TAG') return 15.6;
+      if (ticket.solicitacao === 'Isenção') return 41.9;
+      if (ticket.solicitacao === 'Chamado T.I') return ticket.product === 'PEDÁGIO' ? 22.7 : (ticket.product === 'MANUTENÇÃO' ? 7.6 : 2.7);
+      return 10.0;
+    }
+
+    function getElapsedDaysFloat(startDateStr) {
+      var start = parseDateBR(startDateStr);
+      if (!start) return 0;
+      return Math.max(0, (Date.now() - start.getTime()) / 86400000);
+    }
+
+    function getElapsedTimeText(startDateStr) {
+      var start = parseDateBR(startDateStr);
+      if (!start) return '-';
+      var diffMs = Math.max(0, Date.now() - start.getTime());
+      var mins = Math.floor(diffMs / 60000);
+      var hours = Math.floor(mins / 60);
+      var days = Math.floor(hours / 24);
+      if (days > 0) return days + 'd ' + (hours % 24) + 'h';
+      if (hours > 0) return hours + 'h ' + (mins % 60) + 'm';
+      return mins + 'm';
+    }
+
+    function getScheduledInfo(returnDateStr) {
+      var clean = formatOnlyDateBR(returnDateStr);
+      if (!clean) return { hasDate: false, isDueOrLate: false, label: "" };
+      var parts = clean.split('/');
+      if (parts.length !== 3) return { hasDate: false, isDueOrLate: false, label: "" };
+      var targetEnd = new Date(parseInt(parts[2],10), parseInt(parts[1],10)-1, parseInt(parts[0],10), 23, 59, 59);
+      var now = new Date();
+      var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      if (targetEnd < todayStart) {
+        var late = Math.ceil((todayStart - targetEnd) / 86400000);
+        return { hasDate: true, isDueOrLate: true, label: "Agend. vencido há " + Math.max(1, late) + "d (" + clean + ")" };
+      }
+      if (targetEnd.toDateString() === now.toDateString()) {
+        return { hasDate: true, isDueOrLate: true, label: "Agendado Hoje (" + clean + ")" };
+      }
+      return { hasDate: true, isDueOrLate: false, label: "Agendado: " + clean };
+    }
+
+    function getAgingMeta(ticket) {
+      var mean = getCategorySlaMean(ticket);
+      var elapsedDays = getElapsedDaysFloat(ticket.startDate);
+      var ratio = mean > 0 ? (elapsedDays / mean) : 0;
+      var pct = Math.round(ratio * 100);
+      var sched = getScheduledInfo(ticket.returnDate);
+
+      var level = "green";
+      var color = "#00D659";
+      if (ratio >= 0.95 || sched.isDueOrLate) {
+        level = "red";
+        color = "#EF4444";
+      } else if (ratio >= 0.65) {
+        level = "amber";
+        color = "#F59E0B";
+      }
+
+      var lastRef = ticket.lastNoteAt ? parseDateBR(ticket.lastNoteAt) : parseDateBR(ticket.startDate);
+      var staleDays = lastRef ? Math.floor((Date.now() - lastRef.getTime()) / 86400000) : 0;
+      var sortScore = ratio + (sched.isDueOrLate ? 10 : 0);
+
+      return {
+        mean: mean, elapsedDays: elapsedDays, ratio: ratio, pct: pct,
+        barWidth: Math.min(100, Math.max(6, pct)),
+        level: level, color: color, sched: sched, staleDays: staleDays, sortScore: sortScore
+      };
+    }
+
+    function getSlaGradientColors(days) {
+      var val = parseFloat(days);
+      if (isNaN(val)) return { color: "#9BA1B0", bg: "rgba(155,161,176,0.15)", border: "rgba(155,161,176,0.3)", pct: 0 };
+      var r, g, b;
+      if (val <= 5) { r = 0; g = 214; b = 89; }
+      else if (val <= 12) {
+        var t1 = (val - 5) / 7;
+        r = Math.round(0 + t1 * 245); g = Math.round(214 + t1 * (158 - 214)); b = Math.round(89 + t1 * (11 - 89));
+      } else {
+        var t2 = Math.min(1, (val - 12) / 10);
+        r = Math.round(245 + t2 * (239 - 245)); g = Math.round(158 + t2 * (68 - 158)); b = Math.round(11 + t2 * (68 - 11));
+      }
+      var rgb = r + "," + g + "," + b;
+      return { color: "rgb(" + rgb + ")", bg: "rgba(" + rgb + ",0.16)", border: "rgba(" + rgb + ",0.42)", pct: Math.min(100, Math.max(8, (val / 35) * 100)) };
+    }
+
+    // =========================================================================
+    // SCRIPTS PADRONIZADOS DE COMUNICAÇÃO
+    // =========================================================================
+    function buildOpeningClientScript(t) {
+      var proto = t.ipProtocol ? (" sob o protocolo *" + t.ipProtocol + "*") : "";
+      var slaEst = Math.max(1, Math.ceil(getCategorySlaMean(t)));
+      if (t.solicitacao === "Isenção") {
+        var agend = t.returnDate ? (" com acompanhamento agendado para *" + t.returnDate + "*") : " próximo ao fechamento do ciclo de faturamento";
+        return "Olá! Sua solicitação de *Isenção* (" + t.client + ") foi registrada pelo nosso time de BackOffice" + proto + " e já foi encaminhada ao setor Financeiro. A validação ocorrerá" + agend + ". Qualquer novidade, retornamos por aqui!";
+      }
+      if (t.solicitacao === "Contestação" || t.solicitacao === "Cobrança fora da TAG") {
+        return "Olá! Sua solicitação de *" + t.solicitacao + "* (" + t.client + ") está em processo a partir de hoje" + proto + " junto à operadora (" + t.terceiro + "). O prazo médio de análise é de aproximadamente *" + slaEst + " dias* (podendo variar até 30 dias conforme a concessionária). Assim que tivermos a devolutiva, retornaremos por aqui!";
+      }
+      return "Olá! Registramos sua solicitação de *" + t.solicitacao + "* (" + t.client + ")" + proto + " junto ao setor responsável (" + t.terceiro + "). A previsão média de retorno é de *" + slaEst + " dias*. Assim que concluído, avisaremos por aqui!";
+    }
+
+    function copyOpeningScriptFromModal() {
+      var txt = document.getElementById('scriptModalText').value;
+      navigator.clipboard.writeText(txt).then(function() { showToast("Mensagem de abertura copiada!"); });
+    }
+    function copyOpeningScriptFromDrawer() {
+      if (!activeSelectedTicket) return;
+      navigator.clipboard.writeText(buildOpeningClientScript(activeSelectedTicket)).then(function() { showToast("Mensagem de abertura copiada!"); });
+    }
+    function copyPartnerFollowupScript() {
+      if (!activeSelectedTicket) return;
+      var t = activeSelectedTicket;
+      var txt = "Olá, equipe " + t.terceiro + "! Gostaríamos de solicitar atualização sobre a demanda abaixo:\n\n" +
+        "• Cliente: " + t.client + "\n" +
+        "• Produto / Assunto: " + t.product + " - " + t.solicitacao + "\n" +
+        (t.ipProtocol ? "• Protocolo: " + t.ipProtocol + "\n" : "") +
+        "• Aberto em: " + t.startDate + " (" + getElapsedTimeText(t.startDate) + " em aberto)\n" +
+        "• Detalhes: " + (t.description || "-") + "\n\nFicamos no aguardo do retorno. Obrigado!";
+      navigator.clipboard.writeText(txt).then(function() { showToast("Texto de cobrança copiado!"); });
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO & FILTROS
+    // =========================================================================
+    function switchMainTab(tab) {
+      document.getElementById('viewPaneRecords').style.display = tab === 'records' ? 'block' : 'none';
+      document.getElementById('viewPaneReport').style.display = tab === 'report' ? 'block' : 'none';
+      document.getElementById('btnTabRecords').className = 'tab-btn ' + (tab === 'records' ? 'active' : '');
+      document.getElementById('btnTabReport').className = 'tab-btn ' + (tab === 'report' ? 'active' : '');
+      if (tab === 'report') renderSlaReport();
+    }
+
+    function setSeverityFilter(level) {
+      activeSeverityFilter = (activeSeverityFilter === level && level !== 'all') ? 'all' : level;
+      renderAll();
+    }
+
+    function clearFilters() {
+      activeSeverityFilter = "all";
+      document.getElementById('filterMonthSelect').value = '';
+      document.getElementById('filterAgentSelect').value = '';
+      document.getElementById('filterProductSelect').value = '';
+      document.getElementById('filterServiceSelect').value = '';
+      document.getElementById('filterThirdSelect').value = '';
+      document.getElementById('searchInput').value = '';
+      renderAll();
+    }
+
+    function exportArchivedCSV() {
+      var archived = allTickets.filter(function(t) { return t.status === 'Concluído'; });
+      if (!archived.length) { showToast("Não existem demandas finalizadas.", true); return; }
+      var headers = ['Mês','Protocolo IP','Data Abertura','Data Conclusão','Cliente','E-mail','Produto','Solicitação','Terceiro','Aguardando Cliente','SLA Final (Dias)','Agente'];
+      var rows = [headers.join(';')];
+      archived.forEach(function(t) {
+        rows.push([t.mes, '"'+(t.ipProtocol||'')+'"', t.startDate, t.endDate, '"'+(t.client||'')+'"', '"'+(t.clientEmail||'')+'"', t.product, t.solicitacao, '"'+(t.terceiro||'')+'"', t.waitingClient ? 'Sim' : 'Não', t.durationDays !== null ? t.durationDays : '', t.operator].join(';'));
+      });
+      var blob = new Blob(["\uFEFF" + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "Demandas_Finalizadas_TruckPag.csv";
+      a.click();
+      showToast("CSV exportado!");
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      var monthVal = document.getElementById('filterMonthSelect').value;
+      var agent = document.getElementById('filterAgentSelect').value;
+      var prod = document.getElementById('filterProductSelect').value;
+      var serv = document.getElementById('filterServiceSelect').value;
+      var third = document.getElementById('filterThirdSelect').value;
+      var search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      function matchFilters(t) {
+        if (monthVal && normalizeMes(t.mes) !== monthVal) return false;
+        if (agent && t.operator !== agent) return false;
+        if (prod && normalizeProduct(t.product) !== prod) return false;
+        if (serv && t.solicitacao !== serv) return false;
+        if (third && t.terceiro !== third) return false;
+        if (search) {
+          var s = (t.client + " " + t.contact + " " + (t.ipProtocol||"") + " " + (t.clientEmail||"") + " " + t.solicitacao + " " + t.terceiro + " " + (t.dafRede||"") + " " + (t.description||"")).toLowerCase();
+          if (s.indexOf(search) === -1) return false;
+        }
+        return true;
+      }
+
+      var filtered = allTickets.filter(matchFilters);
+      var allOpen = filtered.filter(function(t) { return t.status === 'Em andamento'; });
+      var allDone = filtered.filter(function(t) { return t.status === 'Concluído'; });
+
+      var cGreen = 0, cAmber = 0, cRed = 0, cSched = 0;
+      var openWithMeta = allOpen.map(function(t) {
+        var meta = getAgingMeta(t);
+        if (meta.level === 'green') cGreen++;
+        else if (meta.level === 'amber') cAmber++;
+        else cRed++;
+        if (meta.sched.isDueOrLate) cSched++;
+        return { ticket: t, meta: meta };
+      });
+
+      document.getElementById('kpiTotalOpen').innerText = allOpen.length;
+      document.getElementById('kpiGreenCount').innerText = cGreen;
+      document.getElementById('kpiAmberCount').innerText = cAmber;
+      document.getElementById('kpiRedCount').innerText = cRed;
+      document.getElementById('kpiSchedCount').innerText = cSched;
+
+      document.getElementById('kpiGreenBox').className = 'kpi-box clickable' + (activeSeverityFilter === 'green' ? ' active-green' : '');
+      document.getElementById('kpiAmberBox').className = 'kpi-box clickable' + (activeSeverityFilter === 'amber' ? ' active-amber' : '');
+      document.getElementById('kpiRedBox').className = 'kpi-box clickable' + (activeSeverityFilter === 'red' ? ' active-red' : '');
+      document.getElementById('kpiSchedBox').className = 'kpi-box clickable' + (activeSeverityFilter === 'scheduled' ? ' active-blue' : '');
+
+      var visibleOpen = openWithMeta.filter(function(o) {
+        if (activeSeverityFilter === 'all') return true;
+        if (activeSeverityFilter === 'scheduled') return o.meta.sched.isDueOrLate;
+        return o.meta.level === activeSeverityFilter;
+      });
+
+      visibleOpen.sort(function(a, b) { return b.meta.sortScore - a.meta.sortScore; });
+
+      document.getElementById('inProgressCountLabel').innerText = '(' + visibleOpen.length + ' exibidas)';
+      var abast = visibleOpen.filter(function(o) { return normalizeProduct(o.ticket.product) === 'ABASTECIMENTO'; });
+      var ped = visibleOpen.filter(function(o) { return normalizeProduct(o.ticket.product) === 'PEDÁGIO'; });
+      var manut = visibleOpen.filter(function(o) { return normalizeProduct(o.ticket.product) === 'MANUTENÇÃO'; });
+
+      document.getElementById('countColAbast').innerText = abast.length;
+      document.getElementById('countColPed').innerText = ped.length;
+      document.getElementById('countColManut').innerText = manut.length;
+
+      renderColumn('colCardsAbast', abast);
+      renderColumn('colCardsPed', ped);
+      renderColumn('colCardsManut', manut);
+
+      document.getElementById('finalizedCountLabel').innerText = allDone.length + ' demandas finalizadas';
+      var tbody = document.getElementById('recordsTableBody');
+      tbody.innerHTML = '';
+      if (!allDone.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:22px; color:var(--text-subtle);">Nenhuma demanda finalizada para os filtros selecionados.</td></tr>';
+        return;
+      }
+
+      allDone.forEach(function(r) {
+        var tr = document.createElement('tr');
+        tr.onclick = function() { openDrawer(r); };
+        var slaText = r.durationDays !== null ? (r.durationDays + 'd') : '-';
+        tr.innerHTML =
+          '<td style="font-family:monospace; color:#E2E8F0;">' + escapeHtml(formatDateDisplay(r.startDate)) + '</td>' +
+          '<td style="font-family:monospace; color:#A7F3D0;">' + escapeHtml(formatDateDisplay(r.endDate || r.startDate)) + '</td>' +
+          '<td style="font-family:monospace; color:#7DD3FC;">' + escapeHtml(r.ipProtocol || '-') + '</td>' +
+          '<td style="font-weight:800; color:#fff;">' + escapeHtml(r.client || '-') + '</td>' +
+          '<td>' + escapeHtml(normalizeProduct(r.product)) + '</td>' +
+          '<td>' + escapeHtml(r.solicitacao || '-') + (r.waitingClient ? ' <span class="tag-pill tag-wait" title="Aguardando cliente">AC</span>' : '') + '</td>' +
+          '<td style="color:#38BDF8; font-weight:700;">' + escapeHtml(r.terceiro || '-') + '</td>' +
+          '<td><span style="font-size:11px; font-weight:800; color:var(--tp-green); background:rgba(0,214,89,0.14); padding:2px 7px; border-radius:4px;">✓ ' + escapeHtml(slaText) + '</span></td>' +
+          '<td style="color:var(--text-muted); font-weight:600;">' + escapeHtml(r.operator || '-') + '</td>' +
+          '<td style="text-align:center;"><button class="btn-row-delete">Excluir</button></td>';
+        tr.querySelector('.btn-row-delete').onclick = function(e) { e.stopPropagation(); deleteTicketById(r.id); };
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderColumn(containerId, items) {
+      var container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div style="padding:20px 8px; text-align:center; color:var(--text-subtle); font-size:11px;">Sem demandas em aberto.</div>';
+        return;
+      }
+      items.forEach(function(item) {
+        var t = item.ticket, m = item.meta;
+        var card = document.createElement('div');
+        card.className = 'progress-card';
+        card.style.borderLeftColor = m.color;
+        card.onclick = function() { openDrawer(t); };
+
+        var badges = '';
+        if (t.ipProtocol) badges += '<span class="tag-pill tag-proto">IP: ' + escapeHtml(t.ipProtocol) + '</span>';
+        if (t.waitingClient) badges += '<span class="tag-pill tag-wait">Aguardando Cliente</span>';
+        if (m.sched.hasDate) badges += '<span class="tag-pill tag-sched' + (m.sched.isDueOrLate ? ' late' : '') + '">📅 ' + escapeHtml(m.sched.label) + '</span>';
+        if (m.staleDays >= 4) badges += '<span class="tag-pill tag-stale">Sem atualização há ' + m.staleDays + 'd</span>';
+
+        card.innerHTML =
+          '<div class="card-top-meta">' +
+            '<div class="card-client-title" title="' + escapeHtml(t.client) + '">' + escapeHtml(t.client || 'Sem Nome') + '</div>' +
+            '<span class="card-agent-pill">' + escapeHtml(t.operator || '') + '</span>' +
+          '</div>' +
+          '<div class="card-solicitation-line">' +
+            '<span><strong>' + escapeHtml(t.solicitacao || '') + '</strong> • ' + escapeHtml(t.terceiro || '') + '</span>' +
+          '</div>' +
+          (badges ? '<div class="card-badges-row">' + badges + '</div>' : '') +
+          '<div class="timers-box">' +
+            '<div class="timer-item">' +
+              '<span class="timer-label">Aberto em</span>' +
+              '<span class="timer-val" style="color:#CBD5E1; font-family:monospace;">' + formatShortOpening(t.startDate) + '</span>' +
+            '</div>' +
+            '<div class="timer-item">' +
+              '<span class="timer-label">Tempo em aberto</span>' +
+              '<span class="timer-val" style="color:' + m.color + ';">' + getElapsedTimeText(t.startDate) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="aging-bar-track" title="Consumo da régua de SLA">' +
+            '<div class="aging-bar-fill" style="width:' + m.barWidth + '%; background:' + m.color + ';"></div>' +
+          '</div>';
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // DRAWER LATERAL & EDIÇÃO
+    // =========================================================================
+    function openDrawer(ticket) {
+      if (!ticket) return;
+      activeSelectedTicket = ticket;
+      document.getElementById('drawerEditForm').style.display = 'none';
+      document.getElementById('drawerDetailGrid').style.display = 'grid';
+
+      document.getElementById('drawerClientTitle').innerText = ticket.client || "Cliente";
+      document.getElementById('drawerProductBadge').innerText = normalizeProduct(ticket.product);
+      document.getElementById('drawerSolicitationBadge').innerText = ticket.solicitacao || "-";
+      var protoBadge = document.getElementById('drawerProtoBadge');
+      if (ticket.ipProtocol) { protoBadge.style.display = 'inline-flex'; protoBadge.innerText = 'IP: ' + ticket.ipProtocol; }
+      else protoBadge.style.display = 'none';
+
+      document.getElementById('drawerPhoneDisplay').innerText = ticket.contact || "Sem telefone";
+      document.getElementById('drawerStatusVal').innerText = ticket.status + (ticket.waitingClient ? " • [Aguardando Cliente]" : "");
+      document.getElementById('drawerAgentVal').innerText = ticket.operator || "-";
+      document.getElementById('drawerThirdVal').innerText = ticket.terceiro || "-";
+      document.getElementById('drawerEmailVal').innerText = ticket.clientEmail || "Não informado";
+      document.getElementById('drawerDescVal').innerText = ticket.description || "Nenhum relato adicional.";
+
+      var dafCell = document.getElementById('drawerDafCell');
+      if (ticket.dafRede) { dafCell.style.display = 'block'; document.getElementById('drawerDafVal').innerText = ticket.dafRede + (ticket.dafMunicipio ? ' (' + ticket.dafMunicipio + ')' : ''); }
+      else dafCell.style.display = 'none';
+
+      var bitrixCell = document.getElementById('drawerBitrixCell');
+      if (ticket.bitrixLink) {
+        bitrixCell.style.display = 'block';
+        document.getElementById('drawerBitrixLink').href = ticket.bitrixLink;
+        document.getElementById('drawerBitrixLabel').innerText = ticket.solicitacao === 'Chamado T.I' ? 'Card Bitrix (T.I)' : 'E-mail / Chamado Externo';
+      } else bitrixCell.style.display = 'none';
+
+      var isOpen = ticket.status === 'Em andamento';
+      document.getElementById('btnCompleteTicket').style.display = isOpen ? 'block' : 'none';
+      document.getElementById('btnToggleEdit').style.display = isOpen ? 'block' : 'none';
+      document.getElementById('drawerQuickOpsStrip').style.display = isOpen ? 'grid' : 'none';
+
+      document.getElementById('step1Time').innerText = formatDateDisplay(ticket.startDate);
+      document.getElementById('step2Time').innerText = formatDateDisplay(ticket.startDate);
+      document.getElementById('step2Title').innerText = 'Acionado ' + (ticket.terceiro || 'Terceiro');
+      document.getElementById('step2Desc').innerText = ticket.waitingClient ? 'Aguardando retorno do cliente.' : 'Em tratativa com o setor/parceiro.';
+
+      var step3 = document.getElementById('step3Container');
+      var slaHl = document.getElementById('slaFinalHighlight');
+      var clocks = document.getElementById('drawerProgressClocks');
+
+      if (!isOpen) {
+        step3.style.display = 'block';
+        document.getElementById('step3Time').innerText = formatDateDisplay(ticket.endDate || ticket.startDate);
+        document.getElementById('step3Desc').innerText = ticket.resolutionMessage || 'Resolução comunicada ao cliente.';
+        slaHl.style.display = 'block';
+        slaHl.innerText = 'SLA Final do atendimento: ' + (ticket.durationDays !== null ? ticket.durationDays : '-') + ' dias corridos.';
+        clocks.style.display = 'none';
+      } else {
+        step3.style.display = 'none';
+        slaHl.style.display = 'none';
+        clocks.style.display = 'block';
+        var m = getAgingMeta(ticket);
+        document.getElementById('drawerClockElapsed').innerText = 'Tempo em aberto: ' + getElapsedTimeText(ticket.startDate);
+        document.getElementById('drawerClockElapsed').style.color = m.color;
+        document.getElementById('drawerClockSlaPct').innerText = 'Consumo da régua: ' + m.pct + '% (base histórica da categoria no Relatório Gerencial)';
+        var schedEl = document.getElementById('drawerClockSched');
+        if (m.sched.hasDate) { schedEl.style.display = 'block'; schedEl.innerText = '📅 ' + m.sched.label; }
+        else schedEl.style.display = 'none';
+      }
+
+      document.getElementById('drawerOverlay').style.display = 'flex';
+    }
+
+    function closeDrawer(e) { if (e.target.id === 'drawerOverlay') closeDrawerDirect(); }
+    function closeDrawerDirect() { document.getElementById('drawerOverlay').style.display = 'none'; activeSelectedTicket = null; }
+    function copyDrawerPhone() {
+      if (!activeSelectedTicket || !activeSelectedTicket.contact) { showToast("Sem telefone.", true); return; }
+      navigator.clipboard.writeText(activeSelectedTicket.contact).then(function() { showToast("Número copiado: " + activeSelectedTicket.contact); });
+    }
+
+    function populateSolicitacaoOptions(selectEl, product, selectedValue) {
+      var p = normalizeProduct(product);
+      var opts = p === 'PEDÁGIO'
+        ? [{v:'Contestação',l:'Contestação'},{v:'Chamado T.I',l:'Chamado T.I'},{v:'Isenção',l:'Isenção'},{v:'Logistica',l:'Logística'},{v:'Cancelamento',l:'Cancelamento'},{v:'Cobrança fora da TAG',l:'Cobrança fora da TAG'}]
+        : (p === 'MANUTENÇÃO' ? [{v:'Chamado T.I',l:'Chamado T.I'},{v:'Outros',l:'Outros'}] : [{v:'Logistica',l:'Logística'},{v:'Chamado T.I',l:'Chamado T.I'},{v:'Isenção',l:'Isenção'}]);
+      selectEl.innerHTML = opts.map(function(o) { return '<option value="' + o.v + '">' + o.l + '</option>'; }).join('');
+      if (selectedValue) selectEl.value = selectedValue;
+    }
+
+    function onEditDrawerProductChange() {
+      var prod = document.getElementById('editDrawerProduct').value;
+      populateSolicitacaoOptions(document.getElementById('editDrawerSolicitacao'), prod, null);
+      document.getElementById('editDrawerDafGroup').style.display = prod === 'MANUTENÇÃO' ? 'grid' : 'none';
+      document.getElementById('editDrawerTerceiro').value = prod === 'PEDÁGIO' ? 'MoveMais' : (prod === 'MANUTENÇÃO' ? 'Financeiro' : 'Cadastro');
+      onEditDrawerSolicitacaoChange();
+    }
+
+    function onEditDrawerSolicitacaoChange() {
+      var sol = document.getElementById('editDrawerSolicitacao').value;
+      var prod = normalizeProduct(document.getElementById('editDrawerProduct').value);
+      var needsLink = ['Contestação','Isenção','Cancelamento','Cobrança fora da TAG','Chamado T.I'].indexOf(sol) !== -1;
+      document.getElementById('editDrawerLinkGroup').style.display = needsLink ? 'block' : 'none';
+      document.getElementById('editDrawerLinkLabel').innerText = sol === 'Chamado T.I' ? 'Link Card Bitrix * (Obrigatório)' : 'Link do E-mail / Chamado * (Obrigatório)';
+      var descLbl = document.getElementById('editDrawerDescLabel');
+      if (prod === 'MANUTENÇÃO' && sol === 'Outros') { descLbl.innerText = 'Descrição detalhada * (Obrigatório)'; descLbl.style.color = '#F59E0B'; }
+      else { descLbl.innerText = 'Informações Complementares / Pareceres'; descLbl.style.color = '#E2E8F0'; }
+      var terc = document.getElementById('editDrawerTerceiro');
+      if (sol === 'Chamado T.I') terc.value = 'T.I';
+      else if (['Contestação','Cancelamento','Cobrança fora da TAG'].indexOf(sol) !== -1) terc.value = 'MoveMais';
+      else if (sol === 'Isenção') terc.value = 'Financeiro';
+      else if (sol === 'Logistica') terc.value = 'Cadastro';
+    }
+
+    function onEditDrawerDafChange(selMuni) {
+      var casa = document.getElementById('editDrawerDafRede').value;
+      var muniSel = document.getElementById('editDrawerDafMuni');
+      muniSel.innerHTML = '<option value="">Selecione...</option>';
+      if (casa && DAF_CASA_MUNICIPALES[casa]) DAF_CASA_MUNICIPALES[casa].forEach(function(m) { muniSel.innerHTML += '<option value="' + m + '">' + m + '</option>'; });
+      if (selMuni) muniSel.value = selMuni;
+    }
+
+    function appendTimestampedNote() {
+      var ta = document.getElementById('editDrawerDescription');
+      var now = new Date();
+      var stamp = '[' + String(now.getDate()).padStart(2,'0') + '/' + String(now.getMonth()+1).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ' - ' + getActiveOperator() + ']: ';
+      ta.value = ta.value.trim() ? (stamp + '\n' + ta.value.trim()) : stamp;
+      ta.focus();
+      ta.setSelectionRange(stamp.length, stamp.length);
+    }
+
+    function toggleEditDrawerForm() {
+      if (!activeSelectedTicket) return;
+      var f = document.getElementById('drawerEditForm'), g = document.getElementById('drawerDetailGrid');
+      if (f.style.display === 'flex') { f.style.display = 'none'; g.style.display = 'grid'; return; }
+      refreshOperatorDropdowns();
+      var t = activeSelectedTicket;
+      var prod = normalizeProduct(t.product);
+      document.getElementById('editDrawerClient').value = t.client || "";
+      document.getElementById('editDrawerIpProtocol').value = t.ipProtocol || "";
+      document.getElementById('editDrawerClientEmail').value = t.clientEmail || "";
+      document.getElementById('editDrawerProduct').value = prod;
+      populateSolicitacaoOptions(document.getElementById('editDrawerSolicitacao'), prod, t.solicitacao);
+      document.getElementById('editDrawerContact').value = t.contact || "";
+      document.getElementById('editDrawerOperator').value = t.operator || getActiveOperator();
+      document.getElementById('editDrawerTerceiro').value = t.terceiro || "MoveMais";
+      document.getElementById('editDrawerReturnDate').value = brDateToIsoInput(t.returnDate);
+      document.getElementById('editDrawerWaitingClient').checked = !!t.waitingClient;
+      document.getElementById('editDrawerLink').value = t.bitrixLink || "";
+      document.getElementById('editDrawerDescription').value = t.description || "";
+      var dafSel = document.getElementById('editDrawerDafRede');
+      dafSel.innerHTML = '<option value="">Selecione...</option>';
+      Object.keys(DAF_CASA_MUNICIPALES).forEach(function(c) { dafSel.innerHTML += '<option value="' + c + '">' + c + '</option>'; });
+      document.getElementById('editDrawerDafGroup').style.display = prod === 'MANUTENÇÃO' ? 'grid' : 'none';
+      if (prod === 'MANUTENÇÃO') { dafSel.value = t.dafRede || ""; onEditDrawerDafChange(t.dafMunicipio || ""); }
+      onEditDrawerSolicitacaoChange();
+      f.style.display = 'flex'; g.style.display = 'none';
+    }
+
+    function handleSaveDrawerEdit(e) {
+      e.preventDefault();
+      if (!activeSelectedTicket) return;
+      var prod = normalizeProduct(document.getElementById('editDrawerProduct').value);
+      var sol = document.getElementById('editDrawerSolicitacao').value;
+      var link = document.getElementById('editDrawerLink').value.trim();
+      var desc = document.getElementById('editDrawerDescription').value.trim();
+      var needsLink = ['Contestação','Isenção','Cancelamento','Cobrança fora da TAG','Chamado T.I'].indexOf(sol) !== -1;
+      if (needsLink && !link) { showToast("Link (E-mail ou Bitrix) é obrigatório.", true); return; }
+      if (prod === 'MANUTENÇÃO' && sol === 'Outros' && !desc) { showToast("Descrição de 'Outros' é obrigatória.", true); return; }
+
+      var descChanged = desc !== String(activeSelectedTicket.description || "").trim();
+      var updated = Object.assign({}, activeSelectedTicket, {
+        client: document.getElementById('editDrawerClient').value.trim(),
+        ipProtocol: document.getElementById('editDrawerIpProtocol').value.trim(),
+        clientEmail: document.getElementById('editDrawerClientEmail').value.trim(),
+        product: prod,
+        solicitacao: sol,
+        contact: document.getElementById('editDrawerContact').value.trim(),
+        operator: document.getElementById('editDrawerOperator').value,
+        terceiro: document.getElementById('editDrawerTerceiro').value,
+        returnDate: formatOnlyDateBR(document.getElementById('editDrawerReturnDate').value),
+        waitingClient: document.getElementById('editDrawerWaitingClient').checked,
+        dafRede: prod === 'MANUTENÇÃO' ? document.getElementById('editDrawerDafRede').value : "",
+        dafMunicipio: prod === 'MANUTENÇÃO' ? document.getElementById('editDrawerDafMuni').value : "",
+        bitrixLink: link,
+        description: desc,
+        lastNoteAt: descChanged ? new Date().toISOString() : activeSelectedTicket.lastNoteAt,
+        updatedAt: new Date().toISOString()
+      });
+
+      allTickets = allTickets.map(function(t) { return t.id === updated.id ? updated : t; });
+      saveStoredTickets();
+      sendMutationToSheet("update", updated, false, false);
+      toggleEditDrawerForm();
+      openDrawer(updated);
+      renderAll();
+      showToast("Alterações salvas!");
+    }
+
+    // =========================================================================
+    // MODAL DE CONCLUSÃO (+ E-MAIL OPCIONAL AO CLIENTE)
+    // =========================================================================
+    function openCompleteModal() {
+      if (!activeSelectedTicket) return;
+      document.getElementById('completeClientEmail').value = activeSelectedTicket.clientEmail || "";
+      document.getElementById('completeResolutionMsg').value = "";
+      document.getElementById('completeSendEmailCheck').checked = !!activeSelectedTicket.clientEmail;
+      document.getElementById('completeModalOverlay').style.display = 'flex';
+    }
+    function closeCompleteModal(e) { if (e.target.id === 'completeModalOverlay') closeCompleteModalDirect(); }
+    function closeCompleteModalDirect() { document.getElementById('completeModalOverlay').style.display = 'none'; }
+
+    function confirmCompleteTicket(e) {
+      e.preventDefault();
+      if (!activeSelectedTicket) return;
+      var email = document.getElementById('completeClientEmail').value.trim();
+      var resMsg = document.getElementById('completeResolutionMsg').value.trim();
+      var sendMail = document.getElementById('completeSendEmailCheck').checked;
+      if (sendMail && !email) { showToast("Informe o e-mail do cliente ou desmarque o envio.", true); return; }
+
+      var now = new Date();
+      var nowStr = String(now.getDate()).padStart(2,'0') + '/' + String(now.getMonth()+1).padStart(2,'0') + '/' + now.getFullYear() + ' ' +
+                   String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      var start = parseDateBR(activeSelectedTicket.startDate);
+      var diffDays = start ? Math.max(0.1, (now - start) / 86400000).toFixed(1) : "1.0";
+
+      var updated = Object.assign({}, activeSelectedTicket, {
+        status: "Concluído",
+        endDate: nowStr,
+        durationDays: parseFloat(diffDays),
+        clientEmail: email,
+        resolutionMessage: resMsg,
+        updatedAt: now.toISOString()
+      });
+
+      allTickets = allTickets.map(function(t) { return t.id === updated.id ? updated : t; });
+      saveStoredTickets();
+      sendMutationToSheet("update", updated, false, sendMail);
+      closeCompleteModalDirect();
+      openDrawer(updated);
+      renderAll();
+      showToast("Demanda finalizada (SLA: " + diffDays + "d)!");
+    }
+
+    function executeDelete(ticket) {
+      if (!ticket || !ticket.id) return;
+      var delList = getDeletedIds();
+      if (delList.indexOf(ticket.id) === -1) { delList.push(ticket.id); saveDeletedIds(delList); }
+      allTickets = allTickets.filter(function(t) { return t.id !== ticket.id; });
+      saveStoredTickets();
+      sendMutationToSheet("delete", ticket, false, false);
+      closeDrawerDirect();
+      renderAll();
+      showToast("Demanda excluída.");
+    }
+    function deleteSelectedTicket() {
+      if (!activeSelectedTicket) return;
+      if (confirm("Excluir " + activeSelectedTicket.client + " definitivamente para toda a equipe?")) executeDelete(activeSelectedTicket);
+    }
+    function deleteTicketById(id) {
+      var t = allTickets.find(function(x) { return x.id === id; });
+      if (t && confirm("Excluir " + t.client + " definitivamente?")) executeDelete(t);
+    }
+
+    // =========================================================================
+    // MODAL NOVA DEMANDA
+    // =========================================================================
+    function openNewModal() {
+      document.getElementById('newDemandForm').reset();
+      refreshOperatorDropdowns();
+      document.getElementById('modalOperatorSelect').value = getActiveOperator();
+      var dafSel = document.getElementById('modalDafSelect');
+      dafSel.innerHTML = '<option value="">Selecione...</option>';
+      Object.keys(DAF_CASA_MUNICIPALES).forEach(function(c) { dafSel.innerHTML += '<option value="' + c + '">' + c + '</option>'; });
+      onModalProductChange();
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+    function closeModalDirect(e) { if (!e || e.target.id === 'modalOverlay') document.getElementById('modalOverlay').style.display = 'none'; }
+    function closeScriptModal(e) { if (e.target.id === 'scriptModalOverlay') closeScriptModalDirect(); }
+    function closeScriptModalDirect() { document.getElementById('scriptModalOverlay').style.display = 'none'; }
+
+    function onModalProductChange() {
+      var prod = document.getElementById('modalProductSelect').value;
+      populateSolicitacaoOptions(document.getElementById('modalServiceSelect'), prod, null);
+      document.getElementById('modalDafGroup').style.display = prod === 'MANUTENÇÃO' ? 'block' : 'none';
+      document.getElementById('modalTerceiroSelect').value = prod === 'PEDÁGIO' ? 'MoveMais' : (prod === 'MANUTENÇÃO' ? 'Financeiro' : 'Cadastro');
+      onModalServiceChange();
+    }
+    function onModalDafCasaChange() {
+      var casa = document.getElementById('modalDafSelect').value;
+      var muniSel = document.getElementById('modalDafMunicipioSelect');
+      muniSel.innerHTML = '<option value="">Selecione...</option>';
+      if (casa && DAF_CASA_MUNICIPALES[casa]) DAF_CASA_MUNICIPALES[casa].forEach(function(m) { muniSel.innerHTML += '<option value="' + m + '">' + m + '</option>'; });
+    }
+    function onModalServiceChange() {
+      var serv = document.getElementById('modalServiceSelect').value;
+      var prod = normalizeProduct(document.getElementById('modalProductSelect').value);
+      var needsLink = ['Contestação','Isenção','Cancelamento','Cobrança fora da TAG','Chamado T.I'].indexOf(serv) !== -1;
+      document.getElementById('modalLinkGroup').style.display = needsLink ? 'block' : 'none';
+      document.getElementById('modalLinkLabel').innerText = serv === 'Chamado T.I' ? 'Link Card Bitrix * (Obrigatório)' : 'Link do E-mail / Chamado * (Obrigatório)';
+      var descLbl = document.getElementById('modalDescLabel');
+      if (prod === 'MANUTENÇÃO' && serv === 'Outros') { descLbl.innerText = 'Descrição detalhada * (Obrigatório)'; descLbl.style.color = '#F59E0B'; }
+      else { descLbl.innerText = 'Informações Complementares (Uso Interno)'; descLbl.style.color = '#E2E8F0'; }
+      var terc = document.getElementById('modalTerceiroSelect');
+      if (serv === 'Chamado T.I') terc.value = 'T.I';
+      else if (['Contestação','Cancelamento','Cobrança fora da TAG'].indexOf(serv) !== -1) terc.value = 'MoveMais';
+      else if (serv === 'Isenção') terc.value = 'Financeiro';
+      else if (serv === 'Logistica') terc.value = 'Cadastro';
+      document.getElementById('modalFeedbackText').innerText = serv === 'Isenção'
+        ? '💡 Dica: Para Isenção, agende uma data próxima ao fechamento da fatura do cliente.'
+        : 'Deixe em branco para fluxo normal: a cor do card muda automaticamente conforme o tempo de SLA consumido.';
+    }
+
+    function handleSaveDemandForm(e) {
+      e.preventDefault();
+      var f = e.target;
+      var prod = normalizeProduct(document.getElementById('modalProductSelect').value);
+      var serv = document.getElementById('modalServiceSelect').value;
+      var linkVal = document.getElementById('modalLinkInput').value.trim();
+
+      if (prod === 'MANUTENÇÃO' && (!f.dafRede.value || !f.dafMunicipio.value)) { showToast("Selecione Casa DAF e Município.", true); return; }
+      var needsLink = ['Contestação','Isenção','Cancelamento','Cobrança fora da TAG','Chamado T.I'].indexOf(serv) !== -1;
+      if (needsLink && !linkVal) { showToast("Link (E-mail ou Bitrix) é obrigatório.", true); return; }
+      if (prod === 'MANUTENÇÃO' && serv === 'Outros' && !f.desc.value.trim()) { showToast("Descrição de 'Outros' é obrigatória.", true); return; }
+
+      var now = new Date();
+      var m = String(now.getMonth()+1).padStart(2,'0'), d = String(now.getDate()).padStart(2,'0'), y = now.getFullYear();
+      var nowStr = d + '/' + m + '/' + y + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+      var newRec = {
+        id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random()*900),
+        mes: m + "-" + y,
+        operator: f.operator.value,
+        product: prod,
+        client: f.client.value.trim(),
+        contact: f.contact.value.trim(),
+        solicitacao: serv,
+        terceiro: f.terceiro.value,
+        bitrixLink: linkVal,
+        dafRede: prod === 'MANUTENÇÃO' ? f.dafRede.value : "",
+        dafMunicipio: prod === 'MANUTENÇÃO' ? f.dafMunicipio.value : "",
+        status: "Em andamento",
+        startDate: nowStr,
+        endDate: "",
+        durationDays: null,
+        returnDate: formatOnlyDateBR(f.returnDate.value),
+        isAutoReturn: false,
+        description: f.desc.value.trim(),
+        updatedAt: now.toISOString(),
+        ipProtocol: f.ipProtocol.value.trim(),
+        clientEmail: f.clientEmail.value.trim(),
+        waitingClient: false,
+        lastNoteAt: now.toISOString(),
+        resolutionMessage: ""
+      };
+
+      allTickets.unshift(newRec);
+      saveStoredTickets();
+      sendMutationToSheet("create", newRec, false, false);
+      document.getElementById('modalOverlay').style.display = 'none';
+      renderAll();
+      showToast("Nova demanda registrada!");
+
+      lastOpenedScript = buildOpeningClientScript(newRec);
+      document.getElementById('scriptModalText').value = lastOpenedScript;
+      document.getElementById('scriptModalOverlay').style.display = 'flex';
+    }
+
+    // =========================================================================
+    // RELATÓRIO GERENCIAL B.I.
+    // =========================================================================
+    function renderSlaReport() {
+      var completed = allTickets.filter(function(t) {
+        return t.status === 'Concluído' && t.durationDays !== null && !isNaN(parseFloat(t.durationDays)) && !t.waitingClient;
+      });
+
+      var pMap = { 'PEDÁGIO': [], 'ABASTECIMENTO': [], 'MANUTENÇÃO': [] };
+      var extVals = [], intVals = [], catMap = {};
+
+      completed.forEach(function(t) {
+        var d = parseFloat(t.durationDays);
+        var p = normalizeProduct(t.product);
+        if (pMap[p]) pMap[p].push(d);
+        var tercLow = String(t.terceiro || "").toLowerCase();
+        if (tercLow.indexOf('movemais') !== -1 || tercLow.indexOf('connect') !== -1) extVals.push(d);
+        else intVals.push(d);
+        var cat = getBiCategory(t);
+        if (!catMap[cat]) catMap[cat] = { vals: [], terceiro: t.terceiro };
+        catMap[cat].vals.push(d);
+      });
+
+      var pBody = document.getElementById('productSlaTableBody');
+      pBody.innerHTML = '';
+      Object.keys(pMap).forEach(function(p) {
+        var vals = pMap[p];
+        var mean = vals.length ? (vals.reduce(function(a,b){return a+b;},0) / vals.length) : null;
+        var med = vals.length ? calcMedian(vals) : null;
+        var grad = getSlaGradientColors(mean);
+        pBody.innerHTML += '<tr><td style="font-weight:800;color:#fff;">' + p + '</td><td>' + vals.length + '</td>' +
+          '<td><span class="sla-pill-gradient" style="color:'+grad.color+';background:'+grad.bg+';border:1px solid '+grad.border+';">' + (mean !== null ? mean.toFixed(1).replace('.',',') + ' d' : '-') + '</span></td>' +
+          '<td style="font-family:monospace;color:#CBD5E1;">' + (med !== null ? med.toFixed(1).replace('.',',') + ' d' : '-') + '</td></tr>';
+      });
+
+      document.getElementById('slaExternoMedia').innerText = extVals.length ? (extVals.reduce(function(a,b){return a+b;},0)/extVals.length).toFixed(1).replace('.',',') + ' dias' : '-';
+      document.getElementById('slaInternoMedia').innerText = intVals.length ? (intVals.reduce(function(a,b){return a+b;},0)/intVals.length).toFixed(1).replace('.',',') + ' dias' : '-';
+
+      var catList = Object.keys(catMap).map(function(k) {
+        var v = catMap[k].vals;
+        return { name: k, count: v.length, mean: v.reduce(function(a,b){return a+b;},0)/v.length, median: calcMedian(v), terc: catMap[k].terceiro };
+      }).sort(function(a,b) { return b.count - a.count; });
+
+      var bars = document.getElementById('chartBarsContainer');
+      bars.innerHTML = '';
+      catList.forEach(function(c) {
+        var g = getSlaGradientColors(c.mean);
+        bars.innerHTML += '<div class="chart-bar-item"><span class="bar-label" title="'+escapeHtml(c.name)+'">'+escapeHtml(c.name)+'</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:'+g.pct+'%;background:'+g.color+';"></div></div>' +
+          '<span class="bar-value" style="color:'+g.color+';">'+c.mean.toFixed(1).replace('.',',')+' d</span></div>';
+      });
+
+      var tbody = document.getElementById('partnerMatrixTableBody');
+      tbody.innerHTML = '';
+      catList.forEach(function(c) {
+        var g = getSlaGradientColors(c.mean);
+        tbody.innerHTML += '<tr><td style="font-weight:800;color:#fff;">'+escapeHtml(c.name)+'</td>' +
+          '<td style="color:#38BDF8;font-weight:700;">'+escapeHtml(c.terc)+'</td><td>'+c.count+'</td>' +
+          '<td><span class="sla-pill-gradient" style="color:'+g.color+';background:'+g.bg+';border:1px solid '+g.border+';">'+c.mean.toFixed(1).replace('.',',')+' d</span>' +
+          '<div class="mini-track"><div class="mini-fill" style="width:'+g.pct+'%;background:'+g.color+';"></div></div></td>' +
+          '<td style="font-family:monospace;color:#CBD5E1;font-weight:700;">'+c.median.toFixed(1).replace('.',',')+' d</td></tr>';
+      });
+    }
+
+    // Atalho ESC para qualquer modal/drawer
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' || e.keyCode === 27) {
+        if (document.getElementById('scriptModalOverlay').style.display === 'flex') { closeScriptModalDirect(); return; }
+        if (document.getElementById('completeModalOverlay').style.display === 'flex') { closeCompleteModalDirect(); return; }
+        if (document.getElementById('modalOverlay').style.display === 'flex') { closeModalDirect(null); return; }
+        if (document.getElementById('drawerOverlay').style.display === 'flex') { closeDrawerDirect(); }
+      }
+    });
+
+    refreshOperatorDropdowns();
+    renderAll();
+    syncFromGoogleSheets(false);
+  </script>
+</body>
+</html>
