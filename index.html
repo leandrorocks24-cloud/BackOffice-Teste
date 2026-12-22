@@ -3654,6 +3654,79 @@ body.theme-light .tag-proto-v43 {
   font-weight: 600;
   color: var(--tp-green);
 }
+
+/* ==========================================================================
+   V61: PROTOCOLO SUTIL + OBSERVAÇÕES COMPLETAS NO RESUMO + FINALIZAR ISENÇÃO
+        NO RODAPÉ + ETIQUETA COLORIDA DE OPERADOR
+   ========================================================================== */
+.tag-proto-v43,
+body.theme-light .tag-proto-v43 {
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  border: 1px solid var(--border-subtle) !important;
+  font-weight: 600 !important;
+  font-size: 9.5px !important;
+  padding: 1px 6px !important;
+  border-radius: 2px !important;
+  letter-spacing: 0.2px;
+  opacity: 0.88;
+}
+
+.op-color-badge-v61 {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.4;
+}
+
+.resumo-obs-card-v61 {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.resumo-obs-head-v61 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.resumo-obs-list-v61 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.resumo-obs-item-v61 {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.resumo-obs-item-v61.is-email-log {
+  border-left: 2px solid var(--tp-green);
+}
+.resumo-obs-meta-v61 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
 </style>
 </head>
 <body>
@@ -3730,7 +3803,7 @@ body.theme-light .tag-proto-v43 {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V60</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V61</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -4232,12 +4305,8 @@ body.theme-light .tag-proto-v43 {
 
         <!-- ABA 2: COMUNICAÇÃO, AUDITORIA DE E-MAILS & MENSAGENS RÁPIDAS -->
         <div class="drawer-tab-pane-v44" id="drawerTabPaneComms">
-          <div class="comms-return-box-v60" id="drawerCommsReturnWrap">
-            <div>
-              <div style="font-weight:800; color:var(--text-main); font-size:12px;">Retorno cliente</div>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Enviar atualização respondendo no mesmo e-mail do protocolo.</div>
-            </div>
-            <button type="button" class="btn-action primary" id="btnPartnerReturnTicket" style="padding:8px 14px; font-size:12px;" onclick="openPartnerReturnModal()">
+          <div id="drawerCommsReturnWrap" style="display:flex;">
+            <button type="button" class="btn-action primary" id="btnPartnerReturnTicket" style="padding:8px 16px; font-size:12px;" onclick="openPartnerReturnModal()">
               Retorno cliente
             </button>
           </div>
@@ -8058,7 +8127,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       if (['Layout XML', 'Erro de integração', 'Correção/Liberação de tela', 'E-mail/IP em supressão'].indexOf(sol) !== -1) {
         return 'Informamos que a tratativa técnica referente a "' + sol + '" foi concluída pela nossa equipe de T.I.';
       }
-      return 'Sua solicitação referente a "' + sol + '" foi concluída pela nossa equipe de BackOffice. Permanecemos à disposição!';
+      return 'Sua solicitação referente a "' + sol + '" foi concluída pela nossa equipe. Permanecemos à disposição!';
     }
 
     function applyCompleteMacroV44() {
@@ -8656,16 +8725,19 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     })();
 
     // =========================================================================
-    // V60: SEM TÍTULO DE E-MAIL EM ISENÇÃO (BUSCA POR PROTOCOLO)
-    //      + SEM STATUS/ASSUNTO NO MENU LATERAL + NAVEGADOR < > MULTI E-MAILS
-    //      + RODAPÉ DE AÇÕES NO CARD + RETORNO CLIENTE EM COMUNICAÇÃO & E-MAIL
-    //      + CHECKBOX ENFATIZADO COM EFEITO DE SUCESSO + 3 KPIS NA FILA
-    //      + WIZARD SEQUENCIAL 1 -> 2 -> 3 -> RESUMO -> REGISTRAR PRESERVADO
+    // V61: BOTÃO PURO "RETORNO CLIENTE" EM COMUNICAÇÃO & E-MAIL
+    //      + RESUMO COM OBSERVAÇÕES, CARIMBOS (DATA/HORA) E E-MAILS ENVIADOS
+    //      + BOTÃO "ISENÇÃO APLICADA • ENCERRAR CARD" NO RODAPÉ (ESTILO FINALIZAR)
+    //        APENAS QUANDO O TÍTULO JÁ ESTIVER GERADO
+    //      + TIPOS DE ISENÇÃO POR PRODUTO (PEDÁGIO vs ABASTECIMENTO)
+    //      + VALOR EM BRANCO PARA DIGITAÇÃO MANUAL
+    //      + PROTOCOLO SUTIL NOS CARDS (APENAS NÚMERO, SEM "IP:" E SEM AZUL)
+    //      + ETIQUETA COLORIDA POR OPERADOR (SEM "BACKOFFICE")
     // =========================================================================
     (function() {
       var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
       var EX_META_KEY = "truckpag_exemption_meta_v55";
-      var unitPriceCents = 1500;
+      var unitPriceCents = 0; // Valor inicia em branco para digitação manual
       var isSubmittingDemand = false;
       var currentWizardStep = 1;
       var drawerClientEmailList = [];
@@ -8673,7 +8745,44 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var queueKpiFilterMode = ""; // "" | "overdue" | "today"
 
       // -----------------------------------------------------------------------
-      // A) EFEITO VISUAL DE SUCESSO AO FINALIZAR CARD / ISENÇÃO
+      // A) CORES POR OPERADOR (ETIQUETA / NOME COLORIDO SEM "BACKOFFICE")
+      // -----------------------------------------------------------------------
+      var OPERATOR_PALETTE = {
+        "leandro":  { color: "#10B981", bg: "rgba(16, 185, 129, 0.14)", border: "rgba(16, 185, 129, 0.36)" },
+        "mirian":   { color: "#A855F7", bg: "rgba(168, 85, 247, 0.14)", border: "rgba(168, 85, 247, 0.36)" },
+        "isabelli": { color: "#F59E0B", bg: "rgba(245, 158, 11, 0.14)", border: "rgba(245, 158, 11, 0.36)" },
+        "fabio":    { color: "#3B82F6", bg: "rgba(59, 130, 246, 0.14)", border: "rgba(59, 130, 246, 0.36)" }
+      };
+      var FALLBACK_OP_COLORS = [
+        { color: "#14B8A6", bg: "rgba(20, 184, 166, 0.14)", border: "rgba(20, 184, 166, 0.36)" },
+        { color: "#EC4899", bg: "rgba(236, 72, 153, 0.14)", border: "rgba(236, 72, 153, 0.36)" },
+        { color: "#6366F1", bg: "rgba(99, 102, 241, 0.14)", border: "rgba(99, 102, 241, 0.36)" }
+      ];
+
+      function cleanOperatorName(rawName) {
+        var cleaned = String(rawName || "").replace(/back\s*office/gi, "").replace(/[•\-–—|\/]+$/g, "").trim();
+        return cleaned || (typeof getActiveOperator === "function" ? getActiveOperator() : "Operador");
+      }
+
+      function getOperatorStyle(rawName) {
+        var name = cleanOperatorName(rawName);
+        var key = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (OPERATOR_PALETTE[key]) return OPERATOR_PALETTE[key];
+        var hash = 0;
+        for (var i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        return FALLBACK_OP_COLORS[hash % FALLBACK_OP_COLORS.length];
+      }
+
+      function renderOperatorBadgeHtml(rawName) {
+        var name = cleanOperatorName(rawName);
+        var st = getOperatorStyle(name);
+        return '<span class="op-color-badge-v61" style="color:' + st.color + ';background:' + st.bg + ';border:1px solid ' + st.border + ';">' + escapeHtml(name) + '</span>';
+      }
+      window.v61GetOperatorStyle = getOperatorStyle;
+      window.v61CleanOperatorName = cleanOperatorName;
+
+      // -----------------------------------------------------------------------
+      // B) EFEITO VISUAL DE SUCESSO AO FINALIZAR CARD / ISENÇÃO
       // -----------------------------------------------------------------------
       window.v60PlaySuccessEffect = function(titleText, subText) {
         try {
@@ -8700,6 +8809,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       if (typeof _origConfirmCompleteTicket === "function") {
         window.confirmCompleteTicket = function(e) {
           var prevStatus = activeSelectedTicket ? activeSelectedTicket.status : "";
+          if (activeSelectedTicket) {
+            var opClean = cleanOperatorName(activeSelectedTicket.operator || getActiveOperator());
+            var stOp = getOperatorStyle(opClean);
+            activeSelectedTicket.operator = opClean;
+            activeSelectedTicket.operatorColor = stOp.color;
+            var resMsgVal = (document.getElementById("completeResolutionMsg")?.value || "").trim();
+            var sendChk = !!document.getElementById("completeSendEmailCheck")?.checked;
+            if (sendChk && resMsgVal) {
+              appendEmailLogToTicket(activeSelectedTicket, "E-mail de conclusão ao cliente", resMsgVal, opClean);
+            }
+          }
           _origConfirmCompleteTicket(e);
           if (prevStatus === "Em andamento" && activeSelectedTicket && activeSelectedTicket.status === "Concluído") {
             window.v60PlaySuccessEffect("Demanda finalizada", "Card encerrado");
@@ -8708,7 +8828,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
 
       // -----------------------------------------------------------------------
-      // B) PROTEÇÃO CONTRA FECHAMENTO ACIDENTAL AO CLICAR E ARRASTAR P/ FORA
+      // C) PROTEÇÃO CONTRA FECHAMENTO ACIDENTAL AO CLICAR E ARRASTAR P/ FORA
       // -----------------------------------------------------------------------
       function attachSafeOverlayDismiss(overlayId, closeFn) {
         var ov = document.getElementById(overlayId);
@@ -8731,7 +8851,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       attachSafeOverlayDismiss("scriptModalOverlay", function() { closeScriptModalDirect(); });
 
       // -----------------------------------------------------------------------
-      // C) METADADOS DE ISENÇÃO (SEM TÍTULO/ASSUNTO DE E-MAIL EM ISENÇÃO)
+      // D) METADADOS DE ISENÇÃO, LOG DE E-MAILS & TARIFAS POR PRODUTO
       // -----------------------------------------------------------------------
       function getExMetaMap() {
         try {
@@ -8750,9 +8870,75 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
       function formatExemptionTariffLabel(exType) {
         var u = String(exType || "").toUpperCase();
-        if (u === "ADESAO") return "Adesão";
-        if (u === "SEGUNDA_VIA") return "Tarifa de segunda via";
-        return "Mensalidade";
+        if (u === "ADESAO") return "Tarifa adesão";
+        if (u === "SEGUNDA_VIA") return "Tarifa segunda via";
+        if (u === "MENSALIDADE") return "Tarifa mensalidade";
+        return exType ? String(exType) : "Tarifa mensalidade";
+      }
+
+      // Popula o select #v55ExType conforme o Produto selecionado:
+      // - PEDÁGIO -> Tarifa mensalidade, Tarifa adesão
+      // - ABASTECIMENTO -> Tarifa segunda via
+      function syncExemptionTypeOptionsByProduct(productVal, preserveCurrent) {
+        var exTypeSel = document.getElementById("v55ExType");
+        if (!exTypeSel) return;
+        var prev = preserveCurrent ? exTypeSel.value : "";
+        var prodNorm = normalizeProduct(productVal || "PEDÁGIO");
+        var opts = [];
+        if (prodNorm === "ABASTECIMENTO") {
+          opts = [
+            { v: "SEGUNDA_VIA", l: "Tarifa segunda via" }
+          ];
+        } else {
+          opts = [
+            { v: "MENSALIDADE", l: "Tarifa mensalidade" },
+            { v: "ADESAO",      l: "Tarifa adesão" }
+          ];
+        }
+        exTypeSel.innerHTML =
+          '<option value="">Selecione...</option>' +
+          opts.map(function(o) { return '<option value="' + o.v + '">' + o.l + '</option>'; }).join("");
+
+        if (opts.length === 1) {
+          exTypeSel.value = opts[0].v;
+        } else if (prev && opts.some(function(o) { return o.v === prev; })) {
+          exTypeSel.value = prev;
+        } else {
+          exTypeSel.value = "";
+        }
+      }
+
+      function formatNowBRStamp() {
+        var now = new Date();
+        return String(now.getDate()).padStart(2, "0") + "/" +
+               String(now.getMonth() + 1).padStart(2, "0") + "/" +
+               now.getFullYear() + " " +
+               String(now.getHours()).padStart(2, "0") + ":" +
+               String(now.getMinutes()).padStart(2, "0");
+      }
+
+      function appendEmailLogToTicket(ticket, kindLabel, bodyPreview, operatorName) {
+        if (!ticket) return;
+        var opClean = cleanOperatorName(operatorName || ticket.operator || getActiveOperator());
+        var logs = Array.isArray(ticket.emailHistoryLogs) ? ticket.emailHistoryLogs.slice() : [];
+        logs.unshift({
+          at: formatNowBRStamp(),
+          operator: opClean,
+          kind: kindLabel || "E-mail enviado",
+          text: String(bodyPreview || "").trim()
+        });
+        ticket.emailHistoryLogs = logs;
+        if (ticket.id) saveExMeta(ticket.id, { emailHistoryLogs: logs });
+      }
+
+      // Verifica se o título já foi gerado (permite "Isenção aplicada • Encerrar card" somente quando gerado)
+      function isExemptionTitleGenerated(t) {
+        if (!t) return false;
+        if (t.status === "Concluído" || !!t.exemptConfirmed) return true;
+        if (String(t.titleIssued || "").toUpperCase() === "SIM") return true;
+        if (t.financeSentAt) return true;
+        if (String(t.invoiceTitle || "").trim() !== "") return true;
+        return false;
       }
 
       function applyExMetaToTicket(t) {
@@ -8760,9 +8946,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var m = getExMetaMap()[t.id];
         if (m) {
           Object.keys(m).forEach(function(k) {
-            if (t[k] === undefined || t[k] === "") t[k] = m[k];
+            if (t[k] === undefined || t[k] === "" || (Array.isArray(m[k]) && !Array.isArray(t[k]))) {
+              t[k] = m[k];
+            }
           });
         }
+        if (t.operator) t.operator = cleanOperatorName(t.operator);
+        if (t.emailSentBy) t.emailSentBy = cleanOperatorName(t.emailSentBy);
         if (t.solicitacao === "Isenção") {
           t.bitrixLink = "";
           t.autoEmailSubject = "";
@@ -8792,22 +8982,37 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         return applyExMetaToTicket(obj);
       };
 
-      var _origFetchV60 = window.fetch;
+      // Injeta CC, nome limpo do operador, cor/etiqueta do operador e remove "BackOffice" em TODOS os POSTs de e-mail
+      var _origFetchV61 = window.fetch;
       window.fetch = function(url, opts) {
         try {
           if (opts && typeof opts.body === "string" && opts.body.indexOf('"ticket"') !== -1) {
             var parsed = JSON.parse(opts.body);
-            if (parsed && typeof parsed === "object" && !parsed.cc) {
-              parsed.cc = CC_MANAGER;
+            if (parsed && typeof parsed === "object") {
+              if (!parsed.cc) parsed.cc = CC_MANAGER;
+              var tk = parsed.ticket || {};
+              var opClean = cleanOperatorName(tk.emailSentBy || tk.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro"));
+              var opStyle = getOperatorStyle(opClean);
+              tk.operator = cleanOperatorName(tk.operator || opClean);
+              tk.operatorColor = opStyle.color;
+              tk.operatorLabel = opClean;
+              tk.senderName = "TruckPag • " + opClean;
+              parsed.operatorName = opClean;
+              parsed.operatorColor = opStyle.color;
+              parsed.operatorBadgeBg = opStyle.bg;
+              parsed.operatorLabel = opClean;
+              parsed.senderName = "TruckPag • " + opClean;
+              parsed.hideBackoffice = true;
+              parsed.ticket = tk;
               opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
             }
           }
         } catch (err) {}
-        return _origFetchV60.call(this, url, opts);
+        return _origFetchV61.call(this, url, opts);
       };
 
       // -----------------------------------------------------------------------
-      // D) NAVEGADOR DE E-MAILS (< >) NO RESUMO & BOTÃO "+ E-MAIL" NA EDIÇÃO
+      // E) NAVEGADOR DE E-MAILS (< >) NO RESUMO & BOTÃO "+ E-MAIL" NA EDIÇÃO
       // -----------------------------------------------------------------------
       function parseEmailList(raw) {
         return String(raw || "").split(/[,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
@@ -8888,7 +9093,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       };
 
       // -----------------------------------------------------------------------
-      // E) 3 KPIS NA TELA "FILA": EM ABERTO | ATRASADOS | VENCEM HOJE
+      // F) 3 KPIS NA TELA "FILA": EM ABERTO | ATRASADOS | VENCEM HOJE
       // -----------------------------------------------------------------------
       function getTicketTargetDateBR(t) {
         var isPendingEmission = (t.solicitacao === "Isenção" && t.titleIssued === "NAO" && !t.financeSentAt);
@@ -9009,8 +9214,116 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       renderAll = window.renderAll;
 
       // -----------------------------------------------------------------------
-      // F) DRAWER LATERAL: SEM STATUS, SEM ASSUNTO DE E-MAIL, RODAPÉ INFERIOR,
-      //    SETAS < > EM MÚLTIPLOS E-MAILS & CHECKBOX DE CONCLUSÃO ENFATIZADO
+      // G) HISTÓRICO DE OBSERVAÇÕES, CARIMBOS (DATA/HORA) E E-MAILS NO RESUMO
+      // -----------------------------------------------------------------------
+      function buildUnifiedObservationsHtml(t) {
+        var entries = [];
+
+        // 1) E-mails registrados explicitamente na lista emailHistoryLogs
+        if (Array.isArray(t.emailHistoryLogs)) {
+          t.emailHistoryLogs.forEach(function(lg) {
+            if (!lg) return;
+            entries.push({
+              isEmail: true,
+              metaLeft: (lg.kind || "E-mail enviado") + (lg.at ? (" • " + lg.at) : ""),
+              operator: lg.operator || t.emailSentBy || t.operator,
+              body: lg.text || ""
+            });
+          });
+        }
+
+        // 2) Se não houver entradas em emailHistoryLogs mas houver carimbos de envio (emailSentAt / partnerNotifiedAt / financeSentAt)
+        if (!entries.length) {
+          if (t.resolutionMessage && t.status === "Concluído") {
+            entries.push({
+              isEmail: true,
+              metaLeft: "E-mail de conclusão • " + (t.emailSentAt ? formatDateDisplay(t.emailSentAt) : (t.endDate || "-")),
+              operator: t.emailSentBy || t.operator,
+              body: t.resolutionMessage
+            });
+          } else if (t.emailSentAt) {
+            entries.push({
+              isEmail: true,
+              metaLeft: "E-mail enviado ao cliente • " + formatDateDisplay(t.emailSentAt),
+              operator: t.emailSentBy || t.operator,
+              body: "Protocolo " + (t.ipProtocol || "-") + " enviado para " + (t.clientEmail || "cliente") + "."
+            });
+          }
+          if (t.financeSentAt || t.partnerNotifiedAt) {
+            var pDate = formatDateDisplay(t.financeSentAt || t.partnerNotifiedAt);
+            entries.push({
+              isEmail: true,
+              metaLeft: "Acionamento " + getTicketThird(t) + " • " + pDate,
+              operator: t.operator,
+              body: "Solicitação encaminhada por e-mail para " + getTicketThird(t) + "."
+            });
+          }
+        }
+
+        // 3) Observações / informações complementares e carimbos [DD/MM HH:MM - Operador]: texto
+        var rawDesc = String(t.description || "").trim();
+        if (rawDesc) {
+          var blocks = rawDesc.split(/\n{2,}|(?=\[\d{2}\/\d{2}\s+\d{2}:\d{2}\s*-\s*[^\]]+\]:?)/g)
+            .map(function(s) { return s.trim(); })
+            .filter(Boolean);
+
+          blocks.forEach(function(blk) {
+            var m = blk.match(/^\[(\d{2}\/\d{2}\s+\d{2}:\d{2})\s*-\s*([^\]]+)\]:?\s*([\s\S]*)$/);
+            if (m) {
+              var stampTime = m[1];
+              var rawWho = m[2];
+              var isMailNote = /retorno|e-mail|email/i.test(rawWho);
+              var opClean = cleanOperatorName(rawWho.split("•")[0]);
+              entries.push({
+                isEmail: isMailNote,
+                metaLeft: (isMailNote ? "Retorno por e-mail • " : "Carimbo • ") + stampTime,
+                operator: opClean,
+                body: m[3] || blk
+              });
+            } else {
+              entries.push({
+                isEmail: false,
+                metaLeft: "Informação complementar • " + (formatDateDisplay(t.startDate) || ""),
+                operator: t.operator,
+                body: blk
+              });
+            }
+          });
+        }
+
+        var itemsHtml = "";
+        if (!entries.length) {
+          itemsHtml = '<div class="resumo-obs-item-v61" style="color:var(--text-muted);">Nenhuma observação, carimbo ou e-mail registrado até o momento.</div>';
+        } else {
+          itemsHtml = entries.map(function(en) {
+            return '<div class="resumo-obs-item-v61' + (en.isEmail ? ' is-email-log' : '') + '">' +
+              '<div class="resumo-obs-meta-v61">' +
+                '<span>' + escapeHtml(en.metaLeft) + '</span>' +
+                renderOperatorBadgeHtml(en.operator) +
+              '</div>' +
+              '<div>' + escapeHtml(en.body) + '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        return (
+          '<div class="resumo-obs-card-v61" id="v61UnifiedObsBox">' +
+            '<div class="resumo-obs-head-v61">' +
+              '<div class="detail-cell-label">Observações, Carimbos & E-mails Enviados</div>' +
+              '<button type="button" class="btn-stamp" onclick="quickAddNoteFromResumo()" title="Adicionar observação com carimbo de data/hora">+ Anotar</button>' +
+            '</div>' +
+            '<div class="resumo-obs-list-v61">' + itemsHtml + '</div>' +
+          '</div>'
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // H) DRAWER LATERAL V61:
+      //    - Protocolo no topo sutil e apenas número (sem "IP:")
+      //    - Operador colorido (sem "BackOffice")
+      //    - Resumo com observações/carimbos/e-mails em TODOS os cards (inclusive Isenção)
+      //    - Em Isenção: botão "Isenção aplicada • Encerrar card" no rodapé inferior
+      //      no mesmo estilo de "Finalizar", e SOMENTE quando o título já foi gerado
       // -----------------------------------------------------------------------
       var _origOpenDrawerBase = openDrawer;
       window.openDrawer = function(ticket, keepViewMode) {
@@ -9034,18 +9347,34 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
         if (!keepViewMode) switchDrawerTabV44("resumo");
 
+        // Protocolo no cabeçalho do Drawer: apenas número sutil (sem "IP:")
+        var protoBadge = document.getElementById("drawerProtoBadge");
+        if (protoBadge) {
+          if (t.ipProtocol) {
+            protoBadge.style.display = "inline-flex";
+            protoBadge.textContent = String(t.ipProtocol) + " ❐";
+          } else {
+            protoBadge.style.display = "none";
+          }
+        }
+
         var btnEdit = document.getElementById("btnToggleEdit");
         if (btnEdit) btnEdit.textContent = "Editar";
-        var btnComplete = document.getElementById("btnCompleteTicket");
-        if (btnComplete) btnComplete.textContent = "Finalizar";
         var btnReopen = document.getElementById("btnReopenTicket");
         if (btnReopen) btnReopen.textContent = "Reverter";
         var btnPR = document.getElementById("btnPartnerReturnTicket");
         if (btnPR) btnPR.textContent = "Retorno cliente";
 
+        // Em Comunicação & E-mail: exibe apenas o botão "Retorno cliente" quando em aberto
         var commsReturnWrap = document.getElementById("drawerCommsReturnWrap");
         if (commsReturnWrap) {
           commsReturnWrap.style.display = (t.status === "Em andamento") ? "flex" : "none";
+        }
+
+        // Auditoria em Comunicação & E-mail com etiqueta colorida do operador
+        var audB = document.getElementById("drawerAuditSentBy");
+        if (audB) {
+          audB.innerHTML = renderOperatorBadgeHtml(t.emailSentBy || t.operator || "-");
         }
 
         var drawerContent = document.querySelector("#drawerOverlay .drawer-content");
@@ -9056,7 +9385,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var histPane = document.getElementById("drawerTabPaneHistory");
         if (histPane) { histPane.style.display = "none"; histPane.classList.remove("active"); }
 
-        // Remove exibição de Assunto de E-mail no menu lateral
         var bitrixCell = document.getElementById("drawerBitrixCell");
         if (bitrixCell) {
           var isHttpUrl = /^https?:\/\//i.test(String(t.bitrixLink || "").trim());
@@ -9070,6 +9398,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
         renderDrawerClientEmailStepper(t.clientEmail || "");
 
+        // Subtítulos no cabeçalho com etiqueta colorida do operador
         var badges = document.querySelector("#drawerOverlay .drawer-meta-badges, #drawerOverlay .drawer-meta-pills-v52");
         if (badges) {
           badges.className = "drawer-meta-pills-v52";
@@ -9077,7 +9406,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '<span class="drawer-meta-chip-v52">Produto: <strong id="drawerProductBadge">' + escapeHtml(normalizeProduct(t.product)) + '</strong></span>' +
             '<span class="drawer-meta-chip-v52">Solicitação: <strong id="drawerSolicitationBadge">' + escapeHtml(getDisplaySolicitation(t)) + '</strong></span>' +
             '<span class="drawer-meta-chip-v52">Parceiro: <strong id="drawerHeaderPartnerBadge">' + escapeHtml(getTicketThird(t)) + '</strong></span>' +
-            '<span class="drawer-meta-chip-v52">Operador: <strong id="drawerHeaderAgentBadge">' + escapeHtml(t.operator || "-") + '</strong></span>';
+            '<span class="drawer-meta-chip-v52">Operador: <span id="drawerHeaderAgentBadge">' + renderOperatorBadgeHtml(t.operator || "-") + '</span></span>';
+        }
+
+        // Atualiza nome do operador com etiqueta colorida também na célula Responsável/Setor
+        var agentValEl = document.getElementById("drawerAgentVal");
+        if (agentValEl) {
+          agentValEl.innerHTML = renderOperatorBadgeHtml(t.operator || "-");
         }
 
         var detailGrid = document.getElementById("drawerDetailGrid");
@@ -9089,24 +9424,57 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           resumoPane.appendChild(exPanel);
         }
 
+        // Oculta células antigas de texto simples dentro de detailGrid para usar o painel unificado de Observações/Carimbos/E-mails
+        var legacyDescCell = document.getElementById("drawerDescVal") ? document.getElementById("drawerDescVal").closest(".detail-cell") : null;
+        if (legacyDescCell) legacyDescCell.style.display = "none";
+        var legacyResCell = document.getElementById("drawerResolutionCellV44");
+        if (legacyResCell) legacyResCell.style.display = "none";
+
+        var obsContainer = document.getElementById("v61ResumoObsContainer");
+        if (resumoPane && !obsContainer) {
+          obsContainer = document.createElement("div");
+          obsContainer.id = "v61ResumoObsContainer";
+          resumoPane.appendChild(obsContainer);
+        }
+        if (obsContainer) {
+          obsContainer.innerHTML = buildUnifiedObservationsHtml(t);
+          obsContainer.style.display = "block";
+        }
+
+        var btnComplete = document.getElementById("btnCompleteTicket");
+
         if (t.solicitacao === "Isenção") {
           if (detailGrid) detailGrid.style.display = "none";
-          if (btnComplete && t.status === "Em andamento") btnComplete.style.display = "none";
+
+          var isOpen = (t.status === "Em andamento");
+          var titleGenerated = isExemptionTitleGenerated(t);
+
+          // Botão inferior no mesmo estilo de "Finalizar" dos demais cards:
+          // - Só aparece quando o título já tiver sido gerado!
+          // - Quando título NÃO gerado, não dá opção de "Isenção aplicada • Encerrar card".
+          if (btnComplete) {
+            if (isOpen && titleGenerated) {
+              btnComplete.style.display = "inline-flex";
+              btnComplete.textContent = "Isenção aplicada • Encerrar card";
+              btnComplete.onclick = function() { window.v55CompleteExemption(); };
+            } else {
+              btnComplete.style.display = "none";
+            }
+          }
 
           if (exPanel) {
             var tariffName = formatExemptionTariffLabel(t.exemptionType);
-            var isPendingFinance = (t.status === "Em andamento" && t.titleIssued === "NAO" && !t.financeSentAt);
-            var isCompleted = (t.status === "Concluído" || !!t.exemptConfirmed);
+            var isPendingFinance = (isOpen && !titleGenerated);
 
             var htmlParts = [];
             htmlParts.push(
               '<div class="exemption-summary-grid-v55">' +
                 '<div class="detail-cell"><div class="detail-cell-label">Tipo</div><div class="detail-cell-val">' + escapeHtml(tariffName) + ' (' + escapeHtml(t.qty || "1") + 'x)</div></div>' +
-                '<div class="detail-cell"><div class="detail-cell-label">Valor</div><div class="detail-cell-val" style="color:var(--tp-green);">' + escapeHtml(t.value || "R$ 15,00") + '</div></div>' +
-                '<div class="detail-cell"><div class="detail-cell-label">' + (t.titleIssued === "NAO" ? "Emissão" : "Vencimento") + '</div><div class="detail-cell-val">' + escapeHtml(t.titleIssued === "NAO" ? (t.titleEmissionDate || t.returnDate || "-") : (t.titleDueDate || t.returnDate || "-")) + '</div></div>' +
-                '<div class="detail-cell"><div class="detail-cell-label">Título</div><div class="detail-cell-val">' + escapeHtml(t.invoiceTitle || "Aguardando") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Valor</div><div class="detail-cell-val" style="color:var(--tp-green);">' + escapeHtml(t.value || "-") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">' + (t.titleIssued === "NAO" && !titleGenerated ? "Emissão" : "Vencimento") + '</div><div class="detail-cell-val">' + escapeHtml((t.titleIssued === "NAO" && !titleGenerated) ? (t.titleEmissionDate || t.returnDate || "-") : (t.titleDueDate || t.returnDate || "-")) + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Título</div><div class="detail-cell-val">' + escapeHtml(t.invoiceTitle || "Não gerado") + '</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">ID Cliente</div><div class="detail-cell-val">' + escapeHtml(t.clientId || "-") + '</div></div>' +
-                '<div class="detail-cell"><div class="detail-cell-label">Protocolo IP</div><div class="detail-cell-val" style="font-family:var(--font-mono);">' + escapeHtml(t.ipProtocol || "-") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Protocolo</div><div class="detail-cell-val" style="font-family:var(--font-mono);">' + escapeHtml(t.ipProtocol || "-") + '</div></div>' +
               '</div>'
             );
 
@@ -9114,10 +9482,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               htmlParts.push(
                 '<div class="exemption-confirm-banner-v52">' +
                   '<div style="flex:1;min-width:220px;">' +
-                    '<strong style="font-size:12px;">Enviar ao Financeiro</strong>' +
-                    '<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Emissão prevista: <strong>' + escapeHtml(t.titleEmissionDate || t.returnDate || "-") + '</strong></div>' +
+                    '<strong style="font-size:12px;">Gerar título & enviar ao Financeiro</strong>' +
+                    '<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Emissão prevista: <strong>' + escapeHtml(t.titleEmissionDate || t.returnDate || "-") + '</strong>. Informe o nº do título gerado para liberar o envio e encerramento:</div>' +
                     '<div class="edit-grid-2" style="margin-top:8px;">' +
-                      '<input class="edit-input" type="text" id="v55DrawerTitleNum" placeholder="Nº do título" value="' + escapeHtml(t.invoiceTitle || "") + '" />' +
+                      '<input class="edit-input" type="text" id="v55DrawerTitleNum" placeholder="Nº do título *" value="' + escapeHtml(t.invoiceTitle || "") + '" />' +
                       '<input class="edit-input" type="text" id="v55DrawerClientId" placeholder="ID Cliente" value="' + escapeHtml(t.clientId || "") + '" />' +
                     '</div>' +
                   '</div>' +
@@ -9125,18 +9493,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                 '</div>'
               );
             }
-
-            htmlParts.push(
-              '<div class="exemption-finish-card-v60 ' + (isCompleted ? "is-done" : "") + '">' +
-                '<label class="exemption-finish-label-v60">' +
-                  '<input type="checkbox" id="v55ExemptDoneCheck" ' + (isCompleted ? "checked disabled" : "") + ' onchange="window.v55CompleteExemption()" />' +
-                  '<div class="exemption-finish-texts-v60">' +
-                    '<span class="exemption-finish-title-v60">' + (isCompleted ? "Isenção aplicada • Card encerrado" : "Isenção aplicada • Encerrar card") + '</span>' +
-                    '<span class="exemption-finish-sub-v60">' + (isCompleted ? "Demanda concluída" : "Marque para concluir e encerrar a demanda") + '</span>' +
-                  '</div>' +
-                '</label>' +
-              '</div>'
-            );
 
             exPanel.innerHTML = htmlParts.join("");
             exPanel.style.display = "flex";
@@ -9146,6 +9502,16 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         } else {
           if (exPanel) exPanel.style.display = "none";
           if (detailGrid) detailGrid.style.display = "grid";
+          if (btnComplete) {
+            btnComplete.textContent = "Finalizar";
+            btnComplete.onclick = function() { openCompleteModal(); };
+            btnComplete.style.display = (t.status === "Em andamento") ? "inline-flex" : "none";
+          }
+        }
+
+        // Mantém o bloco de observações sempre no final da aba Resumo
+        if (resumoPane && obsContainer && obsContainer.parentElement === resumoPane) {
+          resumoPane.appendChild(obsContainer);
         }
 
         var drawerOv = document.getElementById("drawerOverlay");
@@ -9153,14 +9519,18 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       };
       openDrawer = window.openDrawer;
 
-      var _origToggleEditV60 = toggleEditDrawerForm;
+      var _origToggleEditV61 = toggleEditDrawerForm;
       window.toggleEditDrawerForm = function() {
-        _origToggleEditV60();
+        _origToggleEditV61();
         var editForm = document.getElementById("drawerEditForm");
         var isEditing = !!(editForm && editForm.style.display === "flex");
         var exPanel = document.getElementById("v55DrawerExemptionPanel");
         if (exPanel && activeSelectedTicket && activeSelectedTicket.solicitacao === "Isenção") {
           exPanel.style.display = isEditing ? "none" : "flex";
+        }
+        var obsContainer = document.getElementById("v61ResumoObsContainer");
+        if (obsContainer) {
+          obsContainer.style.display = isEditing ? "none" : "block";
         }
         var btnEdit = document.getElementById("btnToggleEdit");
         if (btnEdit) btnEdit.textContent = isEditing ? "Cancelar edição" : "Editar";
@@ -9177,7 +9547,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       });
 
       // -----------------------------------------------------------------------
-      // G) CARDS DA FILA: SIMPLES E SEM TÍTULO DE E-MAIL EM ISENÇÃO
+      // I) CARDS DA FILA: PROTOCOLO SUTIL (APENAS NÚMERO, SEM "IP:" E SEM AZUL)
+      //    + ETIQUETA COLORIDA DO OPERADOR
       // -----------------------------------------------------------------------
       var _origRenderColBase = renderPartnerCardsColumn;
       renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
@@ -9208,7 +9579,24 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var dot = card.querySelector(".card-priority-dot");
           if (dot) dot.style.display = "none";
 
-          var isPendingEmission = (t.solicitacao === "Isenção" && t.titleIssued === "NAO" && !t.financeSentAt);
+          // Remove "IP:" e deixa apenas o número sutil no card em aberto
+          var protoEl = card.querySelector(".tag-proto-v43");
+          if (protoEl && t.ipProtocol) {
+            protoEl.textContent = String(t.ipProtocol).trim();
+          }
+
+          // Colore sutilmente a etiqueta do operador no card
+          var agentPill = card.querySelector(".card-agent-pill");
+          if (agentPill && t.operator) {
+            var opClean = cleanOperatorName(t.operator);
+            var st = getOperatorStyle(opClean);
+            agentPill.textContent = opClean;
+            agentPill.style.color = st.color;
+            agentPill.style.borderColor = st.border;
+            agentPill.style.background = st.bg;
+          }
+
+          var isPendingEmission = (t.solicitacao === "Isenção" && !isExemptionTitleGenerated(t));
           var targetDate = formatOnlyDateBR(
             (isPendingEmission ? t.titleEmissionDate : "") ||
             getOfficialDeadline(t) ||
@@ -9222,7 +9610,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             strip.classList.remove("card-finance-return");
             var labelPrefix = isPendingEmission ? "Emissão: " : (t.titleDueDate ? "Vencimento: " : "Retorno: ");
             var statusRight = isPendingEmission
-              ? (isToday ? "Hoje • Enviar" : "Aguarda emissão")
+              ? (isToday ? "Hoje • Enviar" : "Aguarda título")
               : (isToday ? "Hoje" : "Enviado");
             strip.innerHTML =
               '<span class="card-official-label">' + labelPrefix + '<strong>' + escapeHtml(targetDate || "A definir") + '</strong></span>' +
@@ -9232,7 +9620,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       };
 
       // -----------------------------------------------------------------------
-      // H) TELA "RETORNO CLIENTE" NA SIDEBAR (SEM COLUNA ASSUNTO DE E-MAIL)
+      // J) TELA "RETORNO CLIENTE" NA SIDEBAR
       // -----------------------------------------------------------------------
       var _origSwitchMainTab = switchMainTab;
       window.switchMainTab = function(tab) {
@@ -9318,7 +9706,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var lastSent = t.emailSentAt ? formatDateDisplay(t.emailSentAt) : "-";
 
           return '<tr onclick="window.v58OpenTicketById(\'' + escapeHtml(t.id) + '\')">' +
-            '<td style="font-family:var(--font-mono);font-weight:700;">' + escapeHtml(t.ipProtocol || "-") + '</td>' +
+            '<td style="font-family:var(--font-mono);color:var(--text-secondary);">' + escapeHtml(t.ipProtocol || "-") + '</td>' +
             '<td style="font-weight:800;color:var(--text-main);">' + escapeHtml(t.client || "-") + '</td>' +
             '<td><span class="sla-product-muted">' + escapeHtml(normalizeProduct(t.product)) + '</span> <strong>' + escapeHtml(getDisplaySolicitation(t)) + '</strong></td>' +
             '<td><span class="bi-partner-tag">' + escapeHtml(getTicketThird(t)) + '</span></td>' +
@@ -9405,19 +9793,20 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
 
         var now = new Date();
+        var opClean = cleanOperatorName(getActiveOperator());
         var stamp = "[" + String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + " " +
-          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + " - " + getActiveOperator() + "]: " + msg;
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + " - " + opClean + "]: " + msg;
 
         var newDesc = activeSelectedTicket.description || "";
         if (saveNote) newDesc = newDesc ? (stamp + "\n\n" + newDesc) : stamp;
 
         var updatedTicket = Object.assign({}, activeSelectedTicket, {
           clientEmail: parseEmailList(email).join(", "),
-          operator: activeSelectedTicket.operator || getActiveOperator(),
+          operator: cleanOperatorName(activeSelectedTicket.operator || opClean),
           description: newDesc,
           emailSentAt: now.toISOString(),
           lastClientReplyAt: now.toISOString(),
-          emailSentBy: getActiveOperator(),
+          emailSentBy: opClean,
           updatedAt: now.toISOString()
         });
         if (updatedTicket.solicitacao === "Isenção") {
@@ -9425,7 +9814,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           updatedTicket.autoEmailSubject = "";
         }
 
-        saveExMeta(updatedTicket.id, { lastClientReplyAt: updatedTicket.lastClientReplyAt });
+        appendEmailLogToTicket(updatedTicket, "Retorno enviado ao cliente", msg, opClean);
+
+        saveExMeta(updatedTicket.id, {
+          lastClientReplyAt: updatedTicket.lastClientReplyAt,
+          emailHistoryLogs: updatedTicket.emailHistoryLogs
+        });
         allTickets = allTickets.map(function(t) { return t.id === updatedTicket.id ? updatedTicket : t; });
         saveStoredTickets();
         registerPendingOp("update", updatedTicket);
@@ -9512,7 +9906,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       };
 
       // -----------------------------------------------------------------------
-      // I) MODAL NOVA DEMANDA EM WIZARD SEQUENCIAL (1 -> 2 -> 3 -> RESUMO)
+      // K) MODAL NOVA DEMANDA EM WIZARD SEQUENCIAL (1 -> 2 -> 3 -> RESUMO)
+      //    - Pedágio + Isenção -> apenas "Tarifa mensalidade" e "Tarifa adesão"
+      //    - Abastecimento + Isenção -> apenas "Tarifa segunda via"
+      //    - Valor em branco para digitação manual
       // -----------------------------------------------------------------------
       var form = document.getElementById("newDemandForm");
       if (!form) return;
@@ -9591,9 +9988,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               '<label class="edit-label">Tipo de isenção *</label>' +
               '<select class="edit-select" id="v55ExType">' +
                 '<option value="">Selecione...</option>' +
-                '<option value="MENSALIDADE">Mensalidade</option>' +
-                '<option value="ADESAO">Adesão</option>' +
-                '<option value="SEGUNDA_VIA">Tarifa de segunda via</option>' +
               '</select>' +
             '</div>' +
             '<div>' +
@@ -9607,7 +10001,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           '</div>' +
           '<div class="edit-grid-2">' +
             '<div><label class="edit-label">Quantidade *</label><input class="edit-input" type="number" min="1" step="1" id="v55ExQty" value="1" /></div>' +
-            '<div><label class="edit-label">Valor (R$) *</label><input class="edit-input" type="text" id="v55ExValue" value="R$ 15,00" placeholder="R$ 0,00" /></div>' +
+            '<div><label class="edit-label">Valor (R$) *</label><input class="edit-input" type="text" id="v55ExValue" value="" placeholder="Digite o valor (ex.: R$ 0,00)" /></div>' +
           '</div>' +
           '<div id="v55TitleYesFields" style="display:none;" class="edit-grid-2">' +
             '<div><label class="edit-label">Número título *</label><input class="edit-input" type="text" id="v55TitleNum" placeholder="Ex.: 305145" /></div>' +
@@ -9618,6 +10012,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           '<div id="v55TitleNoFields" style="display:none;">' +
             '<label class="edit-label">Data de emissão *</label>' +
             '<input class="edit-input" type="date" id="v55EmissionDate" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="edit-label">Observações / Informações complementares (opcional)</label>' +
+            '<textarea class="edit-textarea" id="v61ExNotes" rows="2" placeholder="Observações internas sobre a isenção..."></textarea>' +
           '</div>';
 
         var origFooterRef = form.lastElementChild;
@@ -9671,16 +10069,24 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         qtyEl.addEventListener("input", function() {
           var q = parseInt(qtyEl.value || "1", 10);
           if (isNaN(q) || q < 1) q = 1;
-          if (valEl) valEl.value = formatBRLFromCents(q * unitPriceCents);
+          if (valEl && unitPriceCents > 0) {
+            valEl.value = formatBRLFromCents(q * unitPriceCents);
+          }
         });
       }
       if (valEl) {
         valEl.addEventListener("input", function() {
-          var cents = parseBRLToCents(valEl.value);
+          var rawDigits = String(valEl.value || "").replace(/\D/g, "");
+          if (!rawDigits) {
+            valEl.value = "";
+            unitPriceCents = 0;
+            return;
+          }
+          var cents = parseInt(rawDigits, 10);
           valEl.value = formatBRLFromCents(cents);
           var q = parseInt(qtyEl?.value || "1", 10);
           if (isNaN(q) || q < 1) q = 1;
-          if (cents > 0) unitPriceCents = Math.round(cents / q);
+          unitPriceCents = Math.round(cents / q);
         });
       }
 
@@ -9710,8 +10116,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var name = String(rec.client || "Cliente").trim();
         var proto = String(rec.ipProtocol || "").trim();
         var titleNum = String(rec.invoiceTitle || "-").trim();
-        var discount = String(rec.value || "R$ 15,00").trim();
-        var opName = String(rec.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
+        var discount = String(rec.value || "-").trim();
+        var opName = cleanOperatorName(rec.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro"));
         return [
           "Olá, " + name + "!",
           "",
@@ -9725,7 +10131,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           "",
           "Dúvidas, coloco-me à disposição.",
           "",
-          "Atenciosamente",
+          "Atenciosamente,",
           opName
         ].join("\n");
       };
@@ -9739,9 +10145,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
         var rows = [
           ["Cliente", clientDisplay],
-          ["Protocolo IP", (protoInp?.value || "").trim()],
+          ["Protocolo", (protoInp?.value || "").trim()],
           ["Telefone", (contactInp?.value || "").trim()],
-          ["Operador", opSel?.value || "-"],
+          ["Operador", cleanOperatorName(opSel?.value || "-")],
           ["Produto", normalizeProduct(prodSel?.value || "")],
           ["Solicitação", servSel?.value || "-"],
           ["Parceiro", isEx ? "Financeiro" : (terSel?.value || "-")]
@@ -9753,7 +10159,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
         if (isEx) {
           rows.push(["Tipo de isenção", formatExemptionTariffLabel(document.getElementById("v55ExType")?.value)]);
-          rows.push(["Quantidade / Valor", (qtyEl?.value || "1") + "x • " + (valEl?.value || "R$ 15,00")]);
+          rows.push(["Quantidade / Valor", (qtyEl?.value || "1") + "x • " + (valEl?.value || "-")]);
           if (iss === "SIM") {
             rows.push(["Número do título", document.getElementById("v55TitleNum")?.value || "-"]);
             rows.push(["Vencimento", formatOnlyDateBR(document.getElementById("v55TitleDue")?.value) || "-"]);
@@ -9761,6 +10167,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           } else {
             rows.push(["Emissão prevista", formatOnlyDateBR(document.getElementById("v55EmissionDate")?.value) || "-"]);
           }
+          var exN = (document.getElementById("v61ExNotes")?.value || "").trim();
+          if (exN) rows.push(["Observações", exN]);
         } else {
           var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
           if (isTI && (linkInp?.value || "").trim()) rows.push(["Card Bitrix", linkInp.value.trim()]);
@@ -9817,6 +10225,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         } else if (currentWizardStep === 3) {
           var isEx = (servSel?.value === "Isenção");
           if (isEx) {
+            syncExemptionTypeOptionsByProduct(prodSel?.value || "PEDÁGIO", true);
             var slot = document.getElementById("v55EmailSlot");
             if (slot && emailWrap && emailWrap.parentElement !== slot) slot.appendChild(emailWrap);
             if (emailWrap) emailWrap.style.display = "";
@@ -9862,7 +10271,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       function validateWizardStep(step) {
         if (step === 1) {
           if (!(clientInp?.value || "").trim())  { showToast("Informe o cliente.", true); clientInp?.focus(); return false; }
-          if (!(protoInp?.value || "").trim())   { showToast("Informe o protocolo IP.", true); protoInp?.focus(); return false; }
+          if (!(protoInp?.value || "").trim())   { showToast("Informe o protocolo.", true); protoInp?.focus(); return false; }
           if (!(contactInp?.value || "").trim()) { showToast("Informe o telefone.", true); contactInp?.focus(); return false; }
           if (!(opSel?.value || "").trim())      { showToast("Selecione o operador.", true); opSel?.focus(); return false; }
           return true;
@@ -9882,7 +10291,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             var issued = (titleIssuedEl?.value || "").trim();
             if (!exType) { showToast("Selecione o tipo de isenção.", true); document.getElementById("v55ExType")?.focus(); return false; }
             if (!issued) { showToast("Informe se o título foi emitido.", true); titleIssuedEl?.focus(); return false; }
-            if (parseBRLToCents(valEl?.value) <= 0) { showToast("Informe um valor válido.", true); valEl?.focus(); return false; }
+            if (parseBRLToCents(valEl?.value) <= 0) { showToast("Digite o valor da isenção.", true); valEl?.focus(); return false; }
             if (issued === "SIM") {
               if (!(document.getElementById("v55TitleNum")?.value || "").trim()) { showToast("Informe o número do título.", true); document.getElementById("v55TitleNum")?.focus(); return false; }
               if (!(document.getElementById("v55TitleDue")?.value || "").trim()) { showToast("Informe o vencimento.", true); document.getElementById("v55TitleDue")?.focus(); return false; }
@@ -9925,7 +10334,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
       window.openNewModal = function() {
         isSubmittingDemand = false;
-        unitPriceCents = 1500;
+        unitPriceCents = 0; // Valor sempre em branco ao abrir
         currentWizardStep = 1;
         form.reset();
         stripAllRequiredInModal();
@@ -9936,9 +10345,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         if (servSel) servSel.innerHTML = "";
         if (terSel) terSel.value = "";
         if (qtyEl) qtyEl.value = "1";
-        if (valEl) valEl.value = "R$ 15,00";
+        if (valEl) valEl.value = ""; // Em branco para digitação manual
         if (fantasyInputEl) { fantasyInputEl.value = ""; fantasyInputEl.dataset.userEdited = ""; }
-        ["v55ExType", "v55TitleIssued", "v55TitleNum", "v55TitleDue", "v55ClientId", "v55EmissionDate"].forEach(function(id) {
+        ["v55ExType", "v55TitleIssued", "v55TitleNum", "v55TitleDue", "v55ClientId", "v55EmissionDate", "v61ExNotes"].forEach(function(id) {
           var el = document.getElementById(id);
           if (el) el.value = "";
         });
@@ -9971,6 +10380,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           servSel.value = "";
         }
         if (terSel) terSel.value = "";
+        syncExemptionTypeOptionsByProduct(prod, false);
         if (currentWizardStep === 2) renderWizardStep();
       };
 
@@ -9980,6 +10390,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         if (terSel && serv) {
           if (serv === "Isenção") terSel.value = "Financeiro";
           else terSel.value = getResponsibleSector(prod, serv) || (prod === "PEDÁGIO" ? "MoveMais" : "T.I");
+        }
+        if (serv === "Isenção") {
+          syncExemptionTypeOptionsByProduct(prod, false);
         }
         var fixedDays = getFixedPartnerSla(prod, serv);
         if (fixedDays && retInp) {
@@ -9991,7 +10404,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
       };
 
-      var _origSendMutationV60 = sendMutationToSheet;
+      var _origSendMutationV61 = sendMutationToSheet;
       sendMutationToSheet = function(actionType, ticketData, isRetry) {
         if (ticketData && (isRetry || ticketData.openingEmailsDispatched || ticketData.emailSentAt)) {
           var prevCliChk = document.getElementById("modalNotifyClientCheck");
@@ -10001,13 +10414,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           if (prevCliChk) prevCliChk.checked = false;
           if (prevParChk) prevParChk.checked = false;
           try {
-            return _origSendMutationV60(actionType, ticketData, isRetry);
+            return _origSendMutationV61(actionType, ticketData, isRetry);
           } finally {
             if (prevCliChk) prevCliChk.checked = cState;
             if (prevParChk) prevParChk.checked = pState;
           }
         }
-        return _origSendMutationV60(actionType, ticketData, isRetry);
+        return _origSendMutationV61(actionType, ticketData, isRetry);
       };
 
       function dispatchToBackend(payload) {
@@ -10064,7 +10477,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
 
       // -----------------------------------------------------------------------
-      // J) SUBMIT FINAL ("Registrar" — Etapa 4 Resumo, sem título de e-mail em Isenção)
+      // L) SUBMIT FINAL ("Registrar" — Etapa 4 Resumo)
       // -----------------------------------------------------------------------
       window.v55SubmitDemand = function(e) {
         if (e) {
@@ -10086,41 +10499,57 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var cVal = (clientInp?.value || "").trim();
           var pVal = (protoInp?.value || "").trim();
           var tVal = (contactInp?.value || "").trim();
-          var oVal = (opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro") || "").trim();
+          var oVal = cleanOperatorName(opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro"));
+          var opStyle = getOperatorStyle(oVal);
           var prod = normalizeProduct(prodSel?.value || "PEDÁGIO");
           var serv = (servSel?.value || "").trim();
           var isEx = (serv === "Isenção");
           var eVal = parseEmailList(emailInp?.value || "").join(", ");
 
           var now = new Date();
-          var stamp = String(now.getDate()).padStart(2, "0") + "/" +
-                      String(now.getMonth() + 1).padStart(2, "0") + "/" +
-                      now.getFullYear() + " " +
-                      String(now.getHours()).padStart(2, "0") + ":" +
-                      String(now.getMinutes()).padStart(2, "0");
+          var stamp = formatNowBRStamp();
 
           if (isEx) {
             var exType = (document.getElementById("v55ExType")?.value || "").trim();
             var titleIssued = (titleIssuedEl?.value || "").trim();
             var qty = (qtyEl?.value || "1").trim();
-            var valStr = (valEl?.value || "R$ 15,00").trim();
+            var valStr = (valEl?.value || "").trim();
             var titleNum = (document.getElementById("v55TitleNum")?.value || "").trim();
             var titleDue = (document.getElementById("v55TitleDue")?.value || "").trim();
             var clientId = (document.getElementById("v55ClientId")?.value || "").trim();
             var fantasy  = (fantasyInputEl?.value || cVal).trim();
             var emissionDate = (document.getElementById("v55EmissionDate")?.value || "").trim();
+            var exNotes  = (document.getElementById("v61ExNotes")?.value || "").trim();
 
             var displayClient = (titleIssued === "SIM" && fantasy) ? fantasy : cVal;
             var tariffLabel = formatExemptionTariffLabel(exType);
 
-            var summaryDesc = titleIssued === "SIM"
-              ? ("Isenção de " + tariffLabel + " (" + prod + ") • Título: " + titleNum + " (Venc.: " + formatOnlyDateBR(titleDue) + ") • ID Cliente: " + clientId + " • Qtd: " + qty + " • Valor: " + valStr)
-              : ("Isenção de " + tariffLabel + " (" + prod + ") • Emissão prevista: " + formatOnlyDateBR(emissionDate) + " • Qtd: " + qty + " • Valor: " + valStr);
+            var baseObs = exNotes
+              ? ("[" + stamp.slice(0, 5) + " " + stamp.slice(11) + " - " + oVal + "]: " + exNotes)
+              : "";
+
+            var initLogs = [
+              {
+                at: stamp,
+                operator: oVal,
+                kind: "Protocolo enviado ao cliente",
+                text: "Protocolo " + pVal + " enviado para " + eVal + "."
+              }
+            ];
+            if (titleIssued === "SIM") {
+              initLogs.unshift({
+                at: stamp,
+                operator: oVal,
+                kind: "Solicitação enviada ao Financeiro",
+                text: tariffLabel + " (" + qty + "x • " + valStr + ") • Título " + titleNum + " (Venc.: " + formatOnlyDateBR(titleDue) + ")."
+              });
+            }
 
             var newRec = {
               id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
               mes: getCurrentMonthKey(),
               operator: oVal,
+              operatorColor: opStyle.color,
               product: prod,
               client: displayClient,
               contact: tVal,
@@ -10145,12 +10574,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               emailSentAt: now.toISOString(),
               emailSentBy: oVal,
               partnerNotifiedAt: titleIssued === "SIM" ? now.toISOString() : "",
+              emailHistoryLogs: initLogs,
               status: "Em andamento",
               startDate: stamp,
               endDate: "",
               durationDays: null,
               returnDate: titleIssued === "SIM" ? formatOnlyDateBR(titleDue) : formatOnlyDateBR(emissionDate),
-              description: summaryDesc,
+              description: baseObs,
               updatedAt: now.toISOString()
             };
 
@@ -10164,6 +10594,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               clientId: newRec.clientId,
               titleEmissionDate: newRec.titleEmissionDate,
               financeSentAt: newRec.financeSentAt,
+              emailHistoryLogs: initLogs,
               exemptConfirmed: false
             });
 
@@ -10189,14 +10620,35 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             return false;
           }
 
+          // Demais solicitações
           var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
           var linkVal = isTI ? (linkInp?.value || "").trim() : "";
           var descVal = (descInp?.value || "").trim();
+          var targetThird = terSel?.value || getResponsibleSector(prod, serv) || "MoveMais";
+
+          var otherLogs = [];
+          if (eVal) {
+            otherLogs.push({
+              at: stamp,
+              operator: oVal,
+              kind: "Protocolo enviado ao cliente",
+              text: "Protocolo " + pVal + " enviado para " + eVal + "."
+            });
+          }
+          if (!isTI) {
+            otherLogs.unshift({
+              at: stamp,
+              operator: oVal,
+              kind: "Acionamento enviado a " + targetThird,
+              text: serv + " encaminhada por e-mail."
+            });
+          }
 
           var otherRec = {
             id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
             mes: getCurrentMonthKey(),
             operator: oVal,
+            operatorColor: opStyle.color,
             product: prod,
             client: cVal,
             contact: tVal,
@@ -10204,10 +10656,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             emailCc: CC_MANAGER,
             ipProtocol: pVal,
             solicitacao: serv,
-            terceiro: terSel?.value || getResponsibleSector(prod, serv) || "MoveMais",
+            terceiro: targetThird,
             bitrixLink: linkVal,
             autoEmailSubject: "",
             openingEmailsDispatched: true,
+            emailSentAt: eVal ? now.toISOString() : "",
+            emailSentBy: eVal ? oVal : "",
+            partnerNotifiedAt: !isTI ? now.toISOString() : "",
+            emailHistoryLogs: otherLogs,
             status: "Em andamento",
             startDate: stamp,
             endDate: "",
@@ -10217,6 +10673,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             updatedAt: now.toISOString()
           };
 
+          saveExMeta(otherRec.id, { emailHistoryLogs: otherLogs });
           allTickets.unshift(otherRec);
           saveStoredTickets();
           registerPendingOp("create", otherRec);
@@ -10242,23 +10699,40 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       window.handleSaveDemandForm = window.v55SubmitDemand;
       form.addEventListener("submit", window.v55SubmitDemand, true);
 
+      // Confirmar geração do título e envio ao Financeiro -> libera o botão inferior "Isenção aplicada • Encerrar card"
       window.v55ConfirmFinanceSend = function() {
         if (!activeSelectedTicket) return;
         var t = applyExMetaToTicket(activeSelectedTicket);
         var typedTitle = (document.getElementById("v55DrawerTitleNum")?.value || "").trim();
         var typedCid   = (document.getElementById("v55DrawerClientId")?.value || "").trim();
+        if (!typedTitle && !t.invoiceTitle) {
+          showToast("Informe o número do título gerado antes de enviar.", true);
+          document.getElementById("v55DrawerTitleNum")?.focus();
+          return;
+        }
         if (typedTitle) t.invoiceTitle = typedTitle;
         if (typedCid)   t.clientId = typedCid;
 
         var now = new Date();
+        var opClean = cleanOperatorName(getActiveOperator());
+        t.titleIssued = "SIM";
         t.financeSentAt = now.toISOString();
         t.partnerNotifiedAt = now.toISOString();
         t.updatedAt = now.toISOString();
 
+        appendEmailLogToTicket(
+          t,
+          "Solicitação enviada ao Financeiro",
+          formatExemptionTariffLabel(t.exemptionType) + " • Título " + t.invoiceTitle + (t.value ? (" • " + t.value) : ""),
+          opClean
+        );
+
         saveExMeta(t.id, {
+          titleIssued: "SIM",
           invoiceTitle: t.invoiceTitle,
           clientId: t.clientId,
-          financeSentAt: t.financeSentAt
+          financeSentAt: t.financeSentAt,
+          emailHistoryLogs: t.emailHistoryLogs
         });
         allTickets = allTickets.map(function(x) { return x.id === t.id ? t : x; });
         saveStoredTickets();
@@ -10272,30 +10746,30 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           sendFinanceExemptionEmail: true
         });
 
-        showToast("Enviado ao Financeiro.");
+        showToast("Título registrado e enviado ao Financeiro.");
         renderAll();
         window.openDrawer(t, true);
       };
 
+      // Concluir Isenção pelo botão principal do rodapé ("Isenção aplicada • Encerrar card")
       window.v55CompleteExemption = function() {
         if (!activeSelectedTicket) return;
-        var chk = document.getElementById("v55ExemptDoneCheck");
-        if (!chk || !chk.checked) return;
-
         var t = applyExMetaToTicket(activeSelectedTicket);
+        if (t.status === "Concluído") return;
+
+        if (!isExemptionTitleGenerated(t)) {
+          showToast("Gere e informe o título antes de encerrar a isenção.", true);
+          return;
+        }
+
         var typedTitle = (document.getElementById("v55DrawerTitleNum")?.value || "").trim();
         if (typedTitle && !t.invoiceTitle) t.invoiceTitle = typedTitle;
 
         var now = new Date();
-        var d = String(now.getDate()).padStart(2, "0");
-        var m = String(now.getMonth() + 1).padStart(2, "0");
-        var y = now.getFullYear();
-        var hh = String(now.getHours()).padStart(2, "0");
-        var mm = String(now.getMinutes()).padStart(2, "0");
-        var nowStr = d + "/" + m + "/" + y + " " + hh + ":" + mm;
-
+        var nowStr = formatNowBRStamp();
         var start = parseDateBR(t.startDate);
         var diffDays = start ? parseFloat(Math.max(0.1, (now - start) / 86400000).toFixed(1)) : 0.1;
+        var opClean = cleanOperatorName(t.operator || getActiveOperator());
         var finalMsg = window.v55BuildClientFinalizedEmail(t);
 
         t.exemptConfirmed = true;
@@ -10304,12 +10778,15 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         t.durationDays = diffDays;
         t.resolutionMessage = finalMsg;
         t.emailSentAt = now.toISOString();
-        t.emailSentBy = t.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro");
+        t.emailSentBy = opClean;
         t.updatedAt = now.toISOString();
+
+        appendEmailLogToTicket(t, "Confirmação de isenção enviada ao cliente", finalMsg, opClean);
 
         saveExMeta(t.id, {
           invoiceTitle: t.invoiceTitle,
-          exemptConfirmed: true
+          exemptConfirmed: true,
+          emailHistoryLogs: t.emailHistoryLogs
         });
         allTickets = allTickets.map(function(x) { return x.id === t.id ? t : x; });
         saveStoredTickets();
