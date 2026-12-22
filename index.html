@@ -3718,7 +3718,7 @@ body.theme-light .tag-proto-v43 {
           </div>
 
           <div id="editDrawerLinkGroup" style="display:none;">
-            <label class="edit-label" id="editDrawerLinkLabel" style="color:var(--accent-blue);">Título do E-mail (Obrigatório) *</label>
+            <label class="edit-label" id="editDrawerLinkLabel" style="color:var(--accent-blue);">Título do E-mail / Referência (opcional)</label>
             <input class="edit-input" type="text" id="editDrawerLink" required placeholder="Ex.: Contestação passagem placa ABC1D23" />
           </div>
 
@@ -3983,8 +3983,8 @@ body.theme-light .tag-proto-v43 {
         </div>
 
         <div class="form-col-full modal-callout-indigo" id="modalLinkGroup" style="display:none;">
-          <label class="field-label" id="modalLinkLabel" style="color:var(--accent-blue);">Título do E-mail / Referência (Obrigatório) *</label>
-          <input class="field-input" type="text" id="modalLinkInput" name="bitrixLink" required placeholder="Ex.: Contestação placa ABC1D23 / Link do card Bitrix..." />
+          <label class="field-label" id="modalLinkLabel" style="color:var(--accent-blue);">Título do E-mail / Referência (opcional)</label>
+          <input class="field-input" type="text" id="modalLinkInput" name="bitrixLink" placeholder="Ex.: Contestação placa ABC1D23 / Link do card Bitrix..." />
         </div>
 
         <div class="form-col-full modal-callout-neutral">
@@ -6500,7 +6500,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         linkInput.type = 'url';
         linkInput.placeholder = 'https://truckpag.bitrix24.com.br/...';
       } else {
-        linkLabel.innerText = 'Título do E-mail (Obrigatório) *';
+        linkLabel.innerText = 'Título do E-mail / Referência (opcional)';
         linkInput.type = 'text';
         linkInput.placeholder = 'Ex.: Contestação passagem placa ABC1D23';
       }
@@ -6994,7 +6994,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         linkInput.type = 'url';
         linkInput.placeholder = 'https://truckpag.bitrix24.com.br/...';
       } else {
-        linkLabel.innerText = 'Título do E-mail (Obrigatório) *';
+        linkLabel.innerText = 'Título do E-mail / Referência (opcional)';
         linkInput.type = 'text';
         linkInput.placeholder = 'Ex.: E-mail de contestação / erro de integração...';
       }
@@ -8591,6 +8591,417 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
         if (linkInput) linkInput.required = false;
         return _origSave(e);
+      };
+    })();
+
+    // =========================================================================
+    // V50: FLUXO PROGRESSIVO COMPLETO + ISENÇÃO (MENSALIDADE / ADESÃO) + CC FABIO
+    // =========================================================================
+    (function() {
+      var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
+      window.V50_EMAIL_CC = CC_MANAGER;
+
+      var form = document.getElementById("newDemandForm");
+      var prodSel = document.getElementById("modalProductSelect");
+      var servSel = document.getElementById("modalServiceSelect");
+      var terSel  = document.getElementById("modalTerceiroSelect");
+      var opSel   = document.getElementById("modalOperatorSelect");
+      var emailInp = document.getElementById("modalClientEmailInput");
+      var protoInp = document.getElementById("modalIpProtocolInput");
+      var clientInp = document.getElementById("modalClientInput");
+      var contactInp = form ? form.querySelector('input[name="contact"]') : null;
+      var retInp = document.getElementById("modalReturnDateInput");
+      var retLbl = document.getElementById("modalReturnDateLabel");
+      var descInp = document.getElementById("modalDescInput");
+      var descLbl = document.getElementById("modalDescLabel");
+      var linkInp = document.getElementById("modalLinkInput");
+
+      // 1. Garante opção vazia em Produto e remove required do título de e-mail
+      if (prodSel && !prodSel.querySelector('option[value=""]')) {
+        var optEmpty = document.createElement("option");
+        optEmpty.value = "";
+        optEmpty.textContent = "Selecione o produto...";
+        prodSel.insertBefore(optEmpty, prodSel.firstChild);
+      }
+      if (linkInp) {
+        linkInp.required = false;
+        linkInp.removeAttribute("required");
+      }
+      if (emailInp) {
+        emailInp.type = "text";
+        emailInp.required = true;
+        emailInp.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
+      }
+
+      // 2. Cria bloco específico de Isenção (Mensalidade / Adesão + Faturamento + Preview E-mail)
+      if (form && !document.getElementById("v50ExemptionBox")) {
+        var exBox = document.createElement("div");
+        exBox.id = "v50ExemptionBox";
+        exBox.className = "form-col-full";
+        exBox.style.cssText = "background:var(--bg-input);border:1px solid var(--tp-green-border);border-radius:4px;padding:12px;display:none;flex-direction:column;gap:10px;";
+        exBox.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<strong style="color:var(--tp-green);font-size:11.5px;">Isenção de Pedágio • Disparo automático na Data de Fechamento</strong>' +
+            '<span style="font-size:10.5px;color:var(--text-muted);font-family:var(--font-mono);">CC: ' + CC_MANAGER + '</span>' +
+          '</div>' +
+          '<div class="edit-grid-2">' +
+            '<div>' +
+              '<label class="edit-label">Tipo de Isenção *</label>' +
+              '<select class="edit-select" id="v50ExemptionType" onchange="v50RefreshExemptionUI()">' +
+                '<option value="">Selecione...</option>' +
+                '<option value="MENSALIDADE">Mensalidade</option>' +
+                '<option value="ADESAO">Adesão</option>' +
+              '</select>' +
+            '</div>' +
+            '<div>' +
+              '<label class="edit-label">Status do Lote / Faturamento</label>' +
+              '<select class="edit-select" id="v50InvoiceIssued" onchange="v50RefreshExemptionUI()">' +
+                '<option value="NO">Aguardando emissão do lote</option>' +
+                '<option value="YES">Faturamento emitido</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div id="v50BillingFields" style="display:none;" class="edit-grid-2">' +
+            '<div><label class="edit-label">Título (Fatura)</label><input class="edit-input" id="v50InvoiceTitle" placeholder="Ex.: 305145" oninput="v50RefreshExemptionEmail()" /></div>' +
+            '<div><label class="edit-label">ID Cliente</label><input class="edit-input" id="v50ClientId" placeholder="Ex.: 3929" oninput="v50RefreshExemptionEmail()" /></div>' +
+            '<div class="form-col-full" style="grid-column:span 2;"><label class="edit-label">Quantidade e Valor</label><input class="edit-input" id="v50QtyValue" placeholder="Ex.: 1x R$ 49,90" oninput="v50RefreshExemptionEmail()" /></div>' +
+          '</div>' +
+          '<div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+              '<label class="edit-label" style="margin:0;">E-mail para o Financeiro (CC: ' + CC_MANAGER + ')</label>' +
+              '<button type="button" class="btn-stamp" onclick="v50CopyExemptionEmail()">Copiar e-mail</button>' +
+            '</div>' +
+            '<textarea class="edit-textarea" id="v50ExemptionEmailPreview" rows="8" readonly></textarea>' +
+          '</div>';
+
+        var dispBox = form.querySelector(".modal-dispatch-box-v44");
+        if (dispBox) form.insertBefore(exBox, dispBox);
+        else form.appendChild(exBox);
+      }
+
+      // Aviso de CC obrigatório em todo disparo no modal
+      var dispBoxEl = form ? form.querySelector(".modal-dispatch-box-v44") : null;
+      if (dispBoxEl && !document.getElementById("v50CcNotice")) {
+        var ccNote = document.createElement("div");
+        ccNote.id = "v50CcNotice";
+        ccNote.style.cssText = "font-size:10.5px;color:var(--tp-green);font-weight:700;";
+        ccNote.innerText = "Cópia obrigatória (CC) em todos os e-mails: " + CC_MANAGER;
+        dispBoxEl.appendChild(ccNote);
+      }
+
+      function parseEmails(raw) {
+        return String(raw || "").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+      }
+      function validEmails(raw) {
+        var list = parseEmails(raw);
+        if (!list.length) return false;
+        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return list.every(function(e){ return re.test(e); });
+      }
+
+      window.v50BuildExemptionEmail = function(overrideTicket) {
+        var t = overrideTicket || {};
+        var typeVal = (document.getElementById("v50ExemptionType")?.value || t.exemptionType || "MENSALIDADE").toUpperCase();
+        var tariffLabel = (typeVal === "ADESAO") ? "adesão" : "mensalidade";
+        var clientName = (clientInp?.value || t.client || "[CLIENTE]").trim();
+        var clientId = (document.getElementById("v50ClientId")?.value || t.clientId || "[ID_CLIENTE]").trim();
+        var invoiceTitle = (document.getElementById("v50InvoiceTitle")?.value || t.invoiceTitle || "[TITULO]").trim();
+        var qtyVal = (document.getElementById("v50QtyValue")?.value || t.qtyValue || "").trim();
+        var obs = (descInp?.value || t.description || "").trim();
+
+        var lines = [
+          "Para: financeiro@truckpag.com.br",
+          "CC: " + CC_MANAGER,
+          "",
+          "Bom dia, equipe financeira!",
+          "",
+          "Solicitamos a isenção da tarifa de " + tariffLabel + " de pedágio para o título abaixo, referente ao cliente " + clientName + ", devido a um erro operacional que gerou a cobrança:",
+          "",
+          "- Cliente: " + clientName + " (" + clientId + ")",
+          "- Título: " + invoiceTitle
+        ];
+        if (qtyVal) lines.push("- Quantidade e valor: " + qtyVal);
+        if (obs) lines.push("- Observação: " + obs);
+        lines.push("", "Fico no aguardo da confirmação da aplicação da isenção.");
+        return lines.join("\n");
+      };
+
+      window.v50RefreshExemptionEmail = function() {
+        var ta = document.getElementById("v50ExemptionEmailPreview");
+        if (ta) ta.value = window.v50BuildExemptionEmail();
+      };
+
+      window.v50CopyExemptionEmail = function() {
+        var ta = document.getElementById("v50ExemptionEmailPreview");
+        if (!ta) return;
+        navigator.clipboard.writeText(ta.value).then(function(){ showToast("E-mail da isenção copiado (com CC do Fábio)!"); });
+      };
+
+      window.v50RefreshExemptionUI = function() {
+        var prod = normalizeProduct(prodSel?.value);
+        var serv = servSel?.value || "";
+        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
+        var exBox = document.getElementById("v50ExemptionBox");
+        var exType = document.getElementById("v50ExemptionType")?.value || "";
+        var issued = document.getElementById("v50InvoiceIssued")?.value || "NO";
+        var billing = document.getElementById("v50BillingFields");
+
+        if (exBox) exBox.style.display = isEx ? "flex" : "none";
+        if (retLbl) {
+          retLbl.innerText = isEx ? "Data de Fechamento (disparo automático ao Financeiro) *" : "Data Prevista / Agendamento";
+        }
+        if (retInp) {
+          retInp.required = isEx;
+        }
+        if (descLbl) {
+          descLbl.innerText = isEx ? "Observação (explique o que houve) *" : "Detalhes da Solicitação *";
+        }
+        if (billing) {
+          billing.style.display = (isEx && exType && issued === "YES") ? "grid" : "none";
+        }
+        if (isEx) window.v50RefreshExemptionEmail();
+      };
+
+      function updateStepVisibility() {
+        if (!form) return;
+        var cVal = (clientInp?.value || "").trim();
+        var pVal = (protoInp?.value || "").trim();
+        var tVal = (contactInp?.value || "").trim();
+        var eVal = (emailInp?.value || "").trim();
+        var oVal = (opSel?.value || "").trim();
+
+        var step1Ok = !!(cVal && pVal && tVal && validEmails(eVal) && oVal);
+        var dividers = form.querySelectorAll(".modal-section-divider-v44");
+        var div2 = dividers[1], div3 = dividers[2];
+        var retWrap = retInp ? retInp.parentElement : null;
+        var descWrap = descInp ? descInp.parentElement : null;
+        var dispBox = form.querySelector(".modal-dispatch-box-v44");
+
+        if (div2) div2.style.display = step1Ok ? "" : "none";
+        if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Ok ? "" : "none";
+
+        var hasProd = !!(step1Ok && prodSel && prodSel.value);
+        if (servSel && servSel.parentElement) servSel.parentElement.style.display = hasProd ? "" : "none";
+        if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasProd ? "" : "none";
+        if (opSel && opSel.parentElement) opSel.parentElement.style.display = step1Ok ? "" : "none";
+
+        var hasServ = !!(hasProd && servSel && servSel.value);
+        if (retWrap) retWrap.style.display = hasServ ? "" : "none";
+        if (descWrap) descWrap.style.display = hasServ ? "" : "none";
+        if (div3) div3.style.display = hasServ ? "" : "none";
+        if (dispBox) dispBox.style.display = hasServ ? "flex" : "none";
+
+        // Oculta caixas legadas de contestação até selecionar Contestação
+        var hc = document.getElementById("v45HelperContainer");
+        var tplBox = document.getElementById("v47EmailTemplatesBox");
+        if (hc && servSel?.value !== "Contestação" && servSel?.value !== "Cobrança fora da TAG" && servSel?.value !== "Exceção VPO") {
+          hc.style.display = "none";
+        }
+        if (tplBox && servSel?.value !== "Contestação") {
+          tplBox.style.display = "none";
+        }
+
+        window.v50RefreshExemptionUI();
+      }
+
+      openNewModal = function() {
+        if (form) form.reset();
+        if (typeof refreshOperatorDropdowns === "function") refreshOperatorDropdowns();
+        if (opSel && typeof getActiveOperator === "function") opSel.value = getActiveOperator();
+        if (prodSel) prodSel.value = "";
+        if (servSel) servSel.innerHTML = "";
+        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
+        var cChk = document.getElementById("modalNotifyClientCheck");
+        var pChk = document.getElementById("modalNotifyPartnerCheck");
+        if (cChk) cChk.checked = true;
+        if (pChk) pChk.checked = true;
+        var modalOverlay = document.getElementById("modalOverlay");
+        if (modalOverlay) modalOverlay.style.display = "flex";
+        updateStepVisibility();
+      };
+
+      onModalProductChange = function() {
+        var raw = prodSel ? prodSel.value : "";
+        if (!raw) {
+          if (servSel) servSel.innerHTML = "";
+          updateStepVisibility();
+          return;
+        }
+        var prod = normalizeProduct(raw);
+        var opts = (prod === "PEDÁGIO")
+          ? ["Contestação", "Cobrança fora da TAG", "Exceção VPO", "Isenção", "Rastreamento TAG", "Erro de integração"]
+          : (prod === "MANUTENÇÃO")
+            ? ["Layout XML", "Correção/Liberação de tela"]
+            : ["Rastreamento cartão", "Correção/Liberação de tela", "Erro de integração"];
+
+        if (servSel) {
+          servSel.innerHTML = '<option value="">Selecione a solicitação...</option>' +
+            opts.map(function(o){ return '<option value="' + o + '">' + o + '</option>'; }).join("");
+          servSel.value = "";
+        }
+        if (terSel) terSel.value = (prod === "PEDÁGIO") ? "MoveMais" : "T.I";
+        updateStepVisibility();
+      };
+
+      onModalServiceChange = function() {
+        var prod = normalizeProduct(prodSel?.value || "PEDÁGIO");
+        var serv = servSel?.value || "";
+        if (terSel) {
+          terSel.value = (serv === "Isenção") ? "Financeiro" : (prod === "PEDÁGIO" ? "MoveMais" : "T.I");
+        }
+        var pChk = document.getElementById("modalNotifyPartnerCheck");
+        if (serv === "Isenção") {
+          // Somente na data de fechamento o e-mail vai automaticamente ao Financeiro
+          if (pChk) pChk.checked = false;
+        }
+        updateStepVisibility();
+      };
+
+      if (form) {
+        form.addEventListener("input", updateStepVisibility);
+        form.addEventListener("change", updateStepVisibility);
+      }
+
+      // Alerta/Atenção no card de Isenção ao chegar no dia da emissão do lote
+      var _origRenderCol = renderPartnerCardsColumn;
+      renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
+        _origRenderCol(containerId, list, showSubPartnerTag);
+        var container = document.getElementById(containerId);
+        if (!container || !list || !list.length) return;
+        var todayStr = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
+        var cards = container.querySelectorAll(".progress-card");
+        cards.forEach(function(card) {
+          var txt = card.innerText || "";
+          if (txt.indexOf("Isenção") !== -1 && (txt.indexOf(todayStr) !== -1 || txt.indexOf("Atrasado") !== -1 || txt.indexOf("Vence Hoje") !== -1)) {
+            card.style.borderColor = "#F59E0B";
+            card.style.boxShadow = "0 0 0 1px rgba(245,158,11,0.45)";
+          }
+        });
+      };
+
+      // Injeta CC obrigatório no payload de envio de e-mail
+      var _origFetch = window.fetch;
+      window.fetch = function(url, opts) {
+        try {
+          if (opts && typeof opts.body === "string" && opts.body.indexOf("ticket") !== -1) {
+            var parsed = JSON.parse(opts.body);
+            if (parsed && typeof parsed === "object") {
+              parsed.cc = CC_MANAGER;
+              opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
+            }
+          }
+        } catch (e) {}
+        return _origFetch.call(this, url, opts);
+      };
+
+      handleSaveDemandForm = function(e) {
+        e.preventDefault();
+        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
+
+        var cVal = (clientInp?.value || "").trim();
+        var pVal = (protoInp?.value || "").trim();
+        var tVal = (contactInp?.value || "").trim();
+        var eVal = (emailInp?.value || "").trim();
+        var oVal = (opSel?.value || getActiveOperator() || "").trim();
+        var prod = normalizeProduct(prodSel?.value || "");
+        var serv = servSel?.value || "";
+        var retVal = retInp?.value || "";
+        var descVal = (descInp?.value || "").trim();
+
+        if (!cVal || !pVal || !tVal || !validEmails(eVal) || !oVal) {
+          showToast("Preencha Cliente, Protocolo IP, Telefone, E-mail(s) válido(s) e Operador.", true);
+          return;
+        }
+        if (!prod || !serv) {
+          showToast("Selecione Produto e Solicitação.", true);
+          return;
+        }
+
+        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
+        var exType = document.getElementById("v50ExemptionType")?.value || "";
+        if (isEx) {
+          if (!retVal) {
+            showToast("Data de Fechamento é obrigatória para Isenção.", true);
+            return;
+          }
+          if (!exType) {
+            showToast("Selecione o Tipo de Isenção (Mensalidade ou Adesão).", true);
+            return;
+          }
+          if (!descVal) {
+            showToast("Preencha a Observação explicando o que houve.", true);
+            return;
+          }
+        }
+
+        var now = new Date();
+        var stamp = String(now.getDate()).padStart(2,"0") + "/" + String(now.getMonth()+1).padStart(2,"0") + "/" + now.getFullYear() + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
+        var isClosingToday = retVal && (formatOnlyDateBR(retVal) === formatOnlyDateBR(now.toISOString().slice(0,10)));
+
+        var newRec = {
+          id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random()*899),
+          mes: getCurrentMonthKey(),
+          operator: oVal,
+          product: prod,
+          client: cVal,
+          contact: tVal,
+          clientEmail: eVal,
+          emailCc: CC_MANAGER,
+          ipProtocol: pVal,
+          solicitacao: serv,
+          terceiro: isEx ? "Financeiro" : (terSel?.value || "MoveMais"),
+          exemptionType: isEx ? exType : "",
+          invoiceIssued: isEx ? (document.getElementById("v50InvoiceIssued")?.value || "NO") : "",
+          invoiceTitle: isEx ? (document.getElementById("v50InvoiceTitle")?.value || "") : "",
+          clientId: isEx ? (document.getElementById("v50ClientId")?.value || "") : "",
+          qtyValue: isEx ? (document.getElementById("v50QtyValue")?.value || "") : "",
+          bitrixLink: linkInp ? linkInp.value.trim() : "",
+          status: "Em andamento",
+          startDate: stamp,
+          endDate: "",
+          durationDays: null,
+          returnDate: formatOnlyDateBR(retVal) || "A definir",
+          description: descVal,
+          updatedAt: now.toISOString()
+        };
+
+        allTickets.unshift(newRec);
+        saveStoredTickets();
+
+        // Para Isenção, só dispara ao Financeiro se a Data de Fechamento for hoje; caso contrário aguarda o dia
+        var shouldSendFinanceNow = isEx && isClosingToday;
+        registerPendingOp("create", newRec);
+        setSyncBadge("syncing", "⏳ Salvando...");
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            apiKey: API_KEY,
+            action: "create",
+            id: newRec.id,
+            ticket: newRec,
+            cc: CC_MANAGER,
+            sendOpeningEmails: !isEx || shouldSendFinanceNow,
+            notifyClient: !!(newRec.clientEmail && document.getElementById("modalNotifyClientCheck")?.checked),
+            notifyPartner: isEx ? shouldSendFinanceNow : !!(document.getElementById("modalNotifyPartnerCheck")?.checked)
+          })
+        })
+        .then(function(res){ return res.text(); })
+        .then(function(){
+          confirmPendingOp(newRec.id);
+          setSyncBadge("", "↻ ● Sincronizado");
+        })
+        .catch(function(){
+          setSyncBadge("offline", "↻ ● Pendente");
+        });
+
+        document.getElementById("modalOverlay").style.display = "none";
+        renderAll();
+        openDrawer(newRec);
+        showToast(isEx && !shouldSendFinanceNow
+          ? "Isenção agendada para a Data de Fechamento (e-mail ao Financeiro bloqueado até lá; CC: Fábio)."
+          : "Demanda registrada (CC: " + CC_MANAGER + ").");
       };
     })();
 </script>
