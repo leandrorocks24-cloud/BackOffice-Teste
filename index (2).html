@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TruckPag BackOffice — V44 (Infraestrutura Apps Script + UX/UI Atualizado)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #0b3b60;
+    --primary-soft: #e0effa;
+    --accent: #0ea5e9;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --shadow-xl: 0 24px 60px rgba(15, 23, 42, 0.22);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    height: 60px; padding: 0 20px;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .badge-env {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); color: #e0f2fe;
+  }
+  .queue-pill {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.35); color: #f8fafc; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid transparent; border-radius: var(--radius-sm);
+    padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #0284c7; }
+  .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost { background: transparent; color: var(--text-muted); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .container { max-width: 1320px; margin: 20px auto; padding: 0 20px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 16px; box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.15s ease;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .card-title { font-weight: 700; font-size: 14px; margin: 0; }
+  .card-meta { font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag-pedagio { background: var(--primary-soft); color: var(--primary); }
+  .tag-plataforma { background: #f1f5f9; color: #334155; }
+  .tag-financeiro { background: var(--success-soft); color: var(--success); }
+  .tag-warn { background: var(--warning-soft); color: var(--warning); }
+  .tag-alert { background: var(--danger-soft); color: var(--danger); }
+
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px;
+  }
+  .backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 820px; max-height: 92vh; background: var(--surface);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header, .modal-footer {
+    padding: 15px 22px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .modal-footer { border-top: 1px solid var(--border); border-bottom: none; background: var(--surface-2); }
+  .stepper { display: flex; gap: 8px; padding: 11px 22px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 12px; }
+  .step { padding: 5px 10px; border-radius: 999px; background: #e2e8f0; color: #475569; font-weight: 600; }
+  .step.active { background: var(--primary); color: #fff; }
+  .step.done { background: var(--success-soft); color: var(--success); }
+  .modal-body { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 700; color: #334155; }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 9px 11px; font-size: 13px; font-family: inherit; background: #fff; color: var(--text);
+  }
+  .choice-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+  .choice-card { border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 11px; cursor: pointer; background: #fff; }
+  .choice-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .choice-card strong { display: block; font-size: 13px; }
+  .choice-card span { font-size: 11px; color: var(--text-muted); }
+
+  .callout { border-radius: var(--radius-md); padding: 12px 14px; font-size: 12.5px; border: 1px solid var(--border); background: var(--surface-2); }
+  .callout-warn { background: var(--warning-soft); border-color: #fde68a; color: #92400e; }
+  .callout-info { background: var(--primary-soft); border-color: #bae6fd; color: var(--primary); }
+
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: none; justify-content: flex-end; z-index: 50; }
+  .drawer-backdrop.open { display: flex; }
+  .drawer { width: 100%; max-width: 580px; height: 100%; background: var(--surface); box-shadow: var(--shadow-xl); display: flex; flex-direction: column; }
+  .drawer-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; }
+  .drawer-tabs { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+  .drawer-tab { padding: 10px 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); border: none; background: transparent; border-bottom: 2px solid transparent; cursor: pointer; }
+  .drawer-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .drawer-footer { padding: 12px 20px; border-top: 1px solid var(--border); background: var(--surface-2); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 700; color: #334155; }
+
+  .toast { position: fixed; bottom: 20px; right: 20px; z-index: 80; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; display: none; }
+  .toast.show { display: block; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span>TruckPag BackOffice</span>
+    <span class="badge-env">V44 • index.html</span>
+    <span class="queue-pill" id="queueIndicator">Fila: 0 pendente(s)</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary btn-sm" onclick="flushPendingOps()">Sincronizar Fila</button>
+    <button class="btn btn-secondary btn-sm" onclick="openMacrosModal()">Macros IP</button>
+    <button class="btn btn-primary btn-sm" onclick="openNewDemandModal()">+ Nova Demanda</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="toolbar">
+    <div class="pills" id="scopePills">
+      <button class="pill active" data-scope="ALL" onclick="setScope('ALL')">Todos</button>
+      <button class="pill" data-scope="PEDAGIO" onclick="setScope('PEDAGIO')">Pedágio (MoveMais)</button>
+      <button class="pill" data-scope="PLATAFORMA" onclick="setScope('PLATAFORMA')">Plataforma / T.I. (Geral)</button>
+      <button class="pill" data-scope="FINANCEIRO" onclick="setScope('FINANCEIRO')">Financeiro (Isenção)</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted)">
+      Caixa compartilhada: <strong>backoffice@truckpag.com.br</strong> • SLA interno (oculto ao cliente)
+    </div>
+  </div>
+  <div class="grid" id="cardsGrid"></div>
+</main>
+
+<!-- MODAL NOVA DEMANDA (3 ETAPAS, SEM DUPLICIDADE) -->
+<div class="backdrop" id="newDemandBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Nova Demanda">
+    <div class="modal-header">
+      <h2 style="margin:0;font-size:17px">Nova Demanda — Fluxo Guiado</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeNewDemandModal()">✕</button>
+    </div>
+    <div class="stepper">
+      <span class="step active" id="stepInd1">1. Tipo & Cliente</span>
+      <span class="step" id="stepInd2">2. Dados Específicos</span>
+      <span class="step" id="stepInd3">3. Revisão & Disparo</span>
+    </div>
+    <div class="modal-body">
+      <div id="step1">
+        <div class="choice-cards" id="typeCards" style="margin-bottom:14px">
+          <div class="choice-card selected" data-type="COBRANCA_TAG" onclick="selectType('COBRANCA_TAG')">
+            <strong>01. Cobrança fora da TAG</strong>
+            <span>Pedágio • 7d quarentena + lote por placa</span>
+          </div>
+          <div class="choice-card" data-type="CONTESTACAO" onclick="selectType('CONTESTACAO')">
+            <strong>02. Contestação</strong>
+            <span>Pedágio • Subtipos + PDF MoveMais</span>
+          </div>
+          <div class="choice-card" data-type="EXCECAO_VPO" onclick="selectType('EXCECAO_VPO')">
+            <strong>03. Exceção de VPO</strong>
+            <span>Pedágio • Lote CNPJ ANTT</span>
+          </div>
+          <div class="choice-card" data-type="CORRECAO_TELA" onclick="selectType('CORRECAO_TELA')">
+            <strong>04. Correção / Liberação de tela</strong>
+            <span>Plataforma (T.I.) • Bitrix obrigatório</span>
+          </div>
+          <div class="choice-card" data-type="ISENCAO" onclick="selectType('ISENCAO')">
+            <strong>05. Isenção</strong>
+            <span>Financeiro • Trava por faturamento</span>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Cliente / Transportadora *</label><input id="ndCliente" placeholder="Ex.: TransCamila Logística" /></div>
+          <div class="field"><label>Protocolo IP *</label><input id="ndProtocolo" placeholder="Ex.: IP-20261222-041" /></div>
+          <div class="field"><label>E-mail para retorno *</label><input id="ndEmail" type="email" placeholder="financeiro@cliente.com.br" /></div>
+          <div class="field"><label>Telefone / WhatsApp</label><input id="ndTelefone" placeholder="(11) 99999-0000" /></div>
+        </div>
+      </div>
+
+      <div id="step2" class="hidden">
+        <!-- 01 -->
+        <div id="form_COBRANCA_TAG" class="type-form">
+          <div class="callout callout-info" style="margin-bottom:10px">
+            Lote por placa: 1 card por placa no mesmo Protocolo IP; 1 e-mail consolidado de abertura ao cliente; 1 e-mail por placa à MoveMais.
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>Placas (1 por linha ou vírgula) *</label><textarea id="tagPlacas" rows="3" placeholder="TTT6D47&#10;ABC1D23"></textarea></div>
+            <div class="field"><label>Data da passagem mais recente *</label><input id="tagDataPassagem" type="date" value="2026-12-11" /></div>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label>Extrator rápido — Colar passagens do Pedágio Digital</label>
+            <textarea id="tagRaw" rows="3" oninput="extractFreeFlow()" placeholder="Cole o texto copiado de pedagiodigital.com/debitos/..."></textarea>
+            <div id="tagExtractedPreview" class="callout" style="margin-top:6px">Nenhuma passagem extraída ainda.</div>
+          </div>
+        </div>
+
+        <!-- 02 -->
+        <div id="form_CONTESTACAO" class="type-form hidden">
+          <div class="field-grid" style="margin-bottom:10px">
+            <div class="field">
+              <label>Subtipo *</label>
+              <select id="contSubtipo" onchange="toggleContSubtipo()">
+                <option value="EIXO">Divergência de Eixos</option>
+                <option value="DUPLICIDADE">Cobrança em Duplicidade</option>
+                <option value="EVASAO">Evasão / Multa (TAG Ativa)</option>
+              </select>
+            </div>
+            <div class="field" id="contMdfeBox">
+              <label>Validação MDF-e</label>
+              <select id="contMdfe">
+                <option value="ENCERRADO">MDF-e encerrado confirmado</option>
+                <option value="ABERTO">MDF-e aberto (orientar cliente)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-grid" id="contEixosBox" style="margin-bottom:10px">
+            <div class="field"><label>Eixos cobrados</label><input id="contEixoCobrado" type="number" value="9" /></div>
+            <div class="field">
+              <label>Eixos corretos (lote)</label>
+              <div style="display:flex;gap:6px">
+                <input id="contEixoCorreto" type="number" value="7" style="flex:1" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="applyAxesToAll()">Aplicar em todas</button>
+              </div>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label>Importar PDF do Extrato MoveMais (leitura local via PDF.js)</label>
+            <input type="file" accept="application/pdf" onchange="handleMoveMaisPdf(event)" />
+          </div>
+          <div class="field">
+            <label>Transaction IDs / Linhas extraídas</label>
+            <textarea id="contIds" rows="3" placeholder="59520138828 | SXH8H13 | 06/12/2026 23:56 | -17,20"></textarea>
+          </div>
+        </div>
+
+        <!-- 03 -->
+        <div id="form_EXCECAO_VPO" class="type-form hidden">
+          <div class="field-grid" style="margin-bottom:10px">
+            <div class="field"><label>CNPJ do Transportador (ANTT) *</label><input id="vpoCnpj" placeholder="00.000.000/0001-00" /></div>
+            <div class="field">
+              <label>Consulta pública ANTT</label>
+              <select id="vpoValidado">
+                <option value="SIM">Vínculo Placa × CNPJ validado</option>
+                <option value="PENDENTE">Pendente de validação</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Placas do lote *</label><textarea id="vpoPlacas" rows="3" placeholder="ABC1D23, DEF4G56, GHI7J89"></textarea></div>
+        </div>
+
+        <!-- 04 -->
+        <div id="form_CORRECAO_TELA" class="type-form hidden">
+          <div class="callout callout-warn" style="margin-bottom:10px">
+            Escopo <strong>Plataforma (T.I.)</strong>: não dispara e-mail para T.I. Link do Bitrix obrigatório. Conclusão envia e-mail aos clientes vinculados.
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>Link do Card Bitrix (T.I.) *</label><input id="tiBitrix" placeholder="https://bitrix.truckpag.com.br/..." /></div>
+            <div class="field"><label>Tela / Módulo afetado *</label><input id="tiTela" placeholder="Ex.: Exportação PDF analítico" /></div>
+          </div>
+        </div>
+
+        <!-- 05 -->
+        <div id="form_ISENCAO" class="type-form hidden">
+          <div class="field-grid" style="margin-bottom:10px">
+            <div class="field">
+              <label>Serviço *</label>
+              <select id="isServico">
+                <option value="Mensalidade">Mensalidade</option>
+                <option value="Pedágio">Pedágio</option>
+                <option value="TAG">TAG</option>
+              </select>
+            </div>
+            <div class="field"><label>Valor (R$) *</label><input id="isValor" placeholder="250,00" /></div>
+            <div class="field"><label>Data de geração do título *</label><input id="isDataTitulo" type="date" value="2026-12-28" /></div>
+          </div>
+          <div class="field"><label>Motivo / Observação</label><input id="isMotivo" placeholder="Ex.: Cobrança indevida antes do fechamento" /></div>
+        </div>
+      </div>
+
+      <div id="step3" class="hidden">
+        <div class="callout" id="previewBox"></div>
+        <div class="field" style="margin-top:12px">
+          <label>Assinatura do operador</label>
+          <input id="ndOperador" value="Equipe BackOffice • TruckPag" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="btnPrev" onclick="prevStep()" disabled>Voltar</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Continuar</button>
+        <button class="btn btn-primary hidden" id="btnSave" onclick="saveNewDemand()">Registrar & Enfileirar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER LATERAL -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <div>
+        <div style="display:flex;gap:6px;margin-bottom:4px" id="drBadges"></div>
+        <h3 id="drTitle" style="margin:0;font-size:16px"></h3>
+        <div id="drSub" style="font-size:12px;color:var(--text-muted)"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-tab="resumo" onclick="setDrawerTab('resumo')">Resumo</button>
+      <button class="drawer-tab" data-tab="vinculos" onclick="setDrawerTab('vinculos')">Clientes Vinculados</button>
+      <button class="drawer-tab" data-tab="historico" onclick="setDrawerTab('historico')">Histórico & E-mails</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </div>
+</div>
+
+<!-- MACROS MODAL -->
+<div class="backdrop" id="macrosBackdrop" onclick="if(event.target===this)closeMacrosModal()">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <h2 style="margin:0;font-size:16px">Macros Rápidas — WhatsApp (IP)</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeMacrosModal()">✕</button>
+    </div>
+    <div class="modal-body" id="macrosBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY_DEMANDS = "truckpag_bo_v44_demands";
+const STORAGE_KEY_QUEUE = "truckpag_bo_v44_pending_ops";
+
+const MACROS = [
+  { id: "01A", titulo: "01. Cobrança fora da TAG — Triagem & Fotos", texto: "Olá! Essa cobrança aparece no portal da concessionária por leitura no Free Flow. Para validarmos, envie por favor: 1) foto da TAG no para-brisa, 2) foto da numeração da TAG, 3) placa, data/praça e seu e-mail." },
+  { id: "01B", titulo: "01. Cobrança fora da TAG — Quarentena 7 dias", texto: "Recebido! Como a passagem tem menos de 7 dias, a concessionária ainda pode atribuir à TAG automaticamente. Protocolo IP [PROTOCOLO_IP] registrado e enviado para [EMAIL_CLIENTE]; conferimos no 7º dia." },
+  { id: "01C", titulo: "01. Cobrança fora da TAG — Acionamento imediato", texto: "Perfeito! Como a passagem já passou do prazo de processamento automático da concessionária, formalizamos o pedido de transferência para a TAG sob o Protocolo IP [PROTOCOLO_IP]. Confirmação enviada para [EMAIL_CLIENTE]." },
+  { id: "02A", titulo: "02. Contestação — Validação MDF-e", texto: "Para contestar divergência de eixos, o veículo estava vazio e com o MDF-e encerrado no horário da passagem? Se sim, informe placa, data/hora, praça, eixos cobrados vs. corretos e seu e-mail." },
+  { id: "02B", titulo: "02. Contestação — MDF-e aberto", texto: "Como o MDF-e constava em aberto no horário da passagem, a cobrança segue a regra de leitura em pista e não costuma ser deferida. Recomendamos encerrar o MDF-e após a descarga antes do retorno." },
+  { id: "02C", titulo: "02. Contestação — Encerramento IP", texto: "Formalizamos sua contestação sob o Protocolo IP [PROTOCOLO_IP] e enviamos a confirmação para [EMAIL_CLIENTE]. O retorno oficial seguirá por e-mail." },
+  { id: "03A", titulo: "03. Exceção VPO — Encerramento IP", texto: "Lote de exceção de VPO registrado sob o Protocolo IP [PROTOCOLO_IP] com o CNPJ validado na ANTT. Confirmação enviada para [EMAIL_CLIENTE]." },
+  { id: "04A", titulo: "04. Correção/Liberação de tela — Encerramento IP", texto: "Seu protocolo IP [PROTOCOLO_IP] foi vinculado ao incidente em análise técnica com nossa T.I. Assim que concluído, avisaremos por e-mail em [EMAIL_CLIENTE]." },
+  { id: "05A", titulo: "05. Isenção — Encerramento IP", texto: "Solicitação de isenção registrada sob o Protocolo IP [PROTOCOLO_IP]. Assim que o faturamento for processado, o retorno oficial seguirá para [EMAIL_CLIENTE]." }
+];
+
+const SEED_DEMANDS = [
+  {
+    id: "BO-101", tipo: "COBRANCA_TAG", scope: "PEDAGIO", status: "Quarentena 7d",
+    cliente: "TransCamila Logística", protocolo: "IP-20261211-09", email: "frotas@transcamila.com.br",
+    telefone: "(11) 98888-1111", placa: "TTT6D47", refExtra: "6 passagens (R$ 129,50) • Alerta 18/12/2026",
+    linkEmail: "", vinculos: [{ cliente: "TransCamila Logística", protocolo: "IP-20261211-09", email: "frotas@transcamila.com.br" }],
+    historico: [{ ts: "11/12 15:10", texto: "Card criado. E-mail de abertura enviado ao cliente; trava de 7 dias ativa." }]
+  },
+  {
+    id: "BO-103", tipo: "CORRECAO_TELA", scope: "PLATAFORMA", status: "Em análise T.I.",
+    cliente: "Expresso Paraná", protocolo: "IP-20261221-03", email: "ti@expressopr.com.br",
+    telefone: "(41) 99777-2233", placa: "—", refExtra: "Bitrix #48920 • PDF analítico",
+    linkEmail: "",
+    vinculos: [
+      { cliente: "Expresso Paraná", protocolo: "IP-20261221-03", email: "ti@expressopr.com.br" },
+      { cliente: "Viação Sul", protocolo: "IP-20261221-19", email: "operacao@viacaosul.com.br" }
+    ],
+    historico: [{ ts: "21/12 09:30", texto: "Incidente mestre criado com Bitrix obrigatório (sem e-mail para T.I.)." }]
+  }
+];
+
+let demands = JSON.parse(localStorage.getItem(STORAGE_KEY_DEMANDS) || "null") || SEED_DEMANDS;
+let pendingOps = JSON.parse(localStorage.getItem(STORAGE_KEY_QUEUE) || "[]");
+let isFlushing = false;
+let activeScope = "ALL";
+let currentStep = 1;
+let selectedType = "COBRANCA_TAG";
+let activeDrawerId = null;
+let activeDrawerTab = "resumo";
+
+function persistLocal() {
+  localStorage.setItem(STORAGE_KEY_DEMANDS, JSON.stringify(demands));
+  localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(pendingOps));
+  updateQueueIndicator();
+}
+
+function updateQueueIndicator() {
+  const el = document.getElementById("queueIndicator");
+  el.textContent = isFlushing ? "Sincronizando..." : `Fila: ${pendingOps.length} pendente(s)`;
+}
+
+function enqueueOp(op) {
+  pendingOps.push({ ...op, queuedAt: new Date().toISOString() });
+  persistLocal();
+  flushPendingOps();
+}
+
+async function flushPendingOps() {
+  if (isFlushing || !pendingOps.length) return;
+  isFlushing = true;
+  updateQueueIndicator();
+  while (pendingOps.length > 0) {
+    const op = pendingOps[0];
+    try {
+      await callAppsScript("handleBackOfficeOp", op);
+      pendingOps.shift();
+      persistLocal();
+    } catch (err) {
+      break;
+    }
+  }
+  isFlushing = false;
+  updateQueueIndicator();
+}
+
+function callAppsScript(fnName, payload) {
+  return new Promise((resolve, reject) => {
+    if (window.google && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(res => resolve(res))
+        .withFailureHandler(err => reject(err))[fnName](payload);
+    } else {
+      setTimeout(() => resolve({ ok: true, mode: "local_preview" }), 120);
+    }
+  });
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function setScope(scope) {
+  activeScope = scope;
+  document.querySelectorAll("#scopePills .pill").forEach(p => p.classList.toggle("active", p.dataset.scope === scope));
+  renderCards();
+}
+
+function scopeBadge(scope) {
+  if (scope === "PEDAGIO") return '<span class="tag tag-pedagio">Pedágio</span>';
+  if (scope === "PLATAFORMA") return '<span class="tag tag-plataforma">Plataforma (T.I.)</span>';
+  return '<span class="tag tag-financeiro">Financeiro</span>';
+}
+
+function typeLabel(t) {
+  return {
+    COBRANCA_TAG: "01. Cobrança fora da TAG",
+    CONTESTACAO: "02. Contestação",
+    EXCECAO_VPO: "03. Exceção de VPO",
+    CORRECAO_TELA: "04. Correção / Liberação de tela",
+    ISENCAO: "05. Isenção"
+  }[t] || t;
+}
+
+function renderCards() {
+  const grid = document.getElementById("cardsGrid");
+  const list = demands.filter(d => activeScope === "ALL" || d.scope === activeScope);
+  grid.innerHTML = list.map(d => `
+    <div class="card" onclick="openDrawer('${d.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <div style="display:flex;gap:6px;align-items:center">${scopeBadge(d.scope)} <span class="tag tag-warn">${d.status}</span></div>
+        <strong style="font-size:11px;color:var(--text-muted)">${d.id}</strong>
+      </div>
+      <p class="card-title">${d.cliente} • ${typeLabel(d.tipo)}</p>
+      <div class="card-meta">
+        <span>Ref: <strong>${d.protocolo}</strong></span>
+        ${d.placa && d.placa !== "—" ? `<span>Placa: <strong>${d.placa}</strong></span>` : ""}
+        <span>${d.vinculos.length} vínculo(s)</span>
+      </div>
+      <div style="font-size:12px;color:#334155">${d.refExtra}</div>
+    </div>
+  `).join("");
+}
+
+function extractFreeFlow() {
+  const raw = document.getElementById("tagRaw").value || "";
+  const matches = [...raw.matchAll(/R\$\s*([\d.,]+)/g)];
+  const total = matches.reduce((acc, m) => acc + (parseFloat(m[1].replace(/\./g, "").replace(",", ".")) || 0), 0);
+  const el = document.getElementById("tagExtractedPreview");
+  if (!matches.length) { el.textContent = "Nenhuma passagem extraída ainda."; return; }
+  el.textContent = `${matches.length} passagem(ns) detectada(s) • Total estimado: R$ ${total.toFixed(2).replace(".", ",")}`;
+}
+
+function toggleContSubtipo() {
+  const sub = document.getElementById("contSubtipo").value;
+  document.getElementById("contEixosBox").classList.toggle("hidden", sub !== "EIXO");
+  document.getElementById("contMdfeBox").classList.toggle("hidden", sub !== "EIXO");
+}
+
+function applyAxesToAll() {
+  const v = document.getElementById("contEixoCorreto").value || "7";
+  toast(`Eixo ${v} aplicado em lote para as passagens selecionadas.`);
+}
+
+async function handleMoveMaisPdf(event) {
+  const file = event.target.files?.[0];
+  if (!file || !window.pdfjsLib) return;
+  try {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let text = "";
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      text += content.items.map(i => i.str).join(" ") + "
+";
+    }
+    const ids = [...new Set([...text.matchAll(/\d{11}/g)].map(m => m[0]))];
+    if (ids.length) {
+      document.getElementById("contIds").value = ids.map(id => `Transaction ID: ${id}`).join("
+");
+      toast(`${ids.length} Transaction ID(s) extraído(s) do PDF.`);
+    } else {
+      toast("PDF lido; nenhum Transaction ID de 11 dígitos encontrado.");
+    }
+  } catch (e) {
+    toast("Falha ao ler PDF local.");
+  }
+}
+
+function openNewDemandModal() { currentStep = 1; updateStepUI(); document.getElementById("newDemandBackdrop").classList.add("open"); }
+function closeNewDemandModal() { document.getElementById("newDemandBackdrop").classList.remove("open"); }
+function selectType(type) {
+  selectedType = type;
+  document.querySelectorAll("#typeCards .choice-card").forEach(c => c.classList.toggle("selected", c.dataset.type === type));
+  document.querySelectorAll(".type-form").forEach(f => f.classList.add("hidden"));
+  document.getElementById("form_" + type)?.classList.remove("hidden");
+}
+function updateStepUI() {
+  [1, 2, 3].forEach(i => {
+    document.getElementById("step" + i).classList.toggle("hidden", i !== currentStep);
+    const ind = document.getElementById("stepInd" + i);
+    ind.classList.toggle("active", i === currentStep);
+    ind.classList.toggle("done", i < currentStep);
+  });
+  document.getElementById("btnPrev").disabled = currentStep === 1;
+  document.getElementById("btnNext").classList.toggle("hidden", currentStep === 3);
+  document.getElementById("btnSave").classList.toggle("hidden", currentStep !== 3);
+  if (currentStep === 3) buildPreview();
+}
+function nextStep() { if (currentStep < 3) { currentStep++; updateStepUI(); } }
+function prevStep() { if (currentStep > 1) { currentStep--; updateStepUI(); } }
+
+function buildPreview() {
+  const c = document.getElementById("ndCliente").value || "Cliente";
+  const p = document.getElementById("ndProtocolo").value || "IP-PENDENTE";
+  const e = document.getElementById("ndEmail").value || "sem-email@cliente.com.br";
+  const scopeMap = { COBRANCA_TAG: "Pedágio", CONTESTACAO: "Pedágio", EXCECAO_VPO: "Pedágio", CORRECAO_TELA: "Plataforma (T.I.)", ISENCAO: "Financeiro" };
+  let dest = `MoveMais (ref. ${p} no corpo) + Cliente`;
+  if (selectedType === "CORRECAO_TELA") dest = "Sem e-mail para T.I. (Bitrix obrigatório) + Confirmação ao Cliente";
+  if (selectedType === "ISENCAO") dest = "Confirmação ao Cliente • Disparo ao Financeiro travado até data do título";
+  document.getElementById("previewBox").innerHTML = `<strong>${typeLabel(selectedType)}</strong> • Escopo: <strong>${scopeMap[selectedType]}</strong><br/>Cliente: <strong>${c}</strong> (${e}) • Protocolo: <strong>${p}</strong><br/>Destino: ${dest}`;
+}
+
+function saveNewDemand() {
+  const cliente = (document.getElementById("ndCliente").value || "Cliente").trim();
+  const protocolo = (document.getElementById("ndProtocolo").value || "IP-NEW").trim();
+  const email = (document.getElementById("ndEmail").value || "retorno@cliente.com.br").trim();
+  const telefone = (document.getElementById("ndTelefone").value || "").trim();
+  const operador = (document.getElementById("ndOperador").value || "Equipe BackOffice").trim();
+
+  if (selectedType === "CORRECAO_TELA" && !(document.getElementById("tiBitrix").value || "").trim()) {
+    toast("Link do Bitrix é obrigatório.");
+    return;
+  }
+
+  const scopeMap = { COBRANCA_TAG: "PEDAGIO", CONTESTACAO: "PEDAGIO", EXCECAO_VPO: "PEDAGIO", CORRECAO_TELA: "PLATAFORMA", ISENCAO: "FINANCEIRO" };
+  let placas = ["—"], status = "Em tratativa", refExtra = "Registrado";
+
+  if (selectedType === "COBRANCA_TAG") {
+    const raw = (document.getElementById("tagPlacas").value || "TTT6D47").split(/[
+,;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+    placas = raw.length ? raw : ["TTT6D47"];
+    const dt = document.getElementById("tagDataPassagem").value || "2026-12-11";
+    const diff = Math.floor((new Date("2026-12-22") - new Date(dt)) / 86400000);
+    status = diff < 7 ? "Quarentena 7d" : "Pronto p/ MoveMais";
+    refExtra = `Passagem ${dt} • ${diff < 7 ? "Aguarda 7º dia" : "Acionamento liberado"}`;
+  } else if (selectedType === "CONTESTACAO") {
+    const sub = document.getElementById("contSubtipo").value;
+    status = "Em análise MoveMais";
+    refExtra = `${sub} • Eixos ${document.getElementById("contEixoCobrado").value} → ${document.getElementById("contEixoCorreto").value}`;
+  } else if (selectedType === "EXCECAO_VPO") {
+    status = "Acionado MoveMais";
+    refExtra = `CNPJ ${document.getElementById("vpoCnpj").value || "ANTT"} (ref. ${protocolo})`;
+  } else if (selectedType === "CORRECAO_TELA") {
+    status = "Em análise T.I.";
+    refExtra = `Bitrix obrigatório • ${document.getElementById("tiTela").value || "Geral"}`;
+  } else if (selectedType === "ISENCAO") {
+    status = "Aguardando faturamento";
+    refExtra = `${document.getElementById("isServico").value} • R$ ${document.getElementById("isValor").value || "0,00"} • Fatura ${document.getElementById("isDataTitulo").value}`;
+  }
+
+  placas.forEach((pl, idx) => {
+    const card = {
+      id: "BO-" + Math.floor(200 + Math.random() * 799),
+      tipo: selectedType, scope: scopeMap[selectedType], status,
+      cliente, protocolo, email, telefone, placa: pl, refExtra,
+      linkEmail: "", vinculos: [{ cliente, protocolo, email }],
+      historico: [{ ts: "Hoje", texto: `Criado por ${operador}${placas.length > 1 ? ` (lote ${idx + 1}/${placas.length})` : ""}.` }]
+    };
+    demands.unshift(card);
+    enqueueOp({ action: "CREATE_DEMAND", card, sendClientOpeningEmail: true, sendPartnerEmail: selectedType !== "CORRECAO_TELA" && selectedType !== "ISENCAO" });
+  });
+
+  persistLocal();
+  renderCards();
+  closeNewDemandModal();
+  toast(placas.length > 1 ? `${placas.length} card(s) enfileirado(s).` : "Demanda enfileirada.");
+}
+
+function openDrawer(id) {
+  activeDrawerId = id; activeDrawerTab = "resumo";
+  document.querySelectorAll(".drawer-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === "resumo"));
+  renderDrawer();
+  document.getElementById("drawerBackdrop").classList.add("open");
+}
+function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); }
+function setDrawerTab(tab) {
+  activeDrawerTab = tab;
+  document.querySelectorAll(".drawer-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  renderDrawer();
+}
+
+function renderDrawer() {
+  const d = demands.find(x => x.id === activeDrawerId);
+  if (!d) return;
+  document.getElementById("drBadges").innerHTML = `${scopeBadge(d.scope)} <span class="tag tag-warn">${d.status}</span>`;
+  document.getElementById("drTitle").textContent = `${d.cliente} • ${typeLabel(d.tipo)}`;
+  document.getElementById("drSub").textContent = `${d.id} • Ref. ${d.protocolo} • ${d.email}`;
+
+  const body = document.getElementById("drawerBody");
+  if (activeDrawerTab === "resumo") {
+    body.innerHTML = `
+      <div class="callout">${d.refExtra}</div>
+      <div class="field"><label>Atalho opcional — Link da thread de e-mail</label><input value="${d.linkEmail}" onchange="updateLink('${d.id}', this.value)" placeholder="https://mail.google.com/..." /></div>
+      <div class="field"><label>Status</label><select onchange="updateStatus('${d.id}', this.value)">${["Quarentena 7d","Pronto p/ MoveMais","Em análise MoveMais","Aguardando faturamento","Em análise T.I.","Concluído / Isentado"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    `;
+  } else if (activeDrawerTab === "vinculos") {
+    body.innerHTML = `
+      <div class="field-grid">
+        <input id="nvC" placeholder="Novo cliente" />
+        <input id="nvP" placeholder="Protocolo IP" />
+        <input id="nvE" placeholder="E-mail retorno" />
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="addVinculo('${d.id}')">+ Vincular cliente</button>
+      <table><thead><tr><th>Cliente</th><th>Protocolo IP</th><th>E-mail</th></tr></thead><tbody>${d.vinculos.map(v => `<tr><td>${v.cliente}</td><td>${v.protocolo}</td><td>${v.email}</td></tr>`).join("")}</tbody></table>
+    `;
+  } else {
+    body.innerHTML = d.historico.map(h => `<div class="callout"><strong>${h.ts}</strong><br/>${h.texto}</div>`).join("");
+  }
+
+  document.getElementById("drawerFooter").innerHTML = `
+    <button class="btn btn-secondary btn-sm" onclick="notifyLinked('${d.id}')">Atualizar vinculados (${d.vinculos.length})</button>
+    <button class="btn btn-primary btn-sm" onclick="markResolved('${d.id}')">Concluir & Enviar E-mail</button>
+  `;
+}
+
+function updateLink(id, v) { const d = demands.find(x => x.id === id); if (d) { d.linkEmail = v; persistLocal(); enqueueOp({ action: "UPDATE_LINK", id, linkEmail: v }); toast("Link opcional salvo."); } }
+function updateStatus(id, s) { const d = demands.find(x => x.id === id); if (d) { d.status = s; d.historico.unshift({ ts: "Agora", texto: `Status: ${s}` }); persistLocal(); enqueueOp({ action: "UPDATE_STATUS", id, status: s }); renderCards(); renderDrawer(); } }
+function addVinculo(id) {
+  const d = demands.find(x => x.id === id);
+  const c = (document.getElementById("nvC").value || "").trim(), p = (document.getElementById("nvP").value || "").trim(), e = (document.getElementById("nvE").value || "").trim();
+  if (!c || !p || !e) { toast("Preencha cliente, protocolo e e-mail."); return; }
+  d.vinculos.push({ cliente: c, protocolo: p, email: e });
+  d.historico.unshift({ ts: "Agora", texto: `Vinculado ${c} (${p}).` });
+  persistLocal(); enqueueOp({ action: "ADD_VINCULO", id, vinculo: { cliente: c, protocolo: p, email: e } });
+  renderCards(); renderDrawer(); toast("Cliente vinculado.");
+}
+function notifyLinked(id) { const d = demands.find(x => x.id === id); d.historico.unshift({ ts: "Agora", texto: `Atualização enfileirada para ${d.vinculos.length} cliente(s).` }); persistLocal(); enqueueOp({ action: "NOTIFY_LINKED", id, targets: d.vinculos }); renderDrawer(); toast("Atualização enfileirada."); }
+function markResolved(id) { const d = demands.find(x => x.id === id); d.status = d.tipo === "ISENCAO" ? "Isentado / Resolvido" : "Concluído"; d.historico.unshift({ ts: "Agora", texto: `Concluído e e-mail oficial enfileirado para ${d.vinculos.length} cliente(s).` }); persistLocal(); enqueueOp({ action: "RESOLVE_DEMAND", id, status: d.status, targets: d.vinculos }); renderCards(); renderDrawer(); toast("Concluído."); }
+
+function openMacrosModal() {
+  document.getElementById("macrosBody").innerHTML = MACROS.map(m => `<div class="callout"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><strong>${m.titulo}</strong><button class="btn btn-secondary btn-sm" onclick="copyMacro('${m.id}')">Copiar</button></div><div id="m_${m.id}" style="font-size:12px">${m.texto}</div></div>`).join("");
+  document.getElementById("macrosBackdrop").classList.add("open");
+}
+function closeMacrosModal() { document.getElementById("macrosBackdrop").classList.remove("open"); }
+function copyMacro(id) { navigator.clipboard?.writeText(document.getElementById("m_" + id).textContent); toast("Macro copiada."); }
+
+updateQueueIndicator();
+renderCards();
+flushPendingOps();
+</script>
+</body>
+</html>
