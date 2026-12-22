@@ -3444,6 +3444,216 @@ body.theme-light .tag-proto-v43 {
   border-top: 1px solid var(--border-subtle);
   margin-top: 4px;
 }
+
+/* ==========================================================================
+   V60: 3 KPIS NA FILA + RODAPÉ DE AÇÕES NO DRAWER + SETAS E-MAIL + EFEITO CONCLUSÃO
+   ========================================================================== */
+.kpi-strip.kpi-strip-3-v60 {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+@media (max-width: 760px) {
+  .kpi-strip.kpi-strip-3-v60 {
+    grid-template-columns: 1fr !important;
+  }
+}
+.kpi-box.kpi-warn-v60 {
+  border-top: 2px solid var(--status-warn) !important;
+}
+.kpi-box.kpi-warn-v60.active-kpi {
+  border-color: var(--status-warn) !important;
+  background: var(--status-warn-subtle) !important;
+}
+.kpi-val-warn-v60 {
+  color: var(--status-warn) !important;
+}
+.kpi-filter-tag-warn-v60 {
+  background: var(--status-warn-subtle) !important;
+  color: var(--status-warn) !important;
+  border-color: var(--status-warn-border) !important;
+}
+.kpi-box.kpi-warn-v60.active-kpi .kpi-filter-tag-warn-v60 {
+  background: var(--status-warn) !important;
+  color: #111827 !important;
+  border-color: var(--status-warn) !important;
+}
+
+/* Rodapé Inferior do Drawer */
+.drawer-footer-actions-v60 {
+  padding: 12px 22px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
+}
+
+/* Bloco Retorno Cliente dentro de Comunicação & E-mail */
+.comms-return-box-v60 {
+  background: var(--bg-surface);
+  border: 1px solid var(--tp-green-border);
+  border-left: 3px solid var(--tp-green);
+  border-radius: 3px;
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Navegador < > para múltiplos e-mails no Resumo */
+.email-arrows-wrap-v60 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.btn-email-arrow-v60 {
+  width: 26px;
+  height: 26px;
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.btn-email-arrow-v60:hover {
+  border-color: var(--tp-green);
+  color: var(--tp-green);
+  background: var(--tp-green-subtle);
+}
+.email-counter-v60 {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--tp-green);
+  margin-left: 4px;
+}
+
+/* Checkbox enfatizado de Conclusão da Isenção */
+.exemption-finish-card-v60 {
+  background: var(--bg-surface);
+  border: 1px solid var(--tp-green-border);
+  border-left: 4px solid var(--tp-green);
+  border-radius: 3px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.exemption-finish-card-v60.is-done {
+  background: var(--tp-green-subtle);
+  border-color: var(--tp-green);
+}
+.exemption-finish-label-v60 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  width: 100%;
+}
+.exemption-finish-label-v60 input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--tp-green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.exemption-finish-texts-v60 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.exemption-finish-title-v60 {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.1px;
+}
+.exemption-finish-sub-v60 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tp-green);
+}
+
+/* Efeito de Sucesso ao Finalizar Demanda / Isenção */
+@keyframes v60OverlayFade {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes v60BadgePop {
+  0% { transform: scale(0.72); opacity: 0; }
+  45% { transform: scale(1.05); opacity: 1; }
+  65% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes v60RingExpand {
+  0% { transform: scale(0.8); opacity: 0.75; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.v60-success-fx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 18, 0.52);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  animation: v60OverlayFade 1.55s ease forwards;
+}
+.v60-success-fx-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--tp-green);
+  border-radius: 6px;
+  padding: 22px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+  animation: v60BadgePop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.v60-success-fx-icon-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--tp-green);
+  color: #06130B;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 900;
+}
+.v60-success-fx-icon-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--tp-green);
+  animation: v60RingExpand 0.95s ease-out forwards;
+}
+.v60-success-fx-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.v60-success-fx-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tp-green);
+}
 </style>
 </head>
 <body>
@@ -3520,7 +3730,7 @@ body.theme-light .tag-proto-v43 {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V59</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V60</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -3595,31 +3805,26 @@ body.theme-light .tag-proto-v43 {
       </div>
 
       <!-- PAINEL EXECUTIVO DE KPIS -->
-      <div class="kpi-strip">
+      <div class="kpi-strip kpi-strip-3-v60">
         <div class="kpi-box kpi-neutral">
           <div class="kpi-head-row">
             <span class="kpi-title">Em aberto</span>
           </div>
           <span class="kpi-value" id="kpiTotalOpen">0</span>
         </div>
-        <div class="kpi-box kpi-success">
+        <div class="kpi-box kpi-danger clickable" id="kpiOverdueBox" onclick="window.toggleKpiFilterV60('overdue')" title="Clique para filtrar demandas atrasadas">
           <div class="kpi-head-row">
-            <span class="kpi-title">Dentro do prazo</span>
-          </div>
-          <span class="kpi-value kpi-val-green" id="kpiOnTime">0</span>
-        </div>
-        <div class="kpi-box kpi-danger clickable" id="kpiOverdueBox" onclick="toggleOverdueFilter()" title="Clique para filtrar apenas demandas atrasadas ou vencendo hoje">
-          <div class="kpi-head-row">
-            <span class="kpi-title">Atrasados/Críticos</span>
+            <span class="kpi-title">Atrasados</span>
             <span class="kpi-filter-tag" id="kpiOverdueSub">Filtrar</span>
           </div>
           <span class="kpi-value kpi-val-red" id="kpiOverdue">0</span>
         </div>
-        <div class="kpi-box kpi-info">
+        <div class="kpi-box kpi-warn-v60 clickable" id="kpiDueTodayBox" onclick="window.toggleKpiFilterV60('today')" title="Clique para filtrar demandas que vencem hoje">
           <div class="kpi-head-row">
-            <span class="kpi-title">Finalizados</span>
+            <span class="kpi-title">Vencem hoje</span>
+            <span class="kpi-filter-tag kpi-filter-tag-warn-v60" id="kpiDueTodaySub">Filtrar</span>
           </div>
-          <span class="kpi-value kpi-val-blue" id="kpiFinalizedMonth">0</span>
+          <span class="kpi-value kpi-val-warn-v60" id="kpiDueToday">0</span>
         </div>
       </div>
 
@@ -3800,9 +4005,8 @@ body.theme-light .tag-proto-v43 {
                 <th>Produto / Solicitação</th>
                 <th>Parceiro</th>
                 <th>Data Prevista / Emissão</th>
-                <th>Assunto / Thread E-mail</th>
                 <th>Último Retorno</th>
-                <th style="text-align:center;">Ação Rápida</th>
+                <th style="text-align:center;">Ação</th>
               </tr>
             </thead>
             <tbody id="clientReturnTableBody"></tbody>
@@ -3834,26 +4038,7 @@ body.theme-light .tag-proto-v43 {
 
       <!-- Barra SLA superior removida na limpeza V57 -->
 
-      <!-- Barra de Ações Rápidas (1 clique) -->
-      <div style="padding:10px 22px; background:var(--bg-surface); border-bottom:1px solid var(--border-subtle);">
-        <div class="drawer-actions-row">
-          <button class="btn-action primary" id="btnCompleteTicket" style="flex:1; justify-content:center; padding:8px 10px; font-size:12px;" onclick="openCompleteModal()">
-            Finalizar
-          </button>
-          <button class="btn-action btn-reopen-ticket" id="btnReopenTicket" style="display:none; flex:1; justify-content:center; padding:8px 10px; font-size:12px;" onclick="reopenSelectedTicket()" title="Reverter para Em Aberto mantendo o SLA desde a abertura">
-            Reverter
-          </button>
-          <button class="btn-action btn-partner-return-v44" id="btnPartnerReturnTicket" style="padding:8px 11px; font-size:12px;" onclick="openPartnerReturnModal()" title="Enviar atualização ou retorno do parceiro por e-mail ao cliente">
-            Retorno cliente
-          </button>
-          <button class="btn-action" id="btnToggleEdit" style="padding:8px 11px; font-size:12px;" onclick="toggleEditDrawerForm()">
-            Editar
-          </button>
-          <button class="btn-action btn-danger-subtle" id="btnDeleteTicket" style="padding:8px 10px; font-size:11.5px;" onclick="deleteSelectedTicket()" title="Excluir demanda definitivamente">
-            Excluir
-          </button>
-        </div>
-      </div>
+      <!-- Ações posicionadas no rodapé inferior do card (V60) -->
 
       <!-- Navegação em 3 Abas Internas -->
       <div class="drawer-tabs-nav-v44" role="tablist">
@@ -3880,8 +4065,11 @@ body.theme-light .tag-proto-v43 {
               <input class="edit-input" type="text" id="editDrawerIpProtocol" placeholder="Ex.: 2026123456" />
             </div>
             <div>
-              <label class="edit-label">E-mail do Cliente</label>
-              <input class="edit-input" type="email" id="editDrawerClientEmail" placeholder="cliente@empresa.com.br" />
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                <label class="edit-label" style="margin:0;">E-mail do Cliente</label>
+                <button type="button" class="btn-stamp" style="padding:1px 6px; font-size:10px;" onclick="window.v60AppendCommaClientEmail()" title="Adicionar novo e-mail separado por vírgula">+ E-mail</button>
+              </div>
+              <input class="edit-input" type="text" id="editDrawerClientEmail" placeholder="cliente@empresa.com.br, outro@empresa.com.br" />
             </div>
           </div>
 
@@ -3993,20 +4181,21 @@ body.theme-light .tag-proto-v43 {
             </div>
             <div class="contact-mini-card-v44">
               <div class="contact-mini-info-v44">
-                <div class="contact-clean-label">E-mail do Cliente</div>
+                <div class="contact-clean-label">E-mail do Cliente <span id="drawerEmailCounterV60" class="email-counter-v60" style="display:none;"></span></div>
                 <div class="contact-mini-val-v44" id="drawerEmailVal">Não informado</div>
               </div>
-              <button class="btn-copy-clean" onclick="copyDrawerEmail()">Copiar</button>
+              <button type="button" class="btn-copy-clean" id="btnCopyEmailSingleV60" onclick="copyDrawerEmail()">Copiar</button>
+              <div class="email-arrows-wrap-v60" id="drawerEmailArrowsV60" style="display:none;">
+                <button type="button" class="btn-email-arrow-v60" onclick="window.v60StepDrawerEmail(-1)" title="E-mail anterior" aria-label="E-mail anterior">&lt;</button>
+                <button type="button" class="btn-email-arrow-v60" onclick="window.v60StepDrawerEmail(1)" title="Próximo e-mail" aria-label="Próximo e-mail">&gt;</button>
+              </div>
             </div>
           </div>
 
           <!-- Grid enxuto (sem repetir Produto/Solicitação já visíveis no topo) -->
           <div class="detail-grid" id="drawerDetailGrid">
-            <div class="detail-cell">
-              <div class="detail-cell-label">Status Atual</div>
-              <div class="detail-cell-val" id="drawerStatusVal">-</div>
-            </div>
-            <div class="detail-cell">
+            <span id="drawerStatusVal" style="display:none;"></span>
+            <div class="detail-cell full">
               <div class="detail-cell-label">Responsável / Setor</div>
               <div class="detail-cell-val"><span id="drawerAgentVal">-</span> • <span id="drawerThirdVal" style="color:var(--tp-green);">-</span></div>
             </div>
@@ -4043,8 +4232,18 @@ body.theme-light .tag-proto-v43 {
 
         <!-- ABA 2: COMUNICAÇÃO, AUDITORIA DE E-MAILS & MENSAGENS RÁPIDAS -->
         <div class="drawer-tab-pane-v44" id="drawerTabPaneComms">
+          <div class="comms-return-box-v60" id="drawerCommsReturnWrap">
+            <div>
+              <div style="font-weight:800; color:var(--text-main); font-size:12px;">Retorno cliente</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Enviar atualização respondendo no mesmo e-mail do protocolo.</div>
+            </div>
+            <button type="button" class="btn-action primary" id="btnPartnerReturnTicket" style="padding:8px 14px; font-size:12px;" onclick="openPartnerReturnModal()">
+              Retorno cliente
+            </button>
+          </div>
+
           <div class="audit-box-v44">
-            <div style="font-weight:800; color:var(--tp-green); font-size:11px; text-transform:uppercase;">Rastreabilidade de E-mails (Continuidade da Equipe)</div>
+            <div style="font-weight:800; color:var(--tp-green); font-size:11px; text-transform:uppercase;">Rastreabilidade de E-mails</div>
             <div class="audit-row-v44">
               <span>Acionamento do Parceiro:</span>
               <strong id="drawerAuditPartnerSent">Não registrado</strong>
@@ -4065,13 +4264,7 @@ body.theme-light .tag-proto-v43 {
               <button type="button" class="btn-copy-clean" onclick="copyCustomerOpeningMessage()">Copiar texto</button>
             </div>
             <p id="drawerCustomerMessageText"></p>
-            <small>Use para encerrar o ticket na IP com protocolo e nota, direcionando o acompanhamento para o e-mail.</small>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-action btn-partner-return-v44" style="flex:1; justify-content:center; padding:9px;" onclick="openPartnerReturnModal()">
-              Retorno cliente
-            </button>
+            <small>Use para encerrar o ticket na IP com protocolo e nota.</small>
           </div>
         </div>
 
@@ -4106,6 +4299,24 @@ body.theme-light .tag-proto-v43 {
 
           <!-- Mantido oculto apenas por compatibilidade interna de IDs -->
           <div id="drawerProgressClocks" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Rodapé Inferior de Ações do Card -->
+      <div class="drawer-footer-actions-v60" id="drawerBottomActionsBar">
+        <div class="drawer-actions-row">
+          <button class="btn-action primary" id="btnCompleteTicket" style="flex:1; justify-content:center; padding:8px 12px; font-size:12px;" onclick="openCompleteModal()">
+            Finalizar
+          </button>
+          <button class="btn-action btn-reopen-ticket" id="btnReopenTicket" style="display:none; flex:1; justify-content:center; padding:8px 12px; font-size:12px;" onclick="reopenSelectedTicket()" title="Reverter para Em Aberto mantendo o SLA desde a abertura">
+            Reverter
+          </button>
+          <button class="btn-action" id="btnToggleEdit" style="padding:8px 14px; font-size:12px;" onclick="toggleEditDrawerForm()">
+            Editar
+          </button>
+          <button class="btn-action btn-danger-subtle" id="btnDeleteTicket" style="padding:8px 12px; font-size:11.5px;" onclick="deleteSelectedTicket()" title="Excluir demanda definitivamente">
+            Excluir
+          </button>
         </div>
       </div>
     </div>
@@ -8445,19 +8656,59 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     })();
 
     // =========================================================================
-    // V59: DRAWER CONFIÁVEL AO CLICAR NO CARD + CARDS SIMPLES SEM CONTORNO
-    //      + MODAL WIZARD SEQUENCIAL (1 -> 2 -> 3 -> RESUMO -> REGISTRAR)
-    //      + RÓTULOS CURTOS E PROFISSIONAIS
+    // V60: SEM TÍTULO DE E-MAIL EM ISENÇÃO (BUSCA POR PROTOCOLO)
+    //      + SEM STATUS/ASSUNTO NO MENU LATERAL + NAVEGADOR < > MULTI E-MAILS
+    //      + RODAPÉ DE AÇÕES NO CARD + RETORNO CLIENTE EM COMUNICAÇÃO & E-MAIL
+    //      + CHECKBOX ENFATIZADO COM EFEITO DE SUCESSO + 3 KPIS NA FILA
+    //      + WIZARD SEQUENCIAL 1 -> 2 -> 3 -> RESUMO -> REGISTRAR PRESERVADO
     // =========================================================================
     (function() {
       var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
       var EX_META_KEY = "truckpag_exemption_meta_v55";
       var unitPriceCents = 1500;
       var isSubmittingDemand = false;
-      var currentWizardStep = 1; // 1 = Cliente, 2 = Classificação, 3 = Dados, 4 = Resumo
+      var currentWizardStep = 1;
+      var drawerClientEmailList = [];
+      var drawerClientEmailIdx = 0;
+      var queueKpiFilterMode = ""; // "" | "overdue" | "today"
 
       // -----------------------------------------------------------------------
-      // A) PROTEÇÃO CONTRA FECHAMENTO ACIDENTAL AO CLICAR E ARRASTAR P/ FORA
+      // A) EFEITO VISUAL DE SUCESSO AO FINALIZAR CARD / ISENÇÃO
+      // -----------------------------------------------------------------------
+      window.v60PlaySuccessEffect = function(titleText, subText) {
+        try {
+          var prev = document.getElementById("v60SuccessFxOverlay");
+          if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+          var ov = document.createElement("div");
+          ov.id = "v60SuccessFxOverlay";
+          ov.className = "v60-success-fx-overlay";
+          ov.innerHTML =
+            '<div class="v60-success-fx-card">' +
+              '<div class="v60-success-fx-icon-wrap">✓</div>' +
+              '<div class="v60-success-fx-title">' + escapeHtml(titleText || "Card encerrado") + '</div>' +
+              '<div class="v60-success-fx-sub">' + escapeHtml(subText || "Concluído com sucesso") + '</div>' +
+            '</div>';
+          document.body.appendChild(ov);
+          setTimeout(function() {
+            if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+          }, 1600);
+        } catch (e) {}
+      };
+
+      var _origConfirmCompleteTicket = window.confirmCompleteTicket;
+      if (typeof _origConfirmCompleteTicket === "function") {
+        window.confirmCompleteTicket = function(e) {
+          var prevStatus = activeSelectedTicket ? activeSelectedTicket.status : "";
+          _origConfirmCompleteTicket(e);
+          if (prevStatus === "Em andamento" && activeSelectedTicket && activeSelectedTicket.status === "Concluído") {
+            window.v60PlaySuccessEffect("Demanda finalizada", "Card encerrado");
+          }
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // B) PROTEÇÃO CONTRA FECHAMENTO ACIDENTAL AO CLICAR E ARRASTAR P/ FORA
       // -----------------------------------------------------------------------
       function attachSafeOverlayDismiss(overlayId, closeFn) {
         var ov = document.getElementById(overlayId);
@@ -8480,7 +8731,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       attachSafeOverlayDismiss("scriptModalOverlay", function() { closeScriptModalDirect(); });
 
       // -----------------------------------------------------------------------
-      // B) METADADOS DE ISENÇÃO & TÍTULO AUTOMÁTICO DO E-MAIL
+      // C) METADADOS DE ISENÇÃO (SEM TÍTULO/ASSUNTO DE E-MAIL EM ISENÇÃO)
       // -----------------------------------------------------------------------
       function getExMetaMap() {
         try {
@@ -8504,19 +8755,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         return "Mensalidade";
       }
 
-      function buildAutoClientThreadSubject(t) {
-        var client = String(t.client || "Cliente").trim();
-        var proto = String(t.ipProtocol || "").trim();
-        return "TruckPag • Solicitação Registrada • " + client + (proto ? (" • Protocolo " + proto) : "");
-      }
-
-      function buildAutoFinanceSubject(t) {
-        var client = String(t.client || "Cliente").trim();
-        var proto = String(t.ipProtocol || "").trim();
-        var tLabel = formatExemptionTariffLabel(t.exemptionType);
-        return "Solicitação de Isenção (" + tLabel + ") • " + client + (proto ? (" • Protocolo " + proto) : "");
-      }
-
       function applyExMetaToTicket(t) {
         if (!t || !t.id) return t;
         var m = getExMetaMap()[t.id];
@@ -8525,8 +8763,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             if (t[k] === undefined || t[k] === "") t[k] = m[k];
           });
         }
-        if (t.solicitacao === "Isenção" && !t.bitrixLink && (t.emailSentAt || t.financeSentAt || t.ipProtocol)) {
-          t.bitrixLink = t.autoEmailSubject || (t.financeSentAt ? buildAutoFinanceSubject(t) : buildAutoClientThreadSubject(t));
+        if (t.solicitacao === "Isenção") {
+          t.bitrixLink = "";
+          t.autoEmailSubject = "";
         }
         return t;
       }
@@ -8550,12 +8789,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         obj.exemptConfirmed = !!(row.exemptConfirmed === true || row.exemptConfirmed === "true" || obj.exemptConfirmed);
         obj.clientThreadId = String(row.clientThreadId || obj.clientThreadId || "").trim();
         obj.financeThreadId = String(row.financeThreadId || obj.financeThreadId || "").trim();
-        obj.autoEmailSubject = String(row.autoEmailSubject || obj.autoEmailSubject || "").trim();
         return applyExMetaToTicket(obj);
       };
 
-      // Injeta CC do gerente nos POSTs
-      var _origFetchV59 = window.fetch;
+      var _origFetchV60 = window.fetch;
       window.fetch = function(url, opts) {
         try {
           if (opts && typeof opts.body === "string" && opts.body.indexOf('"ticket"') !== -1) {
@@ -8566,11 +8803,214 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             }
           }
         } catch (err) {}
-        return _origFetchV59.call(this, url, opts);
+        return _origFetchV60.call(this, url, opts);
       };
 
       // -----------------------------------------------------------------------
-      // C) ABERTURA CONFIÁVEL DO DRAWER LATERAL AO SELECIONAR QUALQUER CARD
+      // D) NAVEGADOR DE E-MAILS (< >) NO RESUMO & BOTÃO "+ E-MAIL" NA EDIÇÃO
+      // -----------------------------------------------------------------------
+      function parseEmailList(raw) {
+        return String(raw || "").split(/[,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+      }
+      function isValidEmailList(raw) {
+        var list = parseEmailList(raw);
+        if (!list.length) return false;
+        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return list.every(function(em) { return re.test(em); });
+      }
+
+      function renderDrawerClientEmailStepper(rawEmails) {
+        drawerClientEmailList = parseEmailList(rawEmails);
+        drawerClientEmailIdx = 0;
+        updateDrawerClientEmailView();
+      }
+
+      function updateDrawerClientEmailView() {
+        var valEl = document.getElementById("drawerEmailVal");
+        var cntEl = document.getElementById("drawerEmailCounterV60");
+        var copyBtn = document.getElementById("btnCopyEmailSingleV60");
+        var arrowsWrap = document.getElementById("drawerEmailArrowsV60");
+        if (!valEl) return;
+
+        if (drawerClientEmailList.length === 0) {
+          valEl.textContent = "Não informado";
+          valEl.title = "";
+          if (cntEl) cntEl.style.display = "none";
+          if (copyBtn) copyBtn.style.display = "inline-block";
+          if (arrowsWrap) arrowsWrap.style.display = "none";
+          return;
+        }
+
+        if (drawerClientEmailList.length === 1) {
+          valEl.textContent = drawerClientEmailList[0];
+          valEl.title = drawerClientEmailList[0];
+          if (cntEl) cntEl.style.display = "none";
+          if (copyBtn) copyBtn.style.display = "inline-block";
+          if (arrowsWrap) arrowsWrap.style.display = "none";
+          return;
+        }
+
+        if (drawerClientEmailIdx < 0) drawerClientEmailIdx = drawerClientEmailList.length - 1;
+        if (drawerClientEmailIdx >= drawerClientEmailList.length) drawerClientEmailIdx = 0;
+        var currentMail = drawerClientEmailList[drawerClientEmailIdx];
+        valEl.textContent = currentMail;
+        valEl.title = currentMail;
+        if (cntEl) {
+          cntEl.textContent = "(" + (drawerClientEmailIdx + 1) + "/" + drawerClientEmailList.length + ")";
+          cntEl.style.display = "inline";
+        }
+        if (copyBtn) copyBtn.style.display = "none";
+        if (arrowsWrap) arrowsWrap.style.display = "inline-flex";
+      }
+
+      window.v60StepDrawerEmail = function(delta) {
+        if (drawerClientEmailList.length <= 1) return;
+        drawerClientEmailIdx = (drawerClientEmailIdx + delta + drawerClientEmailList.length) % drawerClientEmailList.length;
+        updateDrawerClientEmailView();
+      };
+
+      window.v60AppendCommaClientEmail = function() {
+        var inp = document.getElementById("editDrawerClientEmail");
+        if (!inp) return;
+        var cur = inp.value.trim();
+        if (!cur) {
+          inp.focus();
+          return;
+        }
+        if (!/,\s*$/.test(cur)) {
+          inp.value = cur + ", ";
+        } else {
+          inp.value = cur + " ";
+        }
+        inp.focus();
+        var len = inp.value.length;
+        try { inp.setSelectionRange(len, len); } catch (e) {}
+      };
+
+      // -----------------------------------------------------------------------
+      // E) 3 KPIS NA TELA "FILA": EM ABERTO | ATRASADOS | VENCEM HOJE
+      // -----------------------------------------------------------------------
+      function getTicketTargetDateBR(t) {
+        var isPendingEmission = (t.solicitacao === "Isenção" && t.titleIssued === "NAO" && !t.financeSentAt);
+        if (isPendingEmission && t.titleEmissionDate) {
+          return formatOnlyDateBR(t.titleEmissionDate);
+        }
+        var official = getOfficialDeadline(t);
+        if (official) return formatOnlyDateBR(official);
+        if (t.returnDate && t.returnDate !== "A definir") return formatOnlyDateBR(t.returnDate);
+        if (t.titleDueDate) return formatOnlyDateBR(t.titleDueDate);
+        return "";
+      }
+
+      function classifyOpenTicketDeadline(t, todayBR) {
+        var target = getTicketTargetDateBR(t);
+        if (!target || target === "A definir" || target.indexOf("/") === -1) return "none";
+        if (target === todayBR) return "today";
+        if (isManualReturnPastDue(target)) return "overdue";
+        return "ontime";
+      }
+
+      window.toggleKpiFilterV60 = function(mode) {
+        queueKpiFilterMode = (queueKpiFilterMode === mode) ? "" : mode;
+        filterOnlyOverdue = false;
+        renderAll();
+      };
+
+      var _origClearFilters = clearFilters;
+      window.clearFilters = function() {
+        queueKpiFilterMode = "";
+        _origClearFilters();
+      };
+
+      var _origRenderAllBase = renderAll;
+      window.renderAll = function() {
+        filterOnlyOverdue = false;
+        _origRenderAllBase();
+
+        var monthVal = document.getElementById("filterMonthSelect") ? document.getElementById("filterMonthSelect").value : getCurrentMonthKey();
+        var agent = document.getElementById("filterAgentSelect") ? document.getElementById("filterAgentSelect").value : "";
+        var prod = document.getElementById("filterProductSelect") ? document.getElementById("filterProductSelect").value : "";
+        var serv = document.getElementById("filterServiceSelect") ? document.getElementById("filterServiceSelect").value : "";
+        var third = document.getElementById("filterThirdSelect") ? document.getElementById("filterThirdSelect").value : "";
+        var search = document.getElementById("searchInput") ? (document.getElementById("searchInput").value || "").toLowerCase().trim() : "";
+
+        var openFiltered = allTickets.map(applyExMetaToTicket).filter(function(t) {
+          if (t.status !== "Em andamento") return false;
+          var m = normalizeMes(t.mes);
+          if (monthVal && m !== monthVal) return false;
+          if (agent && t.operator !== agent) return false;
+          if (prod && normalizeProduct(t.product) !== prod) return false;
+          if (serv && getDisplaySolicitation(t) !== serv && t.solicitacao !== serv) return false;
+          if (third && getTicketThird(t) !== third) return false;
+          if (search) {
+            var s = [t.client, t.contact, t.ipProtocol, t.solicitacao, getTicketThird(t), t.dafRede, t.description].join(" ").toLowerCase();
+            if (s.indexOf(search) === -1) return false;
+          }
+          return true;
+        });
+
+        var todayBR = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
+        var overdueList = [];
+        var dueTodayList = [];
+
+        openFiltered.forEach(function(t) {
+          var cls = classifyOpenTicketDeadline(t, todayBR);
+          if (cls === "overdue") overdueList.push(t);
+          else if (cls === "today") dueTodayList.push(t);
+        });
+
+        var elTotal = document.getElementById("kpiTotalOpen");
+        var elOver  = document.getElementById("kpiOverdue");
+        var elToday = document.getElementById("kpiDueToday");
+        if (elTotal) elTotal.textContent = String(openFiltered.length);
+        if (elOver)  elOver.textContent  = String(overdueList.length);
+        if (elToday) elToday.textContent = String(dueTodayList.length);
+
+        var boxOver  = document.getElementById("kpiOverdueBox");
+        var subOver  = document.getElementById("kpiOverdueSub");
+        var boxToday = document.getElementById("kpiDueTodayBox");
+        var subToday = document.getElementById("kpiDueTodaySub");
+        if (boxOver)  boxOver.classList.toggle("active-kpi", queueKpiFilterMode === "overdue");
+        if (subOver)  subOver.textContent = (queueKpiFilterMode === "overdue") ? "Ativo" : "Filtrar";
+        if (boxToday) boxToday.classList.toggle("active-kpi", queueKpiFilterMode === "today");
+        if (subToday) subToday.textContent = (queueKpiFilterMode === "today") ? "Ativo" : "Filtrar";
+
+        if (queueKpiFilterMode === "overdue" || queueKpiFilterMode === "today") {
+          var subList = (queueKpiFilterMode === "overdue") ? overdueList : dueTodayList;
+          function getColKey(tk) {
+            var raw = String(getTicketThird(tk) || "").trim().toLowerCase();
+            if (raw === "movemais" || raw === "move mais") return "MoveMais";
+            if (raw === "t.i" || raw === "ti") return "T.I";
+            if (raw === "financeiro") return "Financeiro";
+            return "Outros";
+          }
+          var mm = subList.filter(function(x) { return getColKey(x) === "MoveMais"; });
+          var ti = subList.filter(function(x) { return getColKey(x) === "T.I"; });
+          var fn = subList.filter(function(x) { return getColKey(x) === "Financeiro"; });
+          var ot = subList.filter(function(x) { return getColKey(x) === "Outros"; });
+
+          if (document.getElementById("countColMoveMais")) document.getElementById("countColMoveMais").innerText = mm.length;
+          if (document.getElementById("countColTI")) document.getElementById("countColTI").innerText = ti.length;
+          if (document.getElementById("countColFinanceiro")) document.getElementById("countColFinanceiro").innerText = fn.length;
+          if (document.getElementById("countColOutros")) document.getElementById("countColOutros").innerText = ot.length;
+
+          var outWrap = document.getElementById("colWrapperOutros");
+          var gridEl  = document.getElementById("openColumnsGrid");
+          var hasOt = ot.length > 0;
+          if (outWrap) outWrap.style.display = hasOt ? "flex" : "none";
+          if (gridEl) gridEl.classList.toggle("has-four-cols", hasOt);
+
+          renderPartnerCardsColumn("colCardsMoveMais", mm, false);
+          renderPartnerCardsColumn("colCardsTI", ti, false);
+          renderPartnerCardsColumn("colCardsFinanceiro", fn, false);
+          if (hasOt) renderPartnerCardsColumn("colCardsOutros", ot, true);
+        }
+      };
+      renderAll = window.renderAll;
+
+      // -----------------------------------------------------------------------
+      // F) DRAWER LATERAL: SEM STATUS, SEM ASSUNTO DE E-MAIL, RODAPÉ INFERIOR,
+      //    SETAS < > EM MÚLTIPLOS E-MAILS & CHECKBOX DE CONCLUSÃO ENFATIZADO
       // -----------------------------------------------------------------------
       var _origOpenDrawerBase = openDrawer;
       window.openDrawer = function(ticket, keepViewMode) {
@@ -8579,7 +9019,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var t = applyExMetaToTicket(found);
         activeSelectedTicket = t;
 
-        // Reseta modo de edição e visibilidade das abas
         var editForm = document.getElementById("drawerEditForm");
         if (editForm) editForm.style.display = "none";
         var tabsNav = document.querySelector(".drawer-tabs-nav-v44");
@@ -8587,6 +9026,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           tabsNav.style.display = "grid";
           tabsNav.classList.add("two-tabs-v55");
         }
+
+        try {
+          _origOpenDrawerBase(t, true);
+        } catch (err) {
+          console.warn("Aviso interno no drawer:", err);
+        }
+        if (!keepViewMode) switchDrawerTabV44("resumo");
+
         var btnEdit = document.getElementById("btnToggleEdit");
         if (btnEdit) btnEdit.textContent = "Editar";
         var btnComplete = document.getElementById("btnCompleteTicket");
@@ -8596,14 +9043,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var btnPR = document.getElementById("btnPartnerReturnTicket");
         if (btnPR) btnPR.textContent = "Retorno cliente";
 
-        // IMPORTANTE: passa keepViewMode = true para o base openDrawer não agendar
-        // o syncFromGoogleSheets(50ms) que fechava o drawer ao abrir cards novos/locais!
-        try {
-          _origOpenDrawerBase(t, true);
-        } catch (err) {
-          console.warn("Aviso interno no drawer base:", err);
+        var commsReturnWrap = document.getElementById("drawerCommsReturnWrap");
+        if (commsReturnWrap) {
+          commsReturnWrap.style.display = (t.status === "Em andamento") ? "flex" : "none";
         }
-        if (!keepViewMode) switchDrawerTabV44("resumo");
 
         var drawerContent = document.querySelector("#drawerOverlay .drawer-content");
         if (drawerContent) drawerContent.classList.add("drawer-wide-v52");
@@ -8613,7 +9056,20 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var histPane = document.getElementById("drawerTabPaneHistory");
         if (histPane) { histPane.style.display = "none"; histPane.classList.remove("active"); }
 
-        // Chips de subtítulos separados (mantendo IDs para nunca quebrar chamadas futuras)
+        // Remove exibição de Assunto de E-mail no menu lateral
+        var bitrixCell = document.getElementById("drawerBitrixCell");
+        if (bitrixCell) {
+          var isHttpUrl = /^https?:\/\//i.test(String(t.bitrixLink || "").trim());
+          if (t.solicitacao === "Isenção" || !isHttpUrl) {
+            bitrixCell.style.display = "none";
+          } else {
+            var bitrixLabel = document.getElementById("drawerBitrixLabel");
+            if (bitrixLabel) bitrixLabel.textContent = "Card Bitrix";
+          }
+        }
+
+        renderDrawerClientEmailStepper(t.clientEmail || "");
+
         var badges = document.querySelector("#drawerOverlay .drawer-meta-badges, #drawerOverlay .drawer-meta-pills-v52");
         if (badges) {
           badges.className = "drawer-meta-pills-v52";
@@ -8641,24 +9097,16 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             var tariffName = formatExemptionTariffLabel(t.exemptionType);
             var isPendingFinance = (t.status === "Em andamento" && t.titleIssued === "NAO" && !t.financeSentAt);
             var isCompleted = (t.status === "Concluído" || !!t.exemptConfirmed);
-            var autoSubj = t.autoEmailSubject || t.bitrixLink || buildAutoClientThreadSubject(t);
 
             var htmlParts = [];
             htmlParts.push(
               '<div class="exemption-summary-grid-v55">' +
-                '<div class="detail-cell"><div class="detail-cell-label">Status</div><div class="detail-cell-val">' + escapeHtml(t.status || "Em andamento") + '</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">Tipo</div><div class="detail-cell-val">' + escapeHtml(tariffName) + ' (' + escapeHtml(t.qty || "1") + 'x)</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">Valor</div><div class="detail-cell-val" style="color:var(--tp-green);">' + escapeHtml(t.value || "R$ 15,00") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">' + (t.titleIssued === "NAO" ? "Emissão" : "Vencimento") + '</div><div class="detail-cell-val">' + escapeHtml(t.titleIssued === "NAO" ? (t.titleEmissionDate || t.returnDate || "-") : (t.titleDueDate || t.returnDate || "-")) + '</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">Título</div><div class="detail-cell-val">' + escapeHtml(t.invoiceTitle || "Aguardando") + '</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">ID Cliente</div><div class="detail-cell-val">' + escapeHtml(t.clientId || "-") + '</div></div>' +
-                '<div class="detail-cell"><div class="detail-cell-label">' + (t.titleIssued === "NAO" ? "Emissão" : "Vencimento") + '</div><div class="detail-cell-val">' + escapeHtml(t.titleIssued === "NAO" ? (t.titleEmissionDate || t.returnDate || "-") : (t.titleDueDate || t.returnDate || "-")) + '</div></div>' +
-                '<div class="detail-cell full" style="grid-column:1 / -1;">' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-                    '<div class="detail-cell-label">Assunto do E-mail</div>' +
-                    '<span class="thread-synced-pill-v57">' + (t.clientThreadId ? "↪ Mesma thread" : "↪ Auto") + '</span>' +
-                  '</div>' +
-                  '<div class="detail-cell-val" style="font-family:var(--font-mono);font-size:11.5px;margin-top:4px;">' + escapeHtml(autoSubj) + '</div>' +
-                '</div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Protocolo IP</div><div class="detail-cell-val" style="font-family:var(--font-mono);">' + escapeHtml(t.ipProtocol || "-") + '</div></div>' +
               '</div>'
             );
 
@@ -8679,11 +9127,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             }
 
             htmlParts.push(
-              '<div class="exemption-confirm-box-v52">' +
-                '<div style="font-weight:800;font-size:11px;color:var(--tp-green);text-transform:uppercase;">Conclusão</div>' +
-                '<label class="checkbox-pill-v43">' +
+              '<div class="exemption-finish-card-v60 ' + (isCompleted ? "is-done" : "") + '">' +
+                '<label class="exemption-finish-label-v60">' +
                   '<input type="checkbox" id="v55ExemptDoneCheck" ' + (isCompleted ? "checked disabled" : "") + ' onchange="window.v55CompleteExemption()" />' +
-                  '<span>Isenção aplicada (confirmar no mesmo e-mail e encerrar)</span>' +
+                  '<div class="exemption-finish-texts-v60">' +
+                    '<span class="exemption-finish-title-v60">' + (isCompleted ? "Isenção aplicada • Card encerrado" : "Isenção aplicada • Encerrar card") + '</span>' +
+                    '<span class="exemption-finish-sub-v60">' + (isCompleted ? "Demanda concluída" : "Marque para concluir e encerrar a demanda") + '</span>' +
+                  '</div>' +
                 '</label>' +
               '</div>'
             );
@@ -8703,7 +9153,20 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       };
       openDrawer = window.openDrawer;
 
-      // Delegação global por data-ticket-id: garante abertura mesmo após re-renders
+      var _origToggleEditV60 = toggleEditDrawerForm;
+      window.toggleEditDrawerForm = function() {
+        _origToggleEditV60();
+        var editForm = document.getElementById("drawerEditForm");
+        var isEditing = !!(editForm && editForm.style.display === "flex");
+        var exPanel = document.getElementById("v55DrawerExemptionPanel");
+        if (exPanel && activeSelectedTicket && activeSelectedTicket.solicitacao === "Isenção") {
+          exPanel.style.display = isEditing ? "none" : "flex";
+        }
+        var btnEdit = document.getElementById("btnToggleEdit");
+        if (btnEdit) btnEdit.textContent = isEditing ? "Cancelar edição" : "Editar";
+      };
+      toggleEditDrawerForm = window.toggleEditDrawerForm;
+
       document.addEventListener("click", function(ev) {
         var cardEl = ev.target && ev.target.closest ? ev.target.closest(".progress-card[data-ticket-id]") : null;
         if (!cardEl) return;
@@ -8714,7 +9177,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       });
 
       // -----------------------------------------------------------------------
-      // D) CARDS SIMPLES E SÓBRIOS (SEM CONTORNO VERMELHO/AMARELO CHAMATIVO)
+      // G) CARDS DA FILA: SIMPLES E SEM TÍTULO DE E-MAIL EM ISENÇÃO
       // -----------------------------------------------------------------------
       var _origRenderColBase = renderPartnerCardsColumn;
       renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
@@ -8736,14 +9199,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var t = sorted[idx];
           if (!t) return;
 
-          // Vincula data-ticket-id e handler limpo ao window.openDrawer atual
           card.setAttribute("data-ticket-id", t.id);
           card.onclick = function(ev) {
             if (ev) ev.preventDefault();
             window.openDrawer(t, false);
           };
 
-          // Remove bolinha colorida de prioridade para manter o card limpo e sóbrio
           var dot = card.querySelector(".card-priority-dot");
           if (dot) dot.style.display = "none";
 
@@ -8767,25 +9228,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               '<span class="card-official-label">' + labelPrefix + '<strong>' + escapeHtml(targetDate || "A definir") + '</strong></span>' +
               '<span style="font-size:10px;font-weight:700;color:' + (isToday ? "var(--tp-green)" : "var(--text-muted)") + ';">' + statusRight + '</span>';
           }
-
-          if (t.solicitacao === "Isenção") {
-            var autoTitle = t.autoEmailSubject || t.bitrixLink || buildAutoClientThreadSubject(t);
-            var metricsGrid = card.querySelector(".card-metrics-grid");
-            if (metricsGrid && autoTitle) {
-              var mailChip = document.createElement("div");
-              mailChip.className = "card-auto-email-chip-v57";
-              mailChip.title = autoTitle;
-              mailChip.innerHTML =
-                '<strong style="max-width:205px;">✉ ' + escapeHtml(autoTitle) + '</strong>' +
-                '<span class="thread-synced-pill-v57">' + (t.clientThreadId ? "↪ Thread" : "Auto") + '</span>';
-              metricsGrid.appendChild(mailChip);
-            }
-          }
         });
       };
 
       // -----------------------------------------------------------------------
-      // E) NAVEGAÇÃO LATERAL: TELA "RETORNO CLIENTE" & MACRO ÚNICA DE ISENÇÃO
+      // H) TELA "RETORNO CLIENTE" NA SIDEBAR (SEM COLUNA ASSUNTO DE E-MAIL)
       // -----------------------------------------------------------------------
       var _origSwitchMainTab = switchMainTab;
       window.switchMainTab = function(tab) {
@@ -8815,7 +9262,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
       function isTicketDueToday(t) {
         var todayBR = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
-        var target = getOfficialDeadline(t) || formatOnlyDateBR(t.titleEmissionDate || t.returnDate || "");
+        var target = getTicketTargetDateBR(t);
         return !!(target && target === todayBR);
       }
 
@@ -8846,7 +9293,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           if (mode === "ISENCAO" && t.solicitacao !== "Isenção") return false;
           if (mode === "PENDING_REPLY" && t.lastClientReplyAt) return false;
           if (q) {
-            var hay = [t.client, t.ipProtocol, t.solicitacao, t.product, t.invoiceTitle, t.clientEmail, t.bitrixLink].join(" ").toLowerCase();
+            var hay = [t.client, t.ipProtocol, t.solicitacao, t.product, t.invoiceTitle, t.clientEmail].join(" ").toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
@@ -8861,17 +9308,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         });
 
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-muted);">Nenhuma demanda encontrada.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:22px;color:var(--text-muted);">Nenhuma demanda encontrada.</td></tr>';
           return;
         }
 
         tbody.innerHTML = filtered.map(function(t) {
           var dueToday = isTicketDueToday(t);
-          var dateStr = formatOnlyDateBR(t.titleEmissionDate || t.returnDate || getOfficialDeadline(t)) || "A definir";
-          var subjStr = t.autoEmailSubject || t.bitrixLink || buildAutoClientThreadSubject(t);
-          var threadBadge = t.clientThreadId
-            ? '<span class="thread-synced-pill-v57">↪ Mesma thread</span>'
-            : '<span style="font-size:10px;color:var(--text-muted);">↪ Auto</span>';
+          var dateStr = getTicketTargetDateBR(t) || "A definir";
           var lastSent = t.emailSentAt ? formatDateDisplay(t.emailSentAt) : "-";
 
           return '<tr onclick="window.v58OpenTicketById(\'' + escapeHtml(t.id) + '\')">' +
@@ -8880,7 +9323,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '<td><span class="sla-product-muted">' + escapeHtml(normalizeProduct(t.product)) + '</span> <strong>' + escapeHtml(getDisplaySolicitation(t)) + '</strong></td>' +
             '<td><span class="bi-partner-tag">' + escapeHtml(getTicketThird(t)) + '</span></td>' +
             '<td style="font-family:var(--font-mono);">' + escapeHtml(dateStr) + (dueToday ? ' <strong style="color:var(--tp-green);font-size:10px;">(Hoje)</strong>' : '') + '</td>' +
-            '<td style="max-width:240px;"><div style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + escapeHtml(subjStr) + '">' + escapeHtml(subjStr) + '</div>' + threadBadge + '</td>' +
             '<td style="font-family:var(--font-mono);font-size:11px;">' + escapeHtml(lastSent) + '</td>' +
             '<td style="text-align:center;" onclick="event.stopPropagation();">' +
               '<button type="button" class="btn-action primary" style="padding:5px 10px;font-size:11px;" onclick="window.v57OpenReturnForTicketId(\'' + escapeHtml(t.id) + '\')">Enviar</button>' +
@@ -8916,7 +9358,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var emailEl = document.getElementById("partnerReturnClientEmail");
         if (emailEl) {
           emailEl.type = "text";
-          emailEl.placeholder = "cliente@empresa.com.br";
+          emailEl.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
           emailEl.value = t.clientEmail || "";
         }
         var selEl = document.getElementById("partnerReturnMacroSelect");
@@ -8951,16 +9393,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         ta.value = buildPartnerReturnMacroText(t, mode);
       };
 
-      function parseEmailList(raw) {
-        return String(raw || "").split(/[,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
-      }
-      function isValidEmailList(raw) {
-        var list = parseEmailList(raw);
-        if (!list.length) return false;
-        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return list.every(function(em) { return re.test(em); });
-      }
-
       window.confirmPartnerReturnEmail = function(e) {
         e.preventDefault();
         if (!activeSelectedTicket) return;
@@ -8980,7 +9412,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         if (saveNote) newDesc = newDesc ? (stamp + "\n\n" + newDesc) : stamp;
 
         var updatedTicket = Object.assign({}, activeSelectedTicket, {
-          clientEmail: email,
+          clientEmail: parseEmailList(email).join(", "),
           operator: activeSelectedTicket.operator || getActiveOperator(),
           description: newDesc,
           emailSentAt: now.toISOString(),
@@ -8988,11 +9420,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           emailSentBy: getActiveOperator(),
           updatedAt: now.toISOString()
         });
-        if (updatedTicket.solicitacao === "Isenção" && !updatedTicket.bitrixLink) {
-          updatedTicket.bitrixLink = buildAutoClientThreadSubject(updatedTicket);
+        if (updatedTicket.solicitacao === "Isenção") {
+          updatedTicket.bitrixLink = "";
+          updatedTicket.autoEmailSubject = "";
         }
 
-        saveExMeta(updatedTicket.id, { lastClientReplyAt: updatedTicket.lastClientReplyAt, bitrixLink: updatedTicket.bitrixLink });
+        saveExMeta(updatedTicket.id, { lastClientReplyAt: updatedTicket.lastClientReplyAt });
         allTickets = allTickets.map(function(t) { return t.id === updatedTicket.id ? updatedTicket : t; });
         saveStoredTickets();
         registerPendingOp("update", updatedTicket);
@@ -9023,7 +9456,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         window.v57RenderClientReturnPane();
       };
 
-      // Edição no Drawer: link nunca obrigatório em Isenção
       var _origOnEditSolChange = onEditDrawerSolicitacaoChange;
       window.onEditDrawerSolicitacaoChange = function() {
         _origOnEditSolChange();
@@ -9032,12 +9464,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var linkGroup = document.getElementById("editDrawerLinkGroup");
         var linkInput = document.getElementById("editDrawerLink");
         var isTI = String(terc || "").trim().toUpperCase() === "T.I";
-        if (sol === "Isenção") {
-          if (linkGroup) linkGroup.style.display = "none";
+        if (sol === "Isenção" || !isTI) {
+          if (linkGroup) linkGroup.style.display = isTI ? "block" : "none";
           if (linkInput) { linkInput.required = false; linkInput.removeAttribute("required"); }
         } else if (linkInput) {
-          linkInput.required = isTI;
-          if (!isTI) linkInput.removeAttribute("required");
+          linkInput.required = true;
         }
       };
 
@@ -9046,19 +9477,42 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var sol = document.getElementById("editDrawerSolicitacao")?.value;
         var terc = document.getElementById("editDrawerTerceiro")?.value;
         var linkInput = document.getElementById("editDrawerLink");
+        var editEmailEl = document.getElementById("editDrawerClientEmail");
+        if (editEmailEl && editEmailEl.value.trim()) {
+          var normalizedEmails = parseEmailList(editEmailEl.value).join(", ");
+          if (!isValidEmailList(normalizedEmails)) {
+            e.preventDefault();
+            showToast("Verifique os e-mails informados (separe por vírgula).", true);
+            editEmailEl.focus();
+            return;
+          }
+          editEmailEl.value = normalizedEmails;
+        }
         var isTI = String(terc || "").trim().toUpperCase() === "T.I";
         if (linkInput && !isTI) {
           linkInput.required = false;
           linkInput.removeAttribute("required");
-          if (sol === "Isenção" && !linkInput.value.trim() && activeSelectedTicket) {
-            linkInput.value = activeSelectedTicket.autoEmailSubject || buildAutoClientThreadSubject(activeSelectedTicket);
+          if (sol === "Isenção") {
+            linkInput.value = "-";
           }
         }
-        return _origSaveDrawerEdit(e);
+        _origSaveDrawerEdit(e);
+        if (activeSelectedTicket && activeSelectedTicket.solicitacao === "Isenção") {
+          activeSelectedTicket.bitrixLink = "";
+          activeSelectedTicket.autoEmailSubject = "";
+          allTickets = allTickets.map(function(tk) {
+            if (tk.id === activeSelectedTicket.id) {
+              return Object.assign({}, tk, { bitrixLink: "", autoEmailSubject: "" });
+            }
+            return tk;
+          });
+          saveStoredTickets();
+          window.openDrawer(activeSelectedTicket, true);
+        }
       };
 
       // -----------------------------------------------------------------------
-      // F) MODAL NOVA DEMANDA EM WIZARD SEQUENCIAL (1 -> 2 -> 3 -> RESUMO)
+      // I) MODAL NOVA DEMANDA EM WIZARD SEQUENCIAL (1 -> 2 -> 3 -> RESUMO)
       // -----------------------------------------------------------------------
       var form = document.getElementById("newDemandForm");
       if (!form) return;
@@ -9086,7 +9540,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
       stripAllRequiredInModal();
 
-      // Move Operador para Etapa 1
       if (opSel) {
         var opWrap = opSel.parentElement;
         var opLbl = opWrap ? opWrap.querySelector("label") : null;
@@ -9112,12 +9565,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var emailWrap = emailInp ? emailInp.parentElement : null;
       if (emailInp) {
         emailInp.type = "text";
-        emailInp.placeholder = "cliente@empresa.com.br";
+        emailInp.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
         var eLbl = emailWrap ? emailWrap.querySelector("label") : null;
-        if (eLbl) eLbl.innerText = "E-mail do cliente *";
+        if (eLbl) eLbl.innerText = "E-mail do cliente (separe por vírgula se houver mais de um) *";
       }
 
-      // Stepper minimalista no topo do formulário
       var stepperEl = document.getElementById("v59Stepper");
       if (!stepperEl) {
         stepperEl = document.createElement("div");
@@ -9126,7 +9578,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         form.insertBefore(stepperEl, form.firstChild);
       }
 
-      // Bloco de dados da Etapa 3 para Isenção
       var exBox = document.getElementById("v55ExemptionBox");
       if (!exBox) {
         exBox = document.createElement("div");
@@ -9174,7 +9625,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         else form.appendChild(exBox);
       }
 
-      // Caixa de Resumo da Etapa 4
       var summaryBox = document.getElementById("v59SummaryBox");
       if (!summaryBox) {
         summaryBox = document.createElement("div");
@@ -9185,7 +9635,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         else form.appendChild(summaryBox);
       }
 
-      // Oculta rodapé antigo e insere rodapé minimalista do Wizard
       var legacyFooterRow = form.lastElementChild;
       if (legacyFooterRow && legacyFooterRow.id !== "v59WizardNav") {
         legacyFooterRow.dataset.legacyFooter = "1";
@@ -9299,7 +9748,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         ];
 
         if ((emailInp?.value || "").trim()) {
-          rows.push(["E-mail cliente", emailInp.value.trim()]);
+          rows.push(["E-mail cliente", parseEmailList(emailInp.value).join(", ")]);
         }
 
         if (isEx) {
@@ -9336,7 +9785,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           return '<div class="v59-step-indicator ' + cls + '"><span class="v59-step-dot">' + dotTxt + '</span><span>' + nm + '</span></div>';
         }).join("");
 
-        // Oculta todos os filhos diretos do formulário (exceto stepper e barra de navegação)
         Array.from(form.children).forEach(function(ch) {
           if (ch.id === "v59Stepper" || ch.id === "v59WizardNav") return;
           ch.style.display = "none";
@@ -9465,7 +9913,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         renderWizardStep();
       });
 
-      // Enter nos campos das etapas 1, 2 e 3 avança para a próxima etapa (exceto textarea)
       form.addEventListener("keydown", function(ev) {
         if (ev.key === "Enter" && ev.target && ev.target.tagName !== "TEXTAREA" && currentWizardStep < 4) {
           ev.preventDefault();
@@ -9544,8 +9991,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
       };
 
-      // Protege sendMutationToSheet contra re-disparos em retries
-      var _origSendMutationV59 = sendMutationToSheet;
+      var _origSendMutationV60 = sendMutationToSheet;
       sendMutationToSheet = function(actionType, ticketData, isRetry) {
         if (ticketData && (isRetry || ticketData.openingEmailsDispatched || ticketData.emailSentAt)) {
           var prevCliChk = document.getElementById("modalNotifyClientCheck");
@@ -9555,13 +10001,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           if (prevCliChk) prevCliChk.checked = false;
           if (prevParChk) prevParChk.checked = false;
           try {
-            return _origSendMutationV59(actionType, ticketData, isRetry);
+            return _origSendMutationV60(actionType, ticketData, isRetry);
           } finally {
             if (prevCliChk) prevCliChk.checked = cState;
             if (prevParChk) prevParChk.checked = pState;
           }
         }
-        return _origSendMutationV59(actionType, ticketData, isRetry);
+        return _origSendMutationV60(actionType, ticketData, isRetry);
       };
 
       function dispatchToBackend(payload) {
@@ -9592,22 +10038,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               var ops = getPendingOps();
               if (ops[tid]) { delete ops[tid]; savePendingOps(ops); }
             }
-            if (parsed && (parsed.clientThreadId || parsed.autoEmailSubject || parsed.financeThreadId)) {
+            if (parsed && (parsed.clientThreadId || parsed.financeThreadId)) {
               var metaPatch = {};
               if (parsed.clientThreadId) metaPatch.clientThreadId = parsed.clientThreadId;
               if (parsed.financeThreadId) metaPatch.financeThreadId = parsed.financeThreadId;
-              if (parsed.autoEmailSubject) {
-                metaPatch.autoEmailSubject = parsed.autoEmailSubject;
-                metaPatch.bitrixLink = parsed.autoEmailSubject;
-              }
               saveExMeta(tid, metaPatch);
               allTickets = allTickets.map(function(tk) { return tk.id === tid ? Object.assign({}, tk, metaPatch) : tk; });
               saveStoredTickets();
               renderAll();
-              if (activeSelectedTicket && activeSelectedTicket.id === tid && document.getElementById("drawerOverlay")?.style.display === "flex") {
-                var refreshed = allTickets.find(function(x) { return x.id === tid; });
-                if (refreshed) window.openDrawer(refreshed, true);
-              }
             }
           }
           if (typeof setSyncBadge === "function") setSyncBadge("", "↻ ● Sincronizado");
@@ -9626,7 +10064,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
 
       // -----------------------------------------------------------------------
-      // G) SUBMIT FINAL ("Registrar" — Etapa 4 Resumo)
+      // J) SUBMIT FINAL ("Registrar" — Etapa 4 Resumo, sem título de e-mail em Isenção)
       // -----------------------------------------------------------------------
       window.v55SubmitDemand = function(e) {
         if (e) {
@@ -9652,7 +10090,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var prod = normalizeProduct(prodSel?.value || "PEDÁGIO");
           var serv = (servSel?.value || "").trim();
           var isEx = (serv === "Isenção");
-          var eVal = (emailInp?.value || "").trim();
+          var eVal = parseEmailList(emailInp?.value || "").join(", ");
 
           var now = new Date();
           var stamp = String(now.getDate()).padStart(2, "0") + "/" +
@@ -9674,7 +10112,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
             var displayClient = (titleIssued === "SIM" && fantasy) ? fantasy : cVal;
             var tariffLabel = formatExemptionTariffLabel(exType);
-            var autoSubj = "TruckPag • Solicitação Registrada • " + displayClient + " • Protocolo " + pVal;
 
             var summaryDesc = titleIssued === "SIM"
               ? ("Isenção de " + tariffLabel + " (" + prod + ") • Título: " + titleNum + " (Venc.: " + formatOnlyDateBR(titleDue) + ") • ID Cliente: " + clientId + " • Qtd: " + qty + " • Valor: " + valStr)
@@ -9703,8 +10140,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               financeSentAt: titleIssued === "SIM" ? now.toISOString() : "",
               exemptConfirmed: false,
               openingEmailsDispatched: true,
-              autoEmailSubject: autoSubj,
-              bitrixLink: autoSubj,
+              autoEmailSubject: "",
+              bitrixLink: "",
               emailSentAt: now.toISOString(),
               emailSentBy: oVal,
               partnerNotifiedAt: titleIssued === "SIM" ? now.toISOString() : "",
@@ -9727,8 +10164,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               clientId: newRec.clientId,
               titleEmissionDate: newRec.titleEmissionDate,
               financeSentAt: newRec.financeSentAt,
-              autoEmailSubject: autoSubj,
-              bitrixLink: autoSubj,
               exemptConfirmed: false
             });
 
@@ -9754,11 +10189,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             return false;
           }
 
-          // Demais solicitações
           var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
-          var linkVal = (linkInp?.value || "").trim();
+          var linkVal = isTI ? (linkInp?.value || "").trim() : "";
           var descVal = (descInp?.value || "").trim();
-          var autoSubjOther = linkVal || ("TruckPag • " + serv + " • " + cVal + " • Protocolo " + pVal);
 
           var otherRec = {
             id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
@@ -9772,8 +10205,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             ipProtocol: pVal,
             solicitacao: serv,
             terceiro: terSel?.value || getResponsibleSector(prod, serv) || "MoveMais",
-            bitrixLink: autoSubjOther,
-            autoEmailSubject: autoSubjOther,
+            bitrixLink: linkVal,
+            autoEmailSubject: "",
             openingEmailsDispatched: true,
             status: "Em andamento",
             startDate: stamp,
@@ -9809,7 +10242,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       window.handleSaveDemandForm = window.v55SubmitDemand;
       form.addEventListener("submit", window.v55SubmitDemand, true);
 
-      // Ações de Isenção dentro do Drawer
       window.v55ConfirmFinanceSend = function() {
         if (!activeSelectedTicket) return;
         var t = applyExMetaToTicket(activeSelectedTicket);
@@ -9891,12 +10323,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           sendClientFinalEmail: true
         });
 
-        showToast("Concluído.");
+        window.v60PlaySuccessEffect("Isenção aplicada", "Card encerrado");
         renderAll();
         window.openDrawer(t, true);
       };
 
-      // Re-renderiza a fila no carregamento para que todos os cards usem os novos handlers limpos
       renderAll();
     })();
   </script>
