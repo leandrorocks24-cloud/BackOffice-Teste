@@ -3297,6 +3297,18 @@ body.theme-light .tag-proto-v43 {
   flex-direction: column;
   gap: 8px;
 }
+
+.drawer-tabs-nav-v44.two-tabs-v55 {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+.exemption-summary-grid-v55 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .exemption-summary-grid-v55 { grid-template-columns: 1fr 1fr; }
+}
 </style>
 </head>
 <body>
@@ -3370,7 +3382,7 @@ body.theme-light .tag-proto-v43 {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V44</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V55</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -3938,12 +3950,12 @@ body.theme-light .tag-proto-v43 {
         <button class="btn-icon-close" onclick="closeModalDirect(null)" title="Fechar (ESC)" aria-label="Fechar modal">✕</button>
       </div>
 
-      <form class="modal-form" id="newDemandForm" onsubmit="handleSaveDemandForm(event)" style="overflow-y:auto;">
+      <form class="modal-form" id="newDemandForm" novalidate onsubmit="return window.v55SubmitDemand(event)" style="overflow-y:auto;">
         <div class="modal-section-divider-v44">1. Cliente & Protocolo IP</div>
 
         <div class="form-col-full">
           <label class="field-label" id="modalClientLabel">Cliente / Transportadora *</label>
-          <input class="field-input" type="text" name="client" id="modalClientInput" required placeholder="Razão social ou nome do cliente" />
+          <input class="field-input" type="text" name="client" id="modalClientInput" placeholder="Razão social ou nome do cliente" />
         </div>
 
         <div>
@@ -3953,7 +3965,7 @@ body.theme-light .tag-proto-v43 {
 
         <div>
           <label class="field-label">Telefone / WhatsApp *</label>
-          <input class="field-input" type="text" name="contact" required placeholder="(00) 00000-0000" />
+          <input class="field-input" type="text" name="contact" placeholder="(00) 00000-0000" />
         </div>
 
         <div class="form-col-full">
@@ -3979,7 +3991,7 @@ body.theme-light .tag-proto-v43 {
 
         <div>
           <label class="field-label">Parceiro / Setor Acionado *</label>
-          <select class="field-select" name="terceiro" id="modalTerceiroSelect" required onchange="onModalTerceiroChange()">
+          <select class="field-select" name="terceiro" id="modalTerceiroSelect" onchange="onModalTerceiroChange()">
             <option value="">Selecione o responsável...</option>
             <option value="MoveMais">MoveMais</option>
             <option value="ConnectCar">ConnectCar</option>
@@ -4051,7 +4063,7 @@ body.theme-light .tag-proto-v43 {
 
         <div class="form-col-full">
           <label class="field-label" id="modalDescLabel">Detalhes da Solicitação (enviado ao parceiro e salvo no histórico) *</label>
-          <textarea class="field-textarea" name="desc" id="modalDescInput" rows="3" required placeholder="Informe placa, data/hora da passagem, motivo ou detalhes técnicos..."></textarea>
+          <textarea class="field-textarea" name="desc" id="modalDescInput" rows="3" placeholder="Informe placa, data/hora da passagem, motivo ou detalhes técnicos..."></textarea>
         </div>
 
         <div class="modal-section-divider-v44">3. Disparos Automáticos de E-mail</div>
@@ -8405,1171 +8417,152 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     })();
 
     // =========================================================================
-    // V47: FORMULÁRIO PROGRESSIVO (ZERO CARGA COGNITIVA), E-MAIL OBRIGATÓRIO
-    //      (MÚLTIPLOS POR VÍRGULA), TÍTULO OPCIONAL & TEMPLATES DE CONTESTAÇÃO
-    // =========================================================================
-    (function() {
-      // 1. Marcar E-mail do Cliente como obrigatório e aceitar múltiplos por vírgula
-      var emailInput = document.getElementById('modalClientEmailInput');
-      var emailLabel = emailInput ? emailInput.previousElementSibling : null;
-      if (emailInput) {
-        emailInput.type = 'text';
-        emailInput.required = true;
-        emailInput.placeholder = 'cliente@empresa.com.br, outro@empresa.com.br';
-      }
-      if (emailLabel && emailLabel.tagName === 'LABEL') {
-        emailLabel.innerText = 'E-mail do Cliente (obrigatório; separe por vírgula se houver mais de um) *';
-      }
-
-      // 2. Tornar "Título do E-mail" opcional (disparo automático na abertura)
-      var linkInput = document.getElementById('modalLinkInput');
-      var linkLabel = document.getElementById('modalLinkLabel');
-      if (linkInput) {
-        linkInput.required = false;
-        linkInput.placeholder = 'Opcional — o e-mail sai automaticamente na abertura';
-      }
-      if (linkLabel) {
-        linkLabel.innerText = 'Título do E-mail / Referência (opcional)';
-      }
-
-      // 3. Pré-selecionar checkboxes de disparos automáticos por padrão
-      var chkCli = document.getElementById('modalNotifyClientCheck');
-      var chkPar = document.getElementById('modalNotifyPartnerCheck');
-      if (chkCli) chkCli.checked = true;
-      if (chkPar) chkPar.checked = true;
-
-      // 4. Criar preview dinâmico de e-mails (Cliente + MoveMais) no modal
-      var form = document.getElementById('newDemandForm');
-      if (form && !document.getElementById('v47EmailTemplatesBox')) {
-        var tplBox = document.createElement('div');
-        tplBox.id = 'v47EmailTemplatesBox';
-        tplBox.className = 'form-col-full';
-        tplBox.style.cssText = 'background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;display:none;flex-direction:column;gap:8px;';
-        tplBox.innerHTML =
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<strong style="color:var(--tp-green);font-size:11px;">Prévia Automática de E-mails (Cliente & MoveMais)</strong>' +
-            '<button type="button" class="btn-stamp" onclick="v47CopyPartnerTemplate()">Copiar e-mail MoveMais</button>' +
-          '</div>' +
-          '<div><label class="edit-label">E-mail para o Cliente (sem SLA interno)</label><textarea class="edit-textarea" id="v47ClientEmailPreview" rows="4" readonly></textarea></div>' +
-          '<div><label class="edit-label">E-mail para a MoveMais</label><textarea class="edit-textarea" id="v47PartnerEmailPreview" rows="7" readonly></textarea></div>';
-        var submitRow = form.lastElementChild;
-        if (submitRow) form.insertBefore(tplBox, submitRow);
-        else form.appendChild(tplBox);
-      }
-
-      // Helper para validar lista de e-mails separados por vírgula
-      window.v47ParseEmails = function(raw) {
-        return String(raw || '')
-          .split(',')
-          .map(function(s) { return s.trim(); })
-          .filter(Boolean);
-      };
-      window.v47IsValidEmailList = function(raw) {
-        var list = window.v47ParseEmails(raw);
-        if (!list.length) return false;
-        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return list.every(function(e) { return re.test(e); });
-      };
-
-      // Templates oficiais de Contestação (Eixos, Duplicidade, Evasão/Multa)
-      window.v47BuildContestTemplates = function() {
-        var proto = (document.getElementById('modalIpProtocolInput')?.value || '[PROTOCOLO_ATENDIMENTO]').trim();
-        var sub = (document.getElementById('v45ContestSub')?.value || 'EIXO').toUpperCase();
-        var desc = (document.getElementById('modalDescInput')?.value || '').trim();
-        var correctAxis = (document.getElementById('v45ContestAxis')?.value || '[EIXO_CORRETO]').trim();
-
-        var clientMsg =
-          'Olá! Recebemos a sua solicitação de Contestação (Protocolo de atendimento: ' + proto + ') e já encaminhamos ao setor responsável.\n' +
-          'Qualquer atualização ou conclusão será retornada por este canal.';
-
-        var partnerMsg = '';
-        if (sub === 'DUPLICIDADE') {
-          partnerMsg =
-            'Olá, MoveMais\n\n' +
-            'Solicito a contestação das cobranças abaixo, referentes a passagens do nosso cliente com registro em duplicidade.\n\n' +
-            'Protocolo de atendimento: ' + proto + '\n' +
-            'Dados das passagens:\n' + (desc || '1. Placa [PLACA] - ID Passagem [ID] - Ocorrência [DATA/HORA] - Cobrança em duplicidade.') + '\n\n' +
-            'Em anexo, extrato do período.\n' +
-            'Solicitamos a revisão e o estorno/crédito dos valores cobrados indevidamente.\n\n' +
-            'Atenciosamente,';
-        } else if (sub === 'EVASAO') {
-          partnerMsg =
-            'Olá, MoveMais\n\n' +
-            'Solicito a contestação/revisão das cobranças abaixo, referentes a passagens/autuações do nosso cliente com TAG ativa.\n\n' +
-            'Protocolo de atendimento: ' + proto + '\n' +
-            'Dados das passagens:\n' + (desc || '1. Placa [PLACA] - ID Passagem [ID] - Ocorrência [DATA/HORA] - Autuação/Evasão com TAG ativa.') + '\n\n' +
-            'Em anexo, extrato do período.\n' +
-            'Solicitamos a revisão e o estorno/crédito dos valores cobrados indevidamente.\n\n' +
-            'Atenciosamente,';
-        } else {
-          partnerMsg =
-            'Olá, MoveMais\n\n' +
-            'Solicito a contestação das cobranças abaixo, referentes a passagens do nosso cliente, nas quais o número de eixos cobrado está incorreto (eixo correto: ' + correctAxis + ').\n\n' +
-            'Protocolo de atendimento: ' + proto + '\n' +
-            '1. Placa TAQ9D18 - ID Passagem 9500661450 - Ocorrência 19/08/2026 17:15\n' +
-            '- Veículo de 2 eixos, cobrado como 4 eixos.\n' +
-            (desc ? '\nDetalhes informados:\n' + desc + '\n' : '\n') +
-            'Em anexo, extrato do período.\n' +
-            'Solicitamos a revisão e o estorno/crédito dos valores cobrados indevidamente em cada item.\n\n' +
-            'Ficamos à disposição para enviar informações complementares, caso necessário.\n\n' +
-            'Atenciosamente,';
-        }
-        return { clientMsg: clientMsg, partnerMsg: partnerMsg };
-      };
-
-      window.v47RefreshContestTemplates = function() {
-        var serv = document.getElementById('modalServiceSelect')?.value;
-        var box = document.getElementById('v47EmailTemplatesBox');
-        if (!box) return;
-        if (serv !== 'Contestação') { box.style.display = 'none'; return; }
-        box.style.display = 'flex';
-        var tpl = window.v47BuildContestTemplates();
-        var cEl = document.getElementById('v47ClientEmailPreview');
-        var pEl = document.getElementById('v47PartnerEmailPreview');
-        if (cEl) cEl.value = tpl.clientMsg;
-        if (pEl) pEl.value = tpl.partnerMsg;
-      };
-
-      window.v47CopyPartnerTemplate = function() {
-        var pEl = document.getElementById('v47PartnerEmailPreview');
-        if (!pEl) return;
-        navigator.clipboard.writeText(pEl.value).then(function() { showToast('Template MoveMais copiado!'); });
-      };
-
-      // 5. Revelação progressiva dos blocos conforme preenchimento
-      window.v47UpdateProgressiveVisibility = function() {
-        var form = document.getElementById('newDemandForm');
-        if (!form) return;
-        var clientVal = (document.getElementById('modalClientInput')?.value || '').trim();
-        var protoVal  = (document.getElementById('modalIpProtocolInput')?.value || '').trim();
-        var phoneVal  = (form.querySelector('input[name="contact"]')?.value || '').trim();
-        var emailVal  = (document.getElementById('modalClientEmailInput')?.value || '').trim();
-
-        var step1Ready = !!(clientVal && protoVal && phoneVal && window.v47IsValidEmailList(emailVal));
-        var prodEl = document.getElementById('modalProductSelect');
-        var servEl = document.getElementById('modalServiceSelect');
-        var terEl  = document.getElementById('modalTerceiroSelect');
-        var opEl   = document.getElementById('modalOperatorSelect');
-        var linkGrp = document.getElementById('modalLinkGroup');
-        var retGrp  = document.getElementById('modalReturnDateInput')?.parentElement;
-        var descGrp = document.getElementById('modalDescInput')?.parentElement;
-        var dispBox = document.querySelector('.modal-dispatch-box-v44');
-
-        // Esconde/revela seções 2 e 3 progressivamente
-        var dividers = form.querySelectorAll('.modal-section-divider-v44');
-        var div2 = dividers[1], div3 = dividers[2];
-
-        [div2, prodEl?.parentElement].forEach(function(el) { if (el) el.style.display = step1Ready ? '' : 'none'; });
-        var hasProd = !!(prodEl && prodEl.value);
-        [servEl?.parentElement, terEl?.parentElement, opEl?.parentElement].forEach(function(el) {
-          if (el) el.style.display = (step1Ready && hasProd) ? '' : 'none';
-        });
-
-        var hasServ = !!(servEl && servEl.value);
-        if (linkGrp) {
-          var isTI = String(terEl?.value || '').toUpperCase() === 'T.I';
-          linkGrp.style.display = (step1Ready && hasServ && isTI) ? 'block' : 'none';
-          if (linkInput) linkInput.required = !!(step1Ready && hasServ && isTI);
-        }
-        if (retGrp) retGrp.style.display = (step1Ready && hasServ) ? '' : 'none';
-        if (descGrp) descGrp.style.display = (step1Ready && hasServ) ? '' : 'none';
-        if (div3) div3.style.display = (step1Ready && hasServ) ? '' : 'none';
-        if (dispBox) dispBox.style.display = (step1Ready && hasServ) ? 'flex' : 'none';
-
-        window.v47RefreshContestTemplates();
-      };
-
-      ['modalClientInput', 'modalIpProtocolInput', 'modalClientEmailInput', 'modalDescInput'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.addEventListener('input', window.v47UpdateProgressiveVisibility);
-      });
-      var contactInp = form?.querySelector('input[name="contact"]');
-      if (contactInp) contactInp.addEventListener('input', window.v47UpdateProgressiveVisibility);
-      document.getElementById('v45ContestSub')?.addEventListener('change', window.v47RefreshContestTemplates);
-      document.getElementById('v45ContestAxis')?.addEventListener('input', window.v47RefreshContestTemplates);
-
-      var _origOpenNew = openNewModal;
-      openNewModal = function() {
-        _origOpenNew();
-        if (chkCli) chkCli.checked = true;
-        if (chkPar) chkPar.checked = true;
-        if (linkInput) linkInput.required = false;
-        window.v47UpdateProgressiveVisibility();
-      };
-
-      var _origProdChange = onModalProductChange;
-      onModalProductChange = function() {
-        _origProdChange();
-        var prod = normalizeProduct(document.getElementById('modalProductSelect')?.value);
-        var servEl = document.getElementById('modalServiceSelect');
-        var terEl  = document.getElementById('modalTerceiroSelect');
-        if (servEl) {
-          var map = {
-            'PEDÁGIO': ['Contestação', 'Cobrança fora da TAG', 'Exceção VPO', 'Isenção', 'Rastreamento TAG', 'Erro de integração'],
-            'MANUTENÇÃO': ['Layout XML', 'Correção/Liberação de tela'],
-            'ABASTECIMENTO': ['Rastreamento cartão', 'Correção/Liberação de tela', 'Isenção', 'Erro de integração'],
-            'PLATAFORMA': ['Correção/Liberação de tela']
-          };
-          var opts = map[prod] || ['Contestação'];
-          servEl.innerHTML = opts.map(function(o) { return '<option value="' + o + '">' + o + '</option>'; }).join('');
-        }
-        if (terEl && servEl) {
-          terEl.value = getResponsibleSector(prod, servEl.value) || 'MoveMais';
-        }
-        if (typeof onModalServiceChange === 'function') onModalServiceChange();
-        window.v47UpdateProgressiveVisibility();
-      };
-
-      var _origServChange = onModalServiceChange;
-      onModalServiceChange = function() {
-        _origServChange();
-        var prod = normalizeProduct(document.getElementById('modalProductSelect')?.value);
-        var serv = document.getElementById('modalServiceSelect')?.value;
-        var terEl = document.getElementById('modalTerceiroSelect');
-        if (terEl) terEl.value = getResponsibleSector(prod, serv) || terEl.value || 'MoveMais';
-        if (linkInput) linkInput.required = false;
-        window.v47UpdateProgressiveVisibility();
-      };
-
-      // Validação de e-mail obrigatório (múltiplos por vírgula) no submit
-      var _origSave = handleSaveDemandForm;
-      handleSaveDemandForm = function(e) {
-        var rawEmails = (document.getElementById('modalClientEmailInput')?.value || '').trim();
-        if (!window.v47IsValidEmailList(rawEmails)) {
-          e.preventDefault();
-          showToast('Informe ao menos um e-mail válido (separe por vírgula se houver mais de um).', true);
-          return;
-        }
-        if (linkInput) linkInput.required = false;
-        return _origSave(e);
-      };
-    })();
-
-    // =========================================================================
-    // V50: FLUXO PROGRESSIVO COMPLETO + ISENÇÃO (MENSALIDADE / ADESÃO) + CC FABIO
+    // V55: ISENÇÃO CONSOLIDADA + MODAL PROGRESSIVO + DRAWER HORIZONTAL LIMPO
+    //      (SEM CONFLITO DE LISTENERS / SEM BLOQUEIO SILENCIOSO DE SUBMIT)
     // =========================================================================
     (function() {
       var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
-      window.V50_EMAIL_CC = CC_MANAGER;
+      var EX_META_KEY = "truckpag_exemption_meta_v55";
+      var unitPriceCents = 1500; // R$ 15,00 padrão inicial por unidade
+      var isSubmittingDemand = false;
 
-      var form = document.getElementById("newDemandForm");
-      var prodSel = document.getElementById("modalProductSelect");
-      var servSel = document.getElementById("modalServiceSelect");
-      var terSel  = document.getElementById("modalTerceiroSelect");
-      var opSel   = document.getElementById("modalOperatorSelect");
-      var emailInp = document.getElementById("modalClientEmailInput");
-      var protoInp = document.getElementById("modalIpProtocolInput");
-      var clientInp = document.getElementById("modalClientInput");
-      var contactInp = form ? form.querySelector('input[name="contact"]') : null;
-      var retInp = document.getElementById("modalReturnDateInput");
-      var retLbl = document.getElementById("modalReturnDateLabel");
-      var descInp = document.getElementById("modalDescInput");
-      var descLbl = document.getElementById("modalDescLabel");
-      var linkInp = document.getElementById("modalLinkInput");
-
-      // 1. Garante opção vazia em Produto e remove required do título de e-mail
-      if (prodSel && !prodSel.querySelector('option[value=""]')) {
-        var optEmpty = document.createElement("option");
-        optEmpty.value = "";
-        optEmpty.textContent = "Selecione o produto...";
-        prodSel.insertBefore(optEmpty, prodSel.firstChild);
-      }
-      if (linkInp) {
-        linkInp.required = false;
-        linkInp.removeAttribute("required");
-      }
-      if (emailInp) {
-        emailInp.type = "text";
-        emailInp.required = true;
-        emailInp.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
-      }
-
-      // 2. Cria bloco específico de Isenção (Mensalidade / Adesão + Faturamento + Preview E-mail)
-      if (form && !document.getElementById("v50ExemptionBox")) {
-        var exBox = document.createElement("div");
-        exBox.id = "v50ExemptionBox";
-        exBox.className = "form-col-full";
-        exBox.style.cssText = "background:var(--bg-input);border:1px solid var(--tp-green-border);border-radius:4px;padding:12px;display:none;flex-direction:column;gap:10px;";
-        exBox.innerHTML =
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-            '<strong style="color:var(--tp-green);font-size:11.5px;">Isenção de Pedágio • Disparo automático na Data de Fechamento</strong>' +
-            '<span style="font-size:10.5px;color:var(--text-muted);font-family:var(--font-mono);">CC: ' + CC_MANAGER + '</span>' +
-          '</div>' +
-          '<div class="edit-grid-2">' +
-            '<div>' +
-              '<label class="edit-label">Tipo de Isenção *</label>' +
-              '<select class="edit-select" id="v50ExemptionType" onchange="v50RefreshExemptionUI()">' +
-                '<option value="">Selecione...</option>' +
-                '<option value="MENSALIDADE">Mensalidade</option>' +
-                '<option value="ADESAO">Adesão</option>' +
-              '</select>' +
-            '</div>' +
-            '<div>' +
-              '<label class="edit-label">Status do Lote / Faturamento</label>' +
-              '<select class="edit-select" id="v50InvoiceIssued" onchange="v50RefreshExemptionUI()">' +
-                '<option value="NO">Aguardando emissão do lote</option>' +
-                '<option value="YES">Faturamento emitido</option>' +
-              '</select>' +
-            '</div>' +
-          '</div>' +
-          '<div id="v50BillingFields" style="display:none;" class="edit-grid-2">' +
-            '<div><label class="edit-label">Título (Fatura)</label><input class="edit-input" id="v50InvoiceTitle" placeholder="Ex.: 305145" oninput="v50RefreshExemptionEmail()" /></div>' +
-            '<div><label class="edit-label">ID Cliente</label><input class="edit-input" id="v50ClientId" placeholder="Ex.: 3929" oninput="v50RefreshExemptionEmail()" /></div>' +
-            '<div class="form-col-full" style="grid-column:span 2;"><label class="edit-label">Quantidade e Valor</label><input class="edit-input" id="v50QtyValue" placeholder="Ex.: 1x R$ 49,90" oninput="v50RefreshExemptionEmail()" /></div>' +
-          '</div>' +
-          '<div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-              '<label class="edit-label" style="margin:0;">E-mail para o Financeiro (CC: ' + CC_MANAGER + ')</label>' +
-              '<button type="button" class="btn-stamp" onclick="v50CopyExemptionEmail()">Copiar e-mail</button>' +
-            '</div>' +
-            '<textarea class="edit-textarea" id="v50ExemptionEmailPreview" rows="8" readonly></textarea>' +
-          '</div>';
-
-        var dispBox = form.querySelector(".modal-dispatch-box-v44");
-        if (dispBox) form.insertBefore(exBox, dispBox);
-        else form.appendChild(exBox);
-      }
-
-      // Aviso de CC obrigatório em todo disparo no modal
-      var dispBoxEl = form ? form.querySelector(".modal-dispatch-box-v44") : null;
-      if (dispBoxEl && !document.getElementById("v50CcNotice")) {
-        var ccNote = document.createElement("div");
-        ccNote.id = "v50CcNotice";
-        ccNote.style.cssText = "font-size:10.5px;color:var(--tp-green);font-weight:700;";
-        ccNote.innerText = "Cópia obrigatória (CC) em todos os e-mails: " + CC_MANAGER;
-        dispBoxEl.appendChild(ccNote);
-      }
-
-      function parseEmails(raw) {
-        return String(raw || "").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
-      }
-      function validEmails(raw) {
-        var list = parseEmails(raw);
-        if (!list.length) return false;
-        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return list.every(function(e){ return re.test(e); });
-      }
-
-      window.v50BuildExemptionEmail = function(overrideTicket) {
-        var t = overrideTicket || {};
-        var typeVal = (document.getElementById("v50ExemptionType")?.value || t.exemptionType || "MENSALIDADE").toUpperCase();
-        var tariffLabel = (typeVal === "ADESAO") ? "adesão" : "mensalidade";
-        var clientName = (clientInp?.value || t.client || "[CLIENTE]").trim();
-        var clientId = (document.getElementById("v50ClientId")?.value || t.clientId || "[ID_CLIENTE]").trim();
-        var invoiceTitle = (document.getElementById("v50InvoiceTitle")?.value || t.invoiceTitle || "[TITULO]").trim();
-        var qtyVal = (document.getElementById("v50QtyValue")?.value || t.qtyValue || "").trim();
-        var obs = (descInp?.value || t.description || "").trim();
-
-        var lines = [
-          "Para: financeiro@truckpag.com.br",
-          "CC: " + CC_MANAGER,
-          "",
-          "Bom dia, equipe financeira!",
-          "",
-          "Solicitamos a isenção da tarifa de " + tariffLabel + " de pedágio para o título abaixo, referente ao cliente " + clientName + ", devido a um erro operacional que gerou a cobrança:",
-          "",
-          "- Cliente: " + clientName + " (" + clientId + ")",
-          "- Título: " + invoiceTitle
-        ];
-        if (qtyVal) lines.push("- Quantidade e valor: " + qtyVal);
-        if (obs) lines.push("- Observação: " + obs);
-        lines.push("", "Fico no aguardo da confirmação da aplicação da isenção.");
-        return lines.join("\n");
-      };
-
-      window.v50RefreshExemptionEmail = function() {
-        var ta = document.getElementById("v50ExemptionEmailPreview");
-        if (ta) ta.value = window.v50BuildExemptionEmail();
-      };
-
-      window.v50CopyExemptionEmail = function() {
-        var ta = document.getElementById("v50ExemptionEmailPreview");
-        if (!ta) return;
-        navigator.clipboard.writeText(ta.value).then(function(){ showToast("E-mail da isenção copiado (com CC do Fábio)!"); });
-      };
-
-      window.v50RefreshExemptionUI = function() {
-        var prod = normalizeProduct(prodSel?.value);
-        var serv = servSel?.value || "";
-        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-        var exBox = document.getElementById("v50ExemptionBox");
-        var exType = document.getElementById("v50ExemptionType")?.value || "";
-        var issued = document.getElementById("v50InvoiceIssued")?.value || "NO";
-        var billing = document.getElementById("v50BillingFields");
-
-        if (exBox) exBox.style.display = isEx ? "flex" : "none";
-        if (retLbl) {
-          retLbl.innerText = isEx ? "Data de Fechamento (disparo automático ao Financeiro) *" : "Data Prevista / Agendamento";
-        }
-        if (retInp) {
-          retInp.required = isEx;
-        }
-        if (descLbl) {
-          descLbl.innerText = isEx ? "Observação (explique o que houve) *" : "Detalhes da Solicitação *";
-        }
-        if (billing) {
-          billing.style.display = (isEx && exType && issued === "YES") ? "grid" : "none";
-        }
-        if (isEx) window.v50RefreshExemptionEmail();
-      };
-
-      function updateStepVisibility() {
-        if (!form) return;
-        var cVal = (clientInp?.value || "").trim();
-        var pVal = (protoInp?.value || "").trim();
-        var tVal = (contactInp?.value || "").trim();
-        var eVal = (emailInp?.value || "").trim();
-        var oVal = (opSel?.value || "").trim();
-
-        var step1Ok = !!(cVal && pVal && tVal && validEmails(eVal) && oVal);
-        var dividers = form.querySelectorAll(".modal-section-divider-v44");
-        var div2 = dividers[1], div3 = dividers[2];
-        var retWrap = retInp ? retInp.parentElement : null;
-        var descWrap = descInp ? descInp.parentElement : null;
-        var dispBox = form.querySelector(".modal-dispatch-box-v44");
-
-        if (div2) div2.style.display = step1Ok ? "" : "none";
-        if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Ok ? "" : "none";
-
-        var hasProd = !!(step1Ok && prodSel && prodSel.value);
-        if (servSel && servSel.parentElement) servSel.parentElement.style.display = hasProd ? "" : "none";
-        if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasProd ? "" : "none";
-        if (opSel && opSel.parentElement) opSel.parentElement.style.display = step1Ok ? "" : "none";
-
-        var hasServ = !!(hasProd && servSel && servSel.value);
-        if (retWrap) retWrap.style.display = hasServ ? "" : "none";
-        if (descWrap) descWrap.style.display = hasServ ? "" : "none";
-        if (div3) div3.style.display = hasServ ? "" : "none";
-        if (dispBox) dispBox.style.display = hasServ ? "flex" : "none";
-
-        // Oculta caixas legadas de contestação até selecionar Contestação
-        var hc = document.getElementById("v45HelperContainer");
-        var tplBox = document.getElementById("v47EmailTemplatesBox");
-        if (hc && servSel?.value !== "Contestação" && servSel?.value !== "Cobrança fora da TAG" && servSel?.value !== "Exceção VPO") {
-          hc.style.display = "none";
-        }
-        if (tplBox && servSel?.value !== "Contestação") {
-          tplBox.style.display = "none";
-        }
-
-        window.v50RefreshExemptionUI();
-      }
-
-      openNewModal = function() {
-        if (form) form.reset();
-        if (typeof refreshOperatorDropdowns === "function") refreshOperatorDropdowns();
-        if (opSel && typeof getActiveOperator === "function") opSel.value = getActiveOperator();
-        if (prodSel) prodSel.value = "";
-        if (servSel) servSel.innerHTML = "";
-        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
-        var cChk = document.getElementById("modalNotifyClientCheck");
-        var pChk = document.getElementById("modalNotifyPartnerCheck");
-        if (cChk) cChk.checked = true;
-        if (pChk) pChk.checked = true;
-        var modalOverlay = document.getElementById("modalOverlay");
-        if (modalOverlay) modalOverlay.style.display = "flex";
-        updateStepVisibility();
-      };
-
-      onModalProductChange = function() {
-        var raw = prodSel ? prodSel.value : "";
-        if (!raw) {
-          if (servSel) servSel.innerHTML = "";
-          updateStepVisibility();
-          return;
-        }
-        var prod = normalizeProduct(raw);
-        var opts = (prod === "PEDÁGIO")
-          ? ["Contestação", "Cobrança fora da TAG", "Exceção VPO", "Isenção", "Rastreamento TAG", "Erro de integração"]
-          : (prod === "MANUTENÇÃO")
-            ? ["Layout XML", "Correção/Liberação de tela"]
-            : ["Rastreamento cartão", "Correção/Liberação de tela", "Erro de integração"];
-
-        if (servSel) {
-          servSel.innerHTML = '<option value="">Selecione a solicitação...</option>' +
-            opts.map(function(o){ return '<option value="' + o + '">' + o + '</option>'; }).join("");
-          servSel.value = "";
-        }
-        if (terSel) terSel.value = (prod === "PEDÁGIO") ? "MoveMais" : "T.I";
-        updateStepVisibility();
-      };
-
-      onModalServiceChange = function() {
-        var prod = normalizeProduct(prodSel?.value || "PEDÁGIO");
-        var serv = servSel?.value || "";
-        if (terSel) {
-          terSel.value = (serv === "Isenção") ? "Financeiro" : (prod === "PEDÁGIO" ? "MoveMais" : "T.I");
-        }
-        var pChk = document.getElementById("modalNotifyPartnerCheck");
-        if (serv === "Isenção") {
-          // Somente na data de fechamento o e-mail vai automaticamente ao Financeiro
-          if (pChk) pChk.checked = false;
-        }
-        updateStepVisibility();
-      };
-
-      if (form) {
-        form.addEventListener("input", updateStepVisibility);
-        form.addEventListener("change", updateStepVisibility);
-      }
-
-      // Alerta/Atenção no card de Isenção ao chegar no dia da emissão do lote
-      var _origRenderCol = renderPartnerCardsColumn;
-      renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
-        _origRenderCol(containerId, list, showSubPartnerTag);
-        var container = document.getElementById(containerId);
-        if (!container || !list || !list.length) return;
-        var todayStr = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
-        var cards = container.querySelectorAll(".progress-card");
-        cards.forEach(function(card) {
-          var txt = card.innerText || "";
-          if (txt.indexOf("Isenção") !== -1 && (txt.indexOf(todayStr) !== -1 || txt.indexOf("Atrasado") !== -1 || txt.indexOf("Vence Hoje") !== -1)) {
-            card.style.borderColor = "#F59E0B";
-            card.style.boxShadow = "0 0 0 1px rgba(245,158,11,0.45)";
-          }
-        });
-      };
-
-      // Injeta CC obrigatório no payload de envio de e-mail
-      var _origFetch = window.fetch;
-      window.fetch = function(url, opts) {
+      function getExMetaMap() {
         try {
-          if (opts && typeof opts.body === "string" && opts.body.indexOf("ticket") !== -1) {
-            var parsed = JSON.parse(opts.body);
-            if (parsed && typeof parsed === "object") {
-              parsed.cc = CC_MANAGER;
-              opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
-            }
-          }
+          var raw = localStorage.getItem(EX_META_KEY);
+          return raw ? (JSON.parse(raw) || {}) : {};
+        } catch (e) { return {}; }
+      }
+      function saveExMeta(ticketId, metaObj) {
+        if (!ticketId) return;
+        try {
+          var m = getExMetaMap();
+          m[ticketId] = Object.assign({}, m[ticketId] || {}, metaObj);
+          localStorage.setItem(EX_META_KEY, JSON.stringify(m));
         } catch (e) {}
-        return _origFetch.call(this, url, opts);
-      };
-
-      handleSaveDemandForm = function(e) {
-        e.preventDefault();
-        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
-
-        var cVal = (clientInp?.value || "").trim();
-        var pVal = (protoInp?.value || "").trim();
-        var tVal = (contactInp?.value || "").trim();
-        var eVal = (emailInp?.value || "").trim();
-        var oVal = (opSel?.value || getActiveOperator() || "").trim();
-        var prod = normalizeProduct(prodSel?.value || "");
-        var serv = servSel?.value || "";
-        var retVal = retInp?.value || "";
-        var descVal = (descInp?.value || "").trim();
-
-        if (!cVal || !pVal || !tVal || !validEmails(eVal) || !oVal) {
-          showToast("Preencha Cliente, Protocolo IP, Telefone, E-mail(s) válido(s) e Operador.", true);
-          return;
+      }
+      function applyExMetaToTicket(t) {
+        if (!t || !t.id) return t;
+        var m = getExMetaMap()[t.id];
+        if (m) {
+          Object.keys(m).forEach(function(k) {
+            if (t[k] === undefined || t[k] === "") t[k] = m[k];
+          });
         }
-        if (!prod || !serv) {
-          showToast("Selecione Produto e Solicitação.", true);
-          return;
-        }
-
-        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-        var exType = document.getElementById("v50ExemptionType")?.value || "";
-        if (isEx) {
-          if (!retVal) {
-            showToast("Data de Fechamento é obrigatória para Isenção.", true);
-            return;
-          }
-          if (!exType) {
-            showToast("Selecione o Tipo de Isenção (Mensalidade ou Adesão).", true);
-            return;
-          }
-          if (!descVal) {
-            showToast("Preencha a Observação explicando o que houve.", true);
-            return;
-          }
-        }
-
-        var now = new Date();
-        var stamp = String(now.getDate()).padStart(2,"0") + "/" + String(now.getMonth()+1).padStart(2,"0") + "/" + now.getFullYear() + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-        var isClosingToday = retVal && (formatOnlyDateBR(retVal) === formatOnlyDateBR(now.toISOString().slice(0,10)));
-
-        var newRec = {
-          id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random()*899),
-          mes: getCurrentMonthKey(),
-          operator: oVal,
-          product: prod,
-          client: cVal,
-          contact: tVal,
-          clientEmail: eVal,
-          emailCc: CC_MANAGER,
-          ipProtocol: pVal,
-          solicitacao: serv,
-          terceiro: isEx ? "Financeiro" : (terSel?.value || "MoveMais"),
-          exemptionType: isEx ? exType : "",
-          invoiceIssued: isEx ? (document.getElementById("v50InvoiceIssued")?.value || "NO") : "",
-          invoiceTitle: isEx ? (document.getElementById("v50InvoiceTitle")?.value || "") : "",
-          clientId: isEx ? (document.getElementById("v50ClientId")?.value || "") : "",
-          qtyValue: isEx ? (document.getElementById("v50QtyValue")?.value || "") : "",
-          bitrixLink: linkInp ? linkInp.value.trim() : "",
-          status: "Em andamento",
-          startDate: stamp,
-          endDate: "",
-          durationDays: null,
-          returnDate: formatOnlyDateBR(retVal) || "A definir",
-          description: descVal,
-          updatedAt: now.toISOString()
-        };
-
-        allTickets.unshift(newRec);
-        saveStoredTickets();
-
-        // Para Isenção, só dispara ao Financeiro se a Data de Fechamento for hoje; caso contrário aguarda o dia
-        var shouldSendFinanceNow = isEx && isClosingToday;
-        registerPendingOp("create", newRec);
-        setSyncBadge("syncing", "⏳ Salvando...");
-        fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            apiKey: API_KEY,
-            action: "create",
-            id: newRec.id,
-            ticket: newRec,
-            cc: CC_MANAGER,
-            sendOpeningEmails: !isEx || shouldSendFinanceNow,
-            notifyClient: !!(newRec.clientEmail && document.getElementById("modalNotifyClientCheck")?.checked),
-            notifyPartner: isEx ? shouldSendFinanceNow : !!(document.getElementById("modalNotifyPartnerCheck")?.checked)
-          })
-        })
-        .then(function(res){ return res.text(); })
-        .then(function(){
-          confirmPendingOp(newRec.id);
-          setSyncBadge("", "↻ ● Sincronizado");
-        })
-        .catch(function(){
-          setSyncBadge("offline", "↻ ● Pendente");
-        });
-
-        document.getElementById("modalOverlay").style.display = "none";
-        renderAll();
-        openDrawer(newRec);
-        showToast(isEx && !shouldSendFinanceNow
-          ? "Isenção agendada para a Data de Fechamento (e-mail ao Financeiro bloqueado até lá; CC: Fábio)."
-          : "Demanda registrada (CC: " + CC_MANAGER + ").");
-      };
-    })();
-
-    // =========================================================================
-    // V51: ISENÇÃO 100% CONSOLIDADA (FLUXO PROGRESSIVO, TÍTULO EMITIDO/NÃO,
-    //      DISPAROS CONDICIONAIS, CONFIRMAÇÃO NO DIA T, CONCLUSÃO & CC OCULTO)
-    // =========================================================================
-    (function() {
-      var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
-      window.V51_EMAIL_CC = CC_MANAGER;
-
-      var form = document.getElementById("newDemandForm");
-      var prodSel = document.getElementById("modalProductSelect");
-      var servSel = document.getElementById("modalServiceSelect");
-      var terSel  = document.getElementById("modalTerceiroSelect");
-      var opSel   = document.getElementById("modalOperatorSelect");
-      var clientInp = document.getElementById("modalClientInput");
-      var protoInp  = document.getElementById("modalIpProtocolInput");
-      var contactInp = form ? form.querySelector('input[name="contact"]') : null;
-      var emailInp = document.getElementById("modalClientEmailInput");
-      var retInp   = document.getElementById("modalReturnDateInput");
-      var retLbl   = document.getElementById("modalReturnDateLabel");
-      var descInp  = document.getElementById("modalDescInput");
-      var descLbl  = document.getElementById("modalDescLabel");
-      var linkInp  = document.getElementById("modalLinkInput");
-
-      if (prodSel && !prodSel.querySelector('option[value=""]')) {
-        var optEmpty = document.createElement("option");
-        optEmpty.value = "";
-        optEmpty.textContent = "Selecione o produto...";
-        prodSel.insertBefore(optEmpty, prodSel.firstChild);
-      }
-      if (linkInp) {
-        linkInp.required = false;
-        linkInp.removeAttribute("required");
-      }
-      if (emailInp) {
-        emailInp.type = "text";
-        emailInp.required = true;
-        emailInp.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
+        return t;
       }
 
-      // Cria/atualiza bloco consolidado de Isenção no modal
-      var exBox = document.getElementById("v51ExemptionBox");
-      if (form && !exBox) {
-        exBox = document.createElement("div");
-        exBox.id = "v51ExemptionBox";
-        exBox.className = "form-col-full";
-        exBox.style.cssText = "background:var(--bg-input);border:1px solid var(--tp-green-border);border-radius:4px;padding:12px;display:none;flex-direction:column;gap:10px;";
-        exBox.innerHTML =
-          '<div style="font-weight:800;color:var(--tp-green);font-size:11.5px;">Fluxo de Isenção • Pedágio (Financeiro)</div>' +
-          '<div class="edit-grid-2">' +
-            '<div>' +
-              '<label class="edit-label">Tipo de Isenção *</label>' +
-              '<select class="edit-select" id="v51ExType" onchange="v51SyncExemptionUI()">' +
-                '<option value="">Selecione...</option>' +
-                '<option value="MENSALIDADE">Mensalidade</option>' +
-                '<option value="ADESAO">Adesão</option>' +
-              '</select>' +
-            '</div>' +
-            '<div>' +
-              '<label class="edit-label">Título emitido? *</label>' +
-              '<select class="edit-select" id="v51TitleIssued" onchange="v51SyncExemptionUI()">' +
-                '<option value="">Selecione...</option>' +
-                '<option value="SIM">Sim</option>' +
-                '<option value="NAO">Não</option>' +
-              '</select>' +
-            '</div>' +
-          '</div>' +
-          '<div class="edit-grid-2">' +
-            '<div><label class="edit-label">Quantidade *</label><input class="edit-input" type="number" min="1" id="v51ExQty" value="1" oninput="v51RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">Valor (R$) *</label><input class="edit-input" id="v51ExValue" placeholder="Ex.: 49,90" oninput="v51RefreshPreview()" /></div>' +
-          '</div>' +
-          '<div id="v51TitleIssuedYes" style="display:none;" class="edit-grid-2">' +
-            '<div><label class="edit-label">Número do título *</label><input class="edit-input" id="v51TitleNumber" placeholder="Ex.: 305145" oninput="v51RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">Data de vencimento *</label><input class="edit-input" type="date" id="v51TitleDue" oninput="v51RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">ID Cliente *</label><input class="edit-input" id="v51ClientExtId" placeholder="Ex.: 3929" oninput="v51RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">Cliente (faturamento)</label><input class="edit-input" id="v51BillingClient" placeholder="Preenchido com o cliente" oninput="v51RefreshPreview()" /></div>' +
-          '</div>' +
-          '<div id="v51TitleIssuedNo" style="display:none;">' +
-            '<label class="edit-label">Data de emissão do título (obrigatória — sem disparo na abertura) *</label>' +
-            '<input class="edit-input" type="date" id="v51TitleEmissionDate" oninput="v51RefreshPreview()" />' +
-          '</div>' +
-          '<div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-              '<label class="edit-label" style="margin:0;">Prévia do e-mail ao Financeiro</label>' +
-              '<button type="button" class="btn-stamp" onclick="v51CopyEmail()">Copiar e-mail</button>' +
-            '</div>' +
-            '<textarea class="edit-textarea" id="v51EmailPreview" rows="7" readonly></textarea>' +
-          '</div>';
-        var dispBox = form.querySelector(".modal-dispatch-box-v44");
-        if (dispBox) form.insertBefore(exBox, dispBox);
-        else form.appendChild(exBox);
+      // Garante que tickets carregados localmente ou da planilha preservem metadados de Isenção
+      if (Array.isArray(allTickets)) {
+        allTickets.forEach(applyExMetaToTicket);
       }
-
-      // Oculta bloco legado v50 se existir para não duplicar campos
-      var legacyV50 = document.getElementById("v50ExemptionBox");
-      if (legacyV50) legacyV50.style.display = "none";
-
-      function parseEmails(raw) {
-        return String(raw || "").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
-      }
-      function validEmails(raw) {
-        var list = parseEmails(raw);
-        if (!list.length) return false;
-        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return list.every(function(e){ return re.test(e); });
-      }
-
-      window.v51BuildFinanceEmail = function(ticket) {
-        var t = ticket || {};
-        var typeVal = (document.getElementById("v51ExType")?.value || t.exemptionType || "MENSALIDADE").toUpperCase();
-        var tariff = (typeVal === "ADESAO") ? "adesão" : "mensalidade";
-        var clientName = (document.getElementById("v51BillingClient")?.value || clientInp?.value || t.client || "[CLIENTE]").trim();
-        var clientId = (document.getElementById("v51ClientExtId")?.value || t.clientId || "[ID]").trim();
-        var titleNum = (document.getElementById("v51TitleNumber")?.value || t.invoiceTitle || "[TITULO]").trim();
-        var qty = (document.getElementById("v51ExQty")?.value || t.qty || "1").trim();
-        var val = (document.getElementById("v51ExValue")?.value || t.value || "[VALOR]").trim();
-        return [
-          "Bom dia, equipe financeira!",
-          "",
-          "Solicitamos a isenção da tarifa de " + tariff + " de pedágio para o título abaixo, referente ao cliente " + clientName + ", devido a um erro operacional que gerou a cobrança:",
-          "",
-          "- Cliente: " + clientName + " (" + clientId + ")",
-          "- Título: " + titleNum,
-          "- Quantidade e valor: " + qty + "x — R$ " + val,
-          "",
-          "Fico no aguardo da confirmação da aplicação da isenção."
-        ].join("\n");
+      var _origMapRowV55 = mapSheetRowToTicket;
+      mapSheetRowToTicket = function(row) {
+        var obj = _origMapRowV55(row);
+        obj.exemptionType = String(row.exemptionType || obj.exemptionType || "").trim();
+        obj.titleIssued = String(row.titleIssued || obj.titleIssued || "").trim();
+        obj.qty = String(row.qty || obj.qty || "").trim();
+        obj.value = String(row.value || obj.value || "").trim();
+        obj.invoiceTitle = String(row.invoiceTitle || obj.invoiceTitle || "").trim();
+        obj.titleDueDate = String(row.titleDueDate || obj.titleDueDate || "").trim();
+        obj.clientId = String(row.clientId || obj.clientId || "").trim();
+        obj.titleEmissionDate = String(row.titleEmissionDate || obj.titleEmissionDate || "").trim();
+        obj.financeSentAt = String(row.financeSentAt || obj.financeSentAt || "").trim();
+        obj.exemptConfirmed = !!(row.exemptConfirmed === true || row.exemptConfirmed === "true" || obj.exemptConfirmed);
+        return applyExMetaToTicket(obj);
       };
 
-      window.v51RefreshPreview = function() {
-        var ta = document.getElementById("v51EmailPreview");
-        if (!ta) return;
-        var bc = document.getElementById("v51BillingClient");
-        if (bc && !bc.value && clientInp && clientInp.value) bc.value = clientInp.value;
-        ta.value = window.v51BuildFinanceEmail();
-      };
-
-      window.v51CopyEmail = function() {
-        var ta = document.getElementById("v51EmailPreview");
-        if (!ta) return;
-        navigator.clipboard.writeText(ta.value).then(function(){ showToast("E-mail copiado!"); });
-      };
-
-      window.v51SyncExemptionUI = function() {
-        var prod = normalizeProduct(prodSel?.value);
-        var serv = servSel?.value || "";
-        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-        var box = document.getElementById("v51ExemptionBox");
-        if (box) box.style.display = isEx ? "flex" : "none";
-        if (!isEx) return;
-
-        var issued = document.getElementById("v51TitleIssued")?.value || "";
-        var yesBox = document.getElementById("v51TitleIssuedYes");
-        var noBox  = document.getElementById("v51TitleIssuedNo");
-        if (yesBox) yesBox.style.display = (issued === "SIM") ? "grid" : "none";
-        if (noBox)  noBox.style.display  = (issued === "NAO") ? "block" : "none";
-        if (retLbl) retLbl.innerText = (issued === "NAO") ? "Data de emissão do título *" : "Data de retorno / previsão";
-        if (descLbl) descLbl.innerText = "Observação *";
-        window.v51RefreshPreview();
-      };
-
-      function v51StepVisibility() {
-        if (!form) return;
-        var cVal = (clientInp?.value || "").trim();
-        var pVal = (protoInp?.value || "").trim();
-        var tVal = (contactInp?.value || "").trim();
-        var eVal = (emailInp?.value || "").trim();
-        var oVal = (opSel?.value || "").trim();
-        var step1Ok = !!(cVal && pVal && tVal && validEmails(eVal) && oVal);
-
-        var divs = form.querySelectorAll(".modal-section-divider-v44");
-        var div2 = divs[1], div3 = divs[2];
-        var retWrap = retInp ? retInp.parentElement : null;
-        var descWrap = descInp ? descInp.parentElement : null;
-        var dispBox = form.querySelector(".modal-dispatch-box-v44");
-
-        if (div2) div2.style.display = step1Ok ? "" : "none";
-        if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Ok ? "" : "none";
-
-        var hasProd = !!(step1Ok && prodSel && prodSel.value);
-        if (servSel && servSel.parentElement) servSel.parentElement.style.display = hasProd ? "" : "none";
-        if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasProd ? "" : "none";
-
-        var hasServ = !!(hasProd && servSel && servSel.value);
-        if (retWrap) retWrap.style.display = hasServ ? "" : "none";
-        if (descWrap) descWrap.style.display = hasServ ? "" : "none";
-        if (div3) div3.style.display = hasServ ? "" : "none";
-        if (dispBox) dispBox.style.display = hasServ ? "flex" : "none";
-
-        var v50Box = document.getElementById("v50ExemptionBox");
-        if (v50Box) v50Box.style.display = "none";
-        window.v51SyncExemptionUI();
-      }
-
-      openNewModal = function() {
-        if (form) form.reset();
-        if (typeof refreshOperatorDropdowns === "function") refreshOperatorDropdowns();
-        if (opSel && typeof getActiveOperator === "function") opSel.value = getActiveOperator();
-        if (prodSel) prodSel.value = "";
-        if (servSel) servSel.innerHTML = "";
-        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
-        var cChk = document.getElementById("modalNotifyClientCheck");
-        var pChk = document.getElementById("modalNotifyPartnerCheck");
-        if (cChk) cChk.checked = true;
-        if (pChk) pChk.checked = true;
-        var ov = document.getElementById("modalOverlay");
-        if (ov) ov.style.display = "flex";
-        v51StepVisibility();
-      };
-
-      onModalProductChange = function() {
-        var raw = prodSel ? prodSel.value : "";
-        if (!raw) {
-          if (servSel) servSel.innerHTML = "";
-          v51StepVisibility();
-          return;
-        }
-        var prod = normalizeProduct(raw);
-        var opts = (prod === "PEDÁGIO")
-          ? ["Contestação", "Cobrança fora da TAG", "Exceção VPO", "Isenção", "Rastreamento TAG", "Erro de integração"]
-          : (prod === "MANUTENÇÃO")
-            ? ["Layout XML", "Correção/Liberação de tela"]
-            : ["Rastreamento cartão", "Correção/Liberação de tela", "Erro de integração"];
-        if (servSel) {
-          servSel.innerHTML = '<option value="">Selecione a solicitação...</option>' +
-            opts.map(function(o){ return '<option value="' + o + '">' + o + '</option>'; }).join("");
-          servSel.value = "";
-        }
-        if (terSel) terSel.value = (prod === "PEDÁGIO") ? "MoveMais" : "T.I";
-        v51StepVisibility();
-      };
-
-      onModalServiceChange = function() {
-        var prod = normalizeProduct(prodSel?.value || "PEDÁGIO");
-        var serv = servSel?.value || "";
-        if (terSel) terSel.value = (serv === "Isenção") ? "Financeiro" : (prod === "PEDÁGIO" ? "MoveMais" : "T.I");
-        v51StepVisibility();
-      };
-
-      if (form) {
-        form.addEventListener("input", v51StepVisibility);
-        form.addEventListener("change", v51StepVisibility);
-      }
-
-      // Alerta/Atenção no dia T para Isenção sem título emitido + botão de confirmação manual
-      var _origRenderCol = renderPartnerCardsColumn;
-      renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
-        _origRenderCol(containerId, list, showSubPartnerTag);
-        var container = document.getElementById(containerId);
-        if (!container || !list || !list.length) return;
-        var todayStr = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
-        var cards = container.querySelectorAll(".progress-card");
-        cards.forEach(function(card, idx) {
-          var t = list[idx];
-          if (!t) return;
-          var isPendingEx = t.solicitacao === "Isenção" && t.titleIssued === "NAO" && !t.emissionConfirmedAt;
-          var isDueToday = t.titleEmissionDate && (formatOnlyDateBR(t.titleEmissionDate) === todayStr || isManualReturnPastDue(t.titleEmissionDate));
-          if (isPendingEx && isDueToday) {
-            card.style.borderColor = "#F59E0B";
-            card.style.boxShadow = "0 0 0 1px rgba(245,158,11,0.55)";
-          }
-        });
-      };
-
-      window.v51ConfirmEmissionDispatch = function() {
-        if (!activeSelectedTicket) return;
-        var now = new Date();
-        activeSelectedTicket.emissionConfirmedAt = now.toISOString();
-        activeSelectedTicket.updatedAt = now.toISOString();
-        allTickets = allTickets.map(function(x){ return x.id === activeSelectedTicket.id ? activeSelectedTicket : x; });
-        saveStoredTickets();
-        registerPendingOp("update", activeSelectedTicket);
-        fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            apiKey: API_KEY,
-            action: "update",
-            id: activeSelectedTicket.id,
-            ticket: activeSelectedTicket,
-            cc: CC_MANAGER,
-            confirmExemptionEmission: true,
-            notifyClient: true,
-            notifyPartner: true
-          })
-        }).then(function(){ confirmPendingOp(activeSelectedTicket.id); }).catch(function(){});
-        showToast("Emissão confirmada! E-mails disparados ao Financeiro e Cliente (CC oculto: Fábio).");
-        renderAll();
-        openDrawer(activeSelectedTicket, true);
-      };
-
-      var _origOpenDrawer = openDrawer;
-      openDrawer = function(ticket, keepViewMode) {
-        _origOpenDrawer(ticket, keepViewMode);
-        var t = activeSelectedTicket || ticket;
-        if (!t) return;
-        var actionsRow = document.querySelector("#drawerOverlay .drawer-actions-row");
-        var existingBtn = document.getElementById("v51ConfirmEmissionBtn");
-        if (existingBtn) existingBtn.remove();
-        if (t.status === "Em andamento" && t.solicitacao === "Isenção" && t.titleIssued === "NAO" && !t.emissionConfirmedAt && actionsRow) {
-          var btn = document.createElement("button");
-          btn.id = "v51ConfirmEmissionBtn";
-          btn.type = "button";
-          btn.className = "btn-action";
-          btn.style.cssText = "border-color:#F59E0B;color:#F59E0B;font-weight:800;";
-          btn.innerText = "✓ Confirmar Emissão & Disparar";
-          btn.onclick = window.v51ConfirmEmissionDispatch;
-          actionsRow.appendChild(btn);
-        }
-      };
-
-      // Conclusão de Isenção: envia e-mail APENAS ao cliente (com CC oculto do Fábio)
-      var _origConfirmComplete = confirmCompleteTicket;
-      confirmCompleteTicket = function(e) {
-        var t = activeSelectedTicket;
-        if (t && t.solicitacao === "Isenção") {
-          var chk = document.getElementById("completeSendEmailCheck");
-          if (chk) chk.checked = true;
-          var msgEl = document.getElementById("completeResolutionMsg");
-          if (msgEl && !msgEl.value.trim()) {
-            msgEl.value = "Sua isenção foi concluída para o título " + (t.invoiceTitle || "[TITULO]") + " no valor de R$ " + (t.value || "[VALOR]") + ".";
-          }
-        }
-        return _origConfirmComplete(e);
-      };
-
-      // CC oculto obrigatório em todo fetch para o Apps Script
-      var _origFetch = window.fetch;
+      // Injeta CC oculto do gerente Fábio em qualquer POST com ticket para o Apps Script
+      var _origFetchV55 = window.fetch;
       window.fetch = function(url, opts) {
         try {
-          if (opts && typeof opts.body === "string" && opts.body.indexOf("ticket") !== -1) {
+          if (opts && typeof opts.body === "string" && opts.body.indexOf('"ticket"') !== -1) {
             var parsed = JSON.parse(opts.body);
-            if (parsed && typeof parsed === "object") {
+            if (parsed && typeof parsed === "object" && !parsed.cc) {
               parsed.cc = CC_MANAGER;
               opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
             }
           }
         } catch (err) {}
-        return _origFetch.call(this, url, opts);
+        return _origFetchV55.call(this, url, opts);
       };
-
-      handleSaveDemandForm = function(e) {
-        e.preventDefault();
-        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
-
-        var cVal = (clientInp?.value || "").trim();
-        var pVal = (protoInp?.value || "").trim();
-        var tVal = (contactInp?.value || "").trim();
-        var eVal = (emailInp?.value || "").trim();
-        var oVal = (opSel?.value || getActiveOperator() || "").trim();
-        var prod = normalizeProduct(prodSel?.value || "");
-        var serv = servSel?.value || "";
-        var descVal = (descInp?.value || "").trim();
-
-        if (!cVal || !pVal || !tVal || !validEmails(eVal) || !oVal) {
-          showToast("Preencha Cliente, Protocolo IP, Telefone, E-mail(s) válido(s) e Operador.", true);
-          return;
-        }
-        if (!prod || !serv) {
-          showToast("Selecione Produto e Solicitação.", true);
-          return;
-        }
-
-        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-        var exType = document.getElementById("v51ExType")?.value || "";
-        var titleIssued = document.getElementById("v51TitleIssued")?.value || "";
-        var qty = document.getElementById("v51ExQty")?.value || "1";
-        var val = document.getElementById("v51ExValue")?.value || "";
-        var titleNum = document.getElementById("v51TitleNumber")?.value || "";
-        var titleDue = document.getElementById("v51TitleDue")?.value || "";
-        var clientExtId = document.getElementById("v51ClientExtId")?.value || "";
-        var emissionDate = document.getElementById("v51TitleEmissionDate")?.value || "";
-
-        if (isEx) {
-          if (!exType || !titleIssued) {
-            showToast("Selecione Tipo de Isenção e se o Título foi emitido.", true);
-            return;
-          }
-          if (!val.trim()) {
-            showToast("Informe o valor da isenção.", true);
-            return;
-          }
-          if (titleIssued === "SIM" && (!titleNum.trim() || !titleDue || !clientExtId.trim())) {
-            showToast("Para título emitido, informe Número do título, Vencimento e ID Cliente.", true);
-            return;
-          }
-          if (titleIssued === "NAO" && !emissionDate) {
-            showToast("Para título não emitido, informe a Data de emissão do título.", true);
-            return;
-          }
-        }
-
-        var now = new Date();
-        var stamp = String(now.getDate()).padStart(2,"0") + "/" + String(now.getMonth()+1).padStart(2,"0") + "/" + now.getFullYear() + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-
-        var newRec = {
-          id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random()*899),
-          mes: getCurrentMonthKey(),
-          operator: oVal,
-          product: prod,
-          client: cVal,
-          contact: tVal,
-          clientEmail: eVal,
-          emailCc: CC_MANAGER,
-          ipProtocol: pVal,
-          solicitacao: serv,
-          terceiro: isEx ? "Financeiro" : (terSel?.value || "MoveMais"),
-          exemptionType: isEx ? exType : "",
-          titleIssued: isEx ? titleIssued : "",
-          qty: isEx ? qty : "",
-          value: isEx ? val : "",
-          invoiceTitle: isEx ? titleNum : "",
-          titleDueDate: isEx ? formatOnlyDateBR(titleDue) : "",
-          clientId: isEx ? clientExtId : "",
-          titleEmissionDate: isEx ? formatOnlyDateBR(emissionDate) : "",
-          emissionConfirmedAt: "",
-          bitrixLink: linkInp ? linkInp.value.trim() : "",
-          status: "Em andamento",
-          startDate: stamp,
-          endDate: "",
-          durationDays: null,
-          returnDate: isEx ? (titleIssued === "SIM" ? formatOnlyDateBR(titleDue) : formatOnlyDateBR(emissionDate)) : (formatOnlyDateBR(retInp?.value) || "A definir"),
-          description: descVal,
-          updatedAt: now.toISOString()
-        };
-
-        allTickets.unshift(newRec);
-        saveStoredTickets();
-
-        var shouldSendNow = !isEx || (titleIssued === "SIM");
-        registerPendingOp("create", newRec);
-        setSyncBadge("syncing", "⏳ Salvando...");
-        fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            apiKey: API_KEY,
-            action: "create",
-            id: newRec.id,
-            ticket: newRec,
-            cc: CC_MANAGER,
-            sendOpeningEmails: shouldSendNow,
-            notifyClient: shouldSendNow && !!(document.getElementById("modalNotifyClientCheck")?.checked),
-            notifyPartner: shouldSendNow && !!(document.getElementById("modalNotifyPartnerCheck")?.checked)
-          })
-        })
-        .then(function(){ confirmPendingOp(newRec.id); setSyncBadge("", "↻ ● Sincronizado"); })
-        .catch(function(){ setSyncBadge("offline", "↻ ● Pendente"); });
-
-        document.getElementById("modalOverlay").style.display = "none";
-        renderAll();
-        openDrawer(newRec);
-        showToast(isEx && titleIssued === "NAO"
-          ? "Isenção agendada para emissão (sem e-mail na abertura; exige confirmação no dia T)."
-          : "Demanda registrada e e-mails programados.");
-      };
-    })();
-
-    // =========================================================================
-    // V52: REFORMULAÇÃO COMPLETA ISENÇÃO + DRAWER HORIZONTAL + SUBTÍTULOS
-    // =========================================================================
-    (function() {
-      var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
-      var UNIT_PRICE_CENTS = 1500; // R$ 15,00 por unidade (ajustável)
 
       var form = document.getElementById("newDemandForm");
-      var prodSel = document.getElementById("modalProductSelect");
-      var servSel = document.getElementById("modalServiceSelect");
-      var terSel  = document.getElementById("modalTerceiroSelect");
-      var opSel   = document.getElementById("modalOperatorSelect");
+      if (!form) return;
+      form.noValidate = true;
+      form.setAttribute("novalidate", "novalidate");
+
+      var prodSel   = document.getElementById("modalProductSelect");
+      var servSel   = document.getElementById("modalServiceSelect");
+      var terSel    = document.getElementById("modalTerceiroSelect");
+      var opSel     = document.getElementById("modalOperatorSelect");
       var clientInp = document.getElementById("modalClientInput");
       var protoInp  = document.getElementById("modalIpProtocolInput");
-      var contactInp = form ? form.querySelector('input[name="contact"]') : null;
-      var emailInp = document.getElementById("modalClientEmailInput");
-      var retInp   = document.getElementById("modalReturnDateInput");
-      var retLbl   = document.getElementById("modalReturnDateLabel");
-      var descInp  = document.getElementById("modalDescInput");
-      var descLbl  = document.getElementById("modalDescLabel");
-      var linkInp  = document.getElementById("modalLinkInput");
+      var contactInp = form.querySelector('input[name="contact"]');
+      var emailInp  = document.getElementById("modalClientEmailInput");
+      var retInp    = document.getElementById("modalReturnDateInput");
+      var descInp   = document.getElementById("modalDescInput");
+      var linkInp   = document.getElementById("modalLinkInput");
 
-      // Garantir opção vazia em Produto e remover obrigatoriedade de título/retorno/descrição na etapa 1
+      function stripAllRequiredInModal() {
+        var allControls = form.querySelectorAll("input, select, textarea");
+        for (var i = 0; i < allControls.length; i++) {
+          allControls[i].required = false;
+          allControls[i].removeAttribute("required");
+        }
+      }
+      stripAllRequiredInModal();
+
+      // 1) Fixa "Operador Responsável" na Seção 1 (1. Cliente & Protocolo IP)
+      if (opSel) {
+        var opWrap = opSel.parentElement;
+        var opLbl = opWrap ? opWrap.querySelector("label") : null;
+        if (opLbl) opLbl.innerText = "Operador Responsável *";
+        var opRow = document.getElementById("v55FixedOperatorRow");
+        if (!opRow && opWrap) {
+          opRow = document.createElement("div");
+          opRow.className = "form-col-full";
+          opRow.id = "v55FixedOperatorRow";
+          opRow.appendChild(opWrap);
+          var afterPhone = (contactInp && contactInp.parentElement) ? contactInp.parentElement.nextElementSibling : null;
+          if (afterPhone) form.insertBefore(opRow, afterPhone);
+        }
+      }
+
+      // 2) Garante opção vazia inicial em Produto
       if (prodSel && !prodSel.querySelector('option[value=""]')) {
         var optEmpty = document.createElement("option");
         optEmpty.value = "";
         optEmpty.textContent = "Selecione o produto...";
         prodSel.insertBefore(optEmpty, prodSel.firstChild);
       }
-      if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
-      if (retInp)  { retInp.required = false; retInp.removeAttribute("required"); }
-      if (descInp) { descInp.required = false; descInp.removeAttribute("required"); }
 
-      // Mover E-mail do Cliente para dentro do bloco 3 (Disparos e-mail)
+      // Renomeia divisor da Seção 2 para "2. Classificação"
+      var modalDividers = form.querySelectorAll(".modal-section-divider-v44");
+      if (modalDividers[1]) modalDividers[1].innerText = "2. Classificação";
+
+      // Configura campo de E-mail do Cliente (suporte a múltiplos separados por vírgula)
       var emailWrap = emailInp ? emailInp.parentElement : null;
       if (emailInp) {
         emailInp.type = "text";
-        emailInp.required = false;
         emailInp.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
+        var eLbl = emailWrap ? emailWrap.querySelector("label") : null;
+        if (eLbl) eLbl.innerText = "E-mail cliente (separe por vírgula se houver mais de um) *";
       }
 
-      // Criar bloco V52 de Isenção dentro do modal
-      var exBox = document.getElementById("v52ExemptionBox");
-      if (form && !exBox) {
+      // 3) Cria Bloco 3 exclusivo de Isenção
+      var exBox = document.getElementById("v55ExemptionBox");
+      if (!exBox) {
         exBox = document.createElement("div");
-        exBox.id = "v52ExemptionBox";
+        exBox.id = "v55ExemptionBox";
         exBox.className = "form-col-full";
         exBox.style.cssText = "background:var(--bg-input);border:1px solid var(--border-strong);border-radius:4px;padding:12px;display:none;flex-direction:column;gap:10px;";
         exBox.innerHTML =
-          '<div class="modal-section-divider-v44" style="margin-top:0;">3. Disparos e-mail • Isenção</div>' +
-          '<div id="v52EmailSlot"></div>' +
+          '<div class="modal-section-divider-v44" style="margin-top:0;">3. Disparos e-mail</div>' +
+          '<div id="v55EmailSlot"></div>' +
           '<div class="edit-grid-2">' +
             '<div>' +
               '<label class="edit-label">Tipo de isenção *</label>' +
-              '<select class="edit-select" id="v52ExType" onchange="v52SyncExemption()">' +
+              '<select class="edit-select" id="v55ExType">' +
                 '<option value="">Selecione...</option>' +
                 '<option value="MENSALIDADE">Mensalidade</option>' +
                 '<option value="ADESAO">Adesão</option>' +
@@ -9577,7 +8570,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '</div>' +
             '<div>' +
               '<label class="edit-label">Título emitido? *</label>' +
-              '<select class="edit-select" id="v52TitleIssued" onchange="v52SyncExemption()">' +
+              '<select class="edit-select" id="v55TitleIssued">' +
                 '<option value="">Selecione...</option>' +
                 '<option value="SIM">Sim</option>' +
                 '<option value="NAO">Não</option>' +
@@ -9585,73 +8578,71 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '</div>' +
           '</div>' +
           '<div class="edit-grid-2">' +
-            '<div><label class="edit-label">Quantidade *</label><input class="edit-input" type="number" min="1" id="v52ExQty" value="1" oninput="v52RecalcValue()" /></div>' +
-            '<div><label class="edit-label">Valor (R$ BR)</label><input class="edit-input" type="text" id="v52ExValue" value="R$ 15,00" readonly /></div>' +
+            '<div><label class="edit-label">Quantidade *</label><input class="edit-input" type="number" min="1" step="1" id="v55ExQty" value="1" /></div>' +
+            '<div><label class="edit-label">Valor (R$ BR) *</label><input class="edit-input" type="text" id="v55ExValue" value="R$ 15,00" placeholder="R$ 0,00" /></div>' +
           '</div>' +
-          '<div id="v52TitleYesFields" style="display:none;" class="edit-grid-2">' +
-            '<div><label class="edit-label">Número título *</label><input class="edit-input" id="v52TitleNum" placeholder="Ex.: 305145" oninput="v52RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">Data de vencimento *</label><input class="edit-input" type="date" id="v52TitleDue" oninput="v52RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">ID Cliente *</label><input class="edit-input" id="v52ClientId" placeholder="Ex.: 3929" oninput="v52RefreshPreview()" /></div>' +
-            '<div><label class="edit-label">Nome fantasia cliente *</label><input class="edit-input" id="v52FantasyName" placeholder="Ex.: Teste" oninput="v52RefreshPreview()" /></div>' +
+          '<div id="v55TitleYesFields" style="display:none;" class="edit-grid-2">' +
+            '<div><label class="edit-label">Número título *</label><input class="edit-input" type="text" id="v55TitleNum" placeholder="Ex.: 305145" /></div>' +
+            '<div><label class="edit-label">Data de vencimento *</label><input class="edit-input" type="date" id="v55TitleDue" /></div>' +
+            '<div><label class="edit-label">ID Cliente *</label><input class="edit-input" type="text" id="v55ClientId" placeholder="Ex.: 3929" /></div>' +
+            '<div><label class="edit-label">Nome fantasia cliente *</label><input class="edit-input" type="text" id="v55FantasyName" placeholder="Ex.: Teste" /></div>' +
           '</div>' +
-          '<div id="v52TitleNoFields" style="display:none;">' +
+          '<div id="v55TitleNoFields" style="display:none;">' +
             '<label class="edit-label">Data de emissão do título *</label>' +
-            '<input class="edit-input" type="date" id="v52EmissionDate" oninput="v52RefreshPreview()" />' +
+            '<input class="edit-input" type="date" id="v55EmissionDate" />' +
           '</div>' +
           '<div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-              '<label class="edit-label" style="margin:0;">Prévia do e-mail ao Financeiro (revisão)</label>' +
-              '<button type="button" class="btn-stamp" onclick="v52CopyPreview()">Copiar prévia</button>' +
+              '<label class="edit-label" style="margin:0;">Prévia do e-mail ao Financeiro (para revisão)</label>' +
+              '<button type="button" class="btn-stamp" id="v55BtnCopyPreview">Copiar prévia</button>' +
             '</div>' +
-            '<textarea class="edit-textarea" id="v52EmailPreview" rows="8" readonly></textarea>' +
+            '<textarea class="edit-textarea" id="v55EmailPreview" rows="9" readonly></textarea>' +
           '</div>';
 
         var submitRow = form.lastElementChild;
         if (submitRow) form.insertBefore(exBox, submitRow);
         else form.appendChild(exBox);
 
-        var slot = document.getElementById("v52EmailSlot");
+        var slot = document.getElementById("v55EmailSlot");
         if (slot && emailWrap) slot.appendChild(emailWrap);
       }
 
-      // Esconde caixas legadas v50/v51 para evitar duplicidade
-      ["v50ExemptionBox", "v51ExemptionBox"].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.style.display = "none";
-      });
-
-      function formatBRL(cents) {
-        var val = (cents / 100).toFixed(2).replace(".", ",");
-        return "R$ " + val;
+      function formatBRLFromCents(cents) {
+        var safe = isFinite(cents) && cents >= 0 ? cents : 0;
+        return "R$ " + (safe / 100).toFixed(2).replace(".", ",");
       }
 
-      window.v52RecalcValue = function() {
-        var qty = parseInt(document.getElementById("v52ExQty")?.value || "1", 10);
-        if (isNaN(qty) || qty < 1) qty = 1;
-        var valEl = document.getElementById("v52ExValue");
-        if (valEl) valEl.value = formatBRL(qty * UNIT_PRICE_CENTS);
-        window.v52RefreshPreview();
-      };
-
-      function parseEmails(raw) {
-        return String(raw || "").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+      function parseBRLToCents(str) {
+        var digits = String(str || "").replace(/\D/g, "");
+        return digits ? parseInt(digits, 10) : 0;
       }
-      function validEmails(raw) {
-        var list = parseEmails(raw);
+
+      function parseEmailList(raw) {
+        return String(raw || "").split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+      }
+      function isValidEmailList(raw) {
+        var list = parseEmailList(raw);
         if (!list.length) return false;
         var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return list.every(function(e){ return re.test(e); });
+        return list.every(function(em) { return re.test(em); });
       }
 
-      window.v52BuildFinanceEmail = function(t) {
+      // Construtores dos 3 templates oficiais de e-mail de Isenção
+      window.v55BuildFinanceEmail = function(t) {
         var rec = t || {};
-        var typeVal = (document.getElementById("v52ExType")?.value || rec.exemptionType || "MENSALIDADE").toUpperCase();
+        var typeVal = String(rec.exemptionType || document.getElementById("v55ExType")?.value || "MENSALIDADE").toUpperCase();
         var tariff = (typeVal === "ADESAO") ? "adesão" : "mensalidade";
-        var fantasy = (document.getElementById("v52FantasyName")?.value || clientInp?.value || rec.client || "Teste").trim();
-        var cid = (document.getElementById("v52ClientId")?.value || rec.clientId || "[ID]").trim();
-        var titleNum = (document.getElementById("v52TitleNum")?.value || rec.invoiceTitle || "[TITULO]").trim();
-        var valStr = (document.getElementById("v52ExValue")?.value || rec.value || "R$ 15,00").trim();
-        var opName = (opSel?.value || rec.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
+        var issued = String(rec.titleIssued || document.getElementById("v55TitleIssued")?.value || "SIM").toUpperCase();
+        var fantasy = String(
+          rec.client ||
+          (issued === "SIM" ? document.getElementById("v55FantasyName")?.value : "") ||
+          clientInp?.value ||
+          "Teste"
+        ).trim();
+        var cid = String(rec.clientId || document.getElementById("v55ClientId")?.value || "[ID]").trim();
+        var titleNum = String(rec.invoiceTitle || document.getElementById("v55TitleNum")?.value || "[TITULO]").trim();
+        var valStr = String(rec.value || document.getElementById("v55ExValue")?.value || "R$ 15,00").trim();
+        var opName = String(rec.operator || opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
 
         return [
           "Olá, equipe financeira!",
@@ -9669,14 +8660,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         ].join("\n");
       };
 
-      window.v52BuildClientRegisteredEmail = function(t) {
+      window.v55BuildClientRegisteredEmail = function(t) {
         var rec = t || {};
-        var name = (clientInp?.value || rec.client || "Cliente").trim();
-        var proto = (protoInp?.value || rec.ipProtocol || "").trim();
-        var opName = (opSel?.value || rec.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
+        var name = String(rec.client || clientInp?.value || "Cliente").trim();
+        var proto = String(rec.ipProtocol || protoInp?.value || "").trim();
+        var opName = String(rec.operator || opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
         return [
-          "Solicitação Registrada",
-          "",
           "Olá, " + name + "!",
           "",
           "Este chamado está sendo tratado sob protocolo: " + proto,
@@ -9688,13 +8677,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         ].join("\n");
       };
 
-      window.v52BuildClientFinalizedEmail = function(t) {
+      window.v55BuildClientFinalizedEmail = function(t) {
         var rec = t || {};
-        var name = rec.client || "Cliente";
-        var proto = rec.ipProtocol || "";
-        var titleNum = rec.invoiceTitle || "-";
-        var discount = rec.value || "R$ 15,00";
-        var opName = rec.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro");
+        var name = String(rec.client || "Cliente").trim();
+        var proto = String(rec.ipProtocol || "").trim();
+        var titleNum = String(rec.invoiceTitle || "-").trim();
+        var discount = String(rec.value || "R$ 15,00").trim();
+        var opName = String(rec.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
         return [
           "Olá, " + name + "!",
           "",
@@ -9713,102 +8702,185 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         ].join("\n");
       };
 
-      window.v52RefreshPreview = function() {
-        var ta = document.getElementById("v52EmailPreview");
+      function refreshPreview() {
+        var ta = document.getElementById("v55EmailPreview");
         if (!ta) return;
-        var fInput = document.getElementById("v52FantasyName");
-        if (fInput && !fInput.value && clientInp && clientInp.value) fInput.value = clientInp.value;
-        ta.value = window.v52BuildFinanceEmail();
-      };
+        ta.value = window.v55BuildFinanceEmail();
+      }
 
-      window.v52CopyPreview = function() {
-        var ta = document.getElementById("v52EmailPreview");
-        if (!ta) return;
-        navigator.clipboard.writeText(ta.value).then(function(){ showToast("Prévia copiada!"); });
-      };
+      // Eventos de Quantidade, Valor editável em Real BR e campos da Isenção
+      var qtyEl = document.getElementById("v55ExQty");
+      var valEl = document.getElementById("v55ExValue");
+      if (qtyEl) {
+        qtyEl.addEventListener("input", function() {
+          var q = parseInt(qtyEl.value || "1", 10);
+          if (isNaN(q) || q < 1) q = 1;
+          if (valEl) valEl.value = formatBRLFromCents(q * unitPriceCents);
+          refreshPreview();
+        });
+      }
+      if (valEl) {
+        valEl.addEventListener("input", function() {
+          var cents = parseBRLToCents(valEl.value);
+          valEl.value = formatBRLFromCents(cents);
+          var q = parseInt(qtyEl?.value || "1", 10);
+          if (isNaN(q) || q < 1) q = 1;
+          if (cents > 0) unitPriceCents = Math.round(cents / q);
+          refreshPreview();
+        });
+      }
 
-      window.v52SyncExemption = function() {
-        var prod = normalizeProduct(prodSel?.value);
-        var serv = servSel?.value || "";
-        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-        var box = document.getElementById("v52ExemptionBox");
-        if (box) box.style.display = isEx ? "flex" : "none";
-        if (!isEx) return;
+      ["v55ExType", "v55TitleIssued", "v55TitleNum", "v55TitleDue", "v55ClientId", "v55FantasyName", "v55EmissionDate"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", syncModalFlow);
+          el.addEventListener("change", syncModalFlow);
+        }
+      });
 
-        var issued = document.getElementById("v52TitleIssued")?.value || "";
-        var yesBox = document.getElementById("v52TitleYesFields");
-        var noBox  = document.getElementById("v52TitleNoFields");
-        if (yesBox) yesBox.style.display = (issued === "SIM") ? "grid" : "none";
-        if (noBox)  noBox.style.display  = (issued === "NAO") ? "block" : "none";
-        window.v52RecalcValue();
-      };
+      var copyBtn = document.getElementById("v55BtnCopyPreview");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function() {
+          var ta = document.getElementById("v55EmailPreview");
+          if (ta && navigator.clipboard) {
+            navigator.clipboard.writeText(ta.value).then(function() { showToast("Prévia copiada!"); });
+          }
+        });
+      }
 
-      function v52ApplyModalSteps() {
-        if (!form) return;
+      // Controlador ÚNICO de visibilidade progressiva do modal
+      function syncModalFlow() {
+        stripAllRequiredInModal();
+
         var cVal = (clientInp?.value || "").trim();
         var pVal = (protoInp?.value || "").trim();
         var tVal = (contactInp?.value || "").trim();
         var oVal = (opSel?.value || "").trim();
-        var step1Ok = !!(cVal && pVal && tVal && oVal);
+        var step1Complete = !!(cVal && pVal && tVal && oVal);
 
-        // Na etapa 1, esconde e-mail do cliente até a etapa 3 (Isenção)
-        if (emailWrap) emailWrap.style.display = "none";
+        // Seção 1 e Operador sempre visíveis
+        var opRow = document.getElementById("v55FixedOperatorRow");
+        if (opRow) opRow.style.display = "";
+        if (opSel && opSel.parentElement) opSel.parentElement.style.display = "";
 
         var divs = form.querySelectorAll(".modal-section-divider-v44");
-        var div2 = divs[1], div3 = divs[2];
+        var div2 = divs[1];
+        // Nota: como #v55ExemptionBox tem um .modal-section-divider-v44 interno, pegamos o divisor original de disparos pelo texto ou posição
+        var origDiv3 = null;
+        for (var i = 0; i < divs.length; i++) {
+          if (divs[i].innerText.indexOf("Disparos Automáticos") !== -1) origDiv3 = divs[i];
+        }
+
+        // 2. Classificação: Produto aparece após Etapa 1; Solicitação após Produto; Parceiro após Solicitação
+        if (div2) div2.style.display = step1Complete ? "" : "none";
+        if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Complete ? "" : "none";
+
+        var rawProd = step1Complete && prodSel ? prodSel.value : "";
+        var hasProd = !!rawProd;
+        if (servSel && servSel.parentElement) servSel.parentElement.style.display = hasProd ? "" : "none";
+
+        var rawServ = hasProd && servSel ? servSel.value : "";
+        var hasServ = !!rawServ;
+        if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasServ ? "" : "none";
+
+        var normP = hasProd ? normalizeProduct(rawProd) : "";
+        var isIsencao = !!(hasServ && rawServ === "Isenção");
+
         var retWrap = retInp ? retInp.parentElement : null;
         var descWrap = descInp ? descInp.parentElement : null;
         var dispBox = form.querySelector(".modal-dispatch-box-v44");
+        var linkGrp = document.getElementById("modalLinkGroup");
+        var helperContainer = document.getElementById("v45HelperContainer");
 
-        if (retWrap) retWrap.style.display = "none";
-        if (descWrap) descWrap.style.display = "none";
-        if (div3) div3.style.display = "none";
-        if (dispBox) dispBox.style.display = "none";
-        if (document.getElementById("modalLinkGroup")) document.getElementById("modalLinkGroup").style.display = "none";
+        if (!hasServ) {
+          if (exBox) exBox.style.display = "none";
+          if (retWrap) retWrap.style.display = "none";
+          if (descWrap) descWrap.style.display = "none";
+          if (origDiv3) origDiv3.style.display = "none";
+          if (dispBox) dispBox.style.display = "none";
+          if (linkGrp) linkGrp.style.display = "none";
+          if (helperContainer) helperContainer.style.display = "none";
+          return;
+        }
 
-        if (div2) div2.style.display = step1Ok ? "" : "none";
-        if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Ok ? "" : "none";
+        if (isIsencao) {
+          // Fluxo exclusivo de Isenção: sem data de retorno antiga, sem observação, sem título de e-mail
+          if (terSel) terSel.value = "Financeiro";
+          if (retWrap) retWrap.style.display = "none";
+          if (descWrap) descWrap.style.display = "none";
+          if (origDiv3) origDiv3.style.display = "none";
+          if (dispBox) dispBox.style.display = "none";
+          if (linkGrp) linkGrp.style.display = "none";
+          if (helperContainer) helperContainer.style.display = "none";
 
-        var hasProd = !!(step1Ok && prodSel && prodSel.value);
-        if (servSel && servSel.parentElement) servSel.parentElement.style.display = hasProd ? "" : "none";
+          var slot = document.getElementById("v55EmailSlot");
+          if (slot && emailWrap && emailWrap.parentElement !== slot) slot.appendChild(emailWrap);
+          if (emailWrap) emailWrap.style.display = "";
 
-        var hasServ = !!(hasProd && servSel && servSel.value);
-        if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasServ ? "" : "none";
+          if (exBox) exBox.style.display = "flex";
+          var issued = document.getElementById("v55TitleIssued")?.value || "";
+          var yesBox = document.getElementById("v55TitleYesFields");
+          var noBox  = document.getElementById("v55TitleNoFields");
+          if (yesBox) yesBox.style.display = (issued === "SIM") ? "grid" : "none";
+          if (noBox)  noBox.style.display  = (issued === "NAO") ? "block" : "none";
 
-        var isEx = (hasServ && normalizeProduct(prodSel.value) === "PEDÁGIO" && servSel.value === "Isenção");
-        var exBox = document.getElementById("v52ExemptionBox");
-        if (exBox) exBox.style.display = isEx ? "flex" : "none";
-        if (isEx && emailWrap) emailWrap.style.display = "";
-
-        ["v50ExemptionBox", "v51ExemptionBox", "v45HelperContainer", "v47EmailTemplatesBox"].forEach(function(id) {
-          var el = document.getElementById(id);
-          if (el) el.style.display = "none";
-        });
-
-        window.v52SyncExemption();
+          var fantasyEl = document.getElementById("v55FantasyName");
+          if (issued === "SIM" && fantasyEl && !fantasyEl.dataset.userEdited && cVal) {
+            fantasyEl.value = cVal;
+          }
+          refreshPreview();
+        } else {
+          // Demais solicitações (mantém compatibilidade até serem reformuladas)
+          if (exBox) exBox.style.display = "none";
+          if (descWrap) {
+            descWrap.style.display = "";
+            if (emailWrap && emailWrap.parentElement !== form) {
+              form.insertBefore(emailWrap, descWrap);
+            }
+            if (emailWrap) emailWrap.style.display = "";
+          }
+          if (retWrap) retWrap.style.display = "";
+          if (origDiv3) origDiv3.style.display = "";
+          if (dispBox) dispBox.style.display = "flex";
+        }
       }
 
-      openNewModal = function() {
-        if (form) form.reset();
+      var fantasyInputEl = document.getElementById("v55FantasyName");
+      if (fantasyInputEl) {
+        fantasyInputEl.addEventListener("input", function() {
+          fantasyInputEl.dataset.userEdited = fantasyInputEl.value.trim() ? "1" : "";
+        });
+      }
+
+      // Sobrescreve abertura e selects do modal de forma limpa
+      window.openNewModal = function() {
+        isSubmittingDemand = false;
+        unitPriceCents = 1500;
+        form.reset();
+        stripAllRequiredInModal();
+
         if (typeof refreshOperatorDropdowns === "function") refreshOperatorDropdowns();
         if (opSel && typeof getActiveOperator === "function") opSel.value = getActiveOperator();
         if (prodSel) prodSel.value = "";
         if (servSel) servSel.innerHTML = "";
-        if (linkInp) { linkInp.required = false; linkInp.removeAttribute("required"); }
-        if (retInp)  { retInp.required = false; retInp.removeAttribute("required"); }
-        if (descInp) { descInp.required = false; descInp.removeAttribute("required"); }
-        var qtyEl = document.getElementById("v52ExQty");
         if (qtyEl) qtyEl.value = "1";
+        if (valEl) valEl.value = "R$ 15,00";
+        if (fantasyInputEl) { fantasyInputEl.value = ""; fantasyInputEl.dataset.userEdited = ""; }
+        ["v55ExType", "v55TitleIssued", "v55TitleNum", "v55TitleDue", "v55ClientId", "v55EmissionDate"].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+
         var ov = document.getElementById("modalOverlay");
         if (ov) ov.style.display = "flex";
-        v52ApplyModalSteps();
+        syncModalFlow();
       };
 
-      onModalProductChange = function() {
+      window.onModalProductChange = function() {
         var raw = prodSel ? prodSel.value : "";
         if (!raw) {
           if (servSel) servSel.innerHTML = "";
-          v52ApplyModalSteps();
+          syncModalFlow();
           return;
         }
         var prod = normalizeProduct(raw);
@@ -9816,53 +8888,337 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           ? ["Isenção", "Contestação", "Cobrança fora da TAG", "Exceção VPO", "Rastreamento TAG", "Erro de integração"]
           : (prod === "MANUTENÇÃO")
             ? ["Layout XML", "Correção/Liberação de tela"]
-            : ["Rastreamento cartão", "Correção/Liberação de tela", "Erro de integração"];
+            : (prod === "PLATAFORMA")
+              ? ["Correção/Liberação de tela"]
+              : ["Rastreamento cartão", "Correção/Liberação de tela", "Isenção", "Erro de integração"];
+
         if (servSel) {
           servSel.innerHTML = '<option value="">Selecione a solicitação...</option>' +
-            opts.map(function(o){ return '<option value="' + o + '">' + o + '</option>'; }).join("");
+            opts.map(function(o) { return '<option value="' + o + '">' + o + '</option>'; }).join("");
           servSel.value = "";
         }
-        v52ApplyModalSteps();
+        syncModalFlow();
       };
 
-      onModalServiceChange = function() {
+      window.onModalServiceChange = function() {
         var prod = normalizeProduct(prodSel?.value || "PEDÁGIO");
         var serv = servSel?.value || "";
-        if (terSel) {
-          terSel.value = (serv === "Isenção") ? "Financeiro" : (prod === "PEDÁGIO" ? "MoveMais" : "T.I");
+        if (terSel && serv) {
+          if (serv === "Isenção") terSel.value = "Financeiro";
+          else if (prod === "PEDÁGIO") terSel.value = "MoveMais";
+          else terSel.value = getResponsibleSector(prod, serv) || "T.I";
         }
-        v52ApplyModalSteps();
+        var hc = document.getElementById("v45HelperContainer");
+        if (hc && serv !== "Isenção") {
+          var tb = document.getElementById("v45TagBox");
+          var cb = document.getElementById("v45ContestBox");
+          var vb = document.getElementById("v45VpoBox");
+          if (tb) tb.style.display = (serv === "Cobrança fora da TAG") ? "block" : "none";
+          if (cb) cb.style.display = (serv === "Contestação") ? "block" : "none";
+          if (vb) vb.style.display = (serv === "Exceção VPO") ? "block" : "none";
+          hc.style.display = (serv === "Cobrança fora da TAG" || serv === "Contestação" || serv === "Exceção VPO") ? "flex" : "none";
+        }
+        syncModalFlow();
       };
 
-      if (form) {
-        form.addEventListener("input", v52ApplyModalSteps);
-        form.addEventListener("change", v52ApplyModalSteps);
+      form.addEventListener("input", syncModalFlow);
+      form.addEventListener("change", syncModalFlow);
+
+      // Envio unificado para o Apps Script (compatível com Código.gs atual e novo)
+      function dispatchToBackend(payload) {
+        payload.apiKey = typeof API_KEY !== "undefined" ? API_KEY : "";
+        payload.cc = CC_MANAGER;
+        if (typeof setSyncBadge === "function") setSyncBadge("syncing", "⏳ Sincronizando...");
+        return fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.text(); })
+        .then(function(raw) {
+          if (payload.id && typeof confirmPendingOp === "function") confirmPendingOp(payload.id);
+          if (typeof setSyncBadge === "function") setSyncBadge("", "↻ ● Sincronizado");
+          return raw;
+        })
+        .catch(function(err) {
+          console.warn("Envio pendente:", err);
+          if (typeof setSyncBadge === "function") setSyncBadge("offline", "↻ ● Pendente");
+        });
       }
 
-      // Drawer horizontal, sem informações duplicadas, sem aba Histórico & SLA, subtítulos separados
-      var _origOpenDrawer = openDrawer;
+      // 4) SUBMIT DEFINITIVO (+ Registrar & Disparar)
+      window.v55SubmitDemand = function(e) {
+        if (e) {
+          e.preventDefault();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }
+        if (isSubmittingDemand) return false;
+
+        stripAllRequiredInModal();
+
+        var cVal = (clientInp?.value || "").trim();
+        var pVal = (protoInp?.value || "").trim();
+        var tVal = (contactInp?.value || "").trim();
+        var oVal = (opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro") || "").trim();
+
+        if (!cVal) { showToast("Informe o Cliente / Transportadora.", true); clientInp?.focus(); return false; }
+        if (!pVal) { showToast("Informe o Protocolo IP.", true); protoInp?.focus(); return false; }
+        if (!tVal) { showToast("Informe o Telefone / WhatsApp do solicitante.", true); contactInp?.focus(); return false; }
+        if (!oVal) { showToast("Selecione o Operador Responsável.", true); opSel?.focus(); return false; }
+
+        var rawProd = (prodSel?.value || "").trim();
+        var serv = (servSel?.value || "").trim();
+        if (!rawProd) { showToast("Selecione o Produto em 2. Classificação.", true); prodSel?.focus(); return false; }
+        if (!serv) { showToast("Selecione a Solicitação em 2. Classificação.", true); servSel?.focus(); return false; }
+
+        var prod = normalizeProduct(rawProd);
+        var isEx = (serv === "Isenção");
+        var eVal = (emailInp?.value || "").trim();
+
+        if (isEx) {
+          if (!isValidEmailList(eVal)) {
+            showToast("Informe um e-mail válido do cliente (separe múltiplos por vírgula).", true);
+            emailInp?.focus();
+            return false;
+          }
+          var exType = (document.getElementById("v55ExType")?.value || "").trim();
+          var titleIssued = (document.getElementById("v55TitleIssued")?.value || "").trim();
+          var qty = (document.getElementById("v55ExQty")?.value || "1").trim();
+          var valStr = (document.getElementById("v55ExValue")?.value || "").trim();
+          var centsCheck = parseBRLToCents(valStr);
+
+          if (!exType) { showToast("Selecione o Tipo de isenção (Mensalidade ou Adesão).", true); document.getElementById("v55ExType")?.focus(); return false; }
+          if (!titleIssued) { showToast("Selecione se o Título já foi emitido (Sim ou Não).", true); document.getElementById("v55TitleIssued")?.focus(); return false; }
+          if (centsCheck <= 0) { showToast("Informe um Valor maior que R$ 0,00.", true); document.getElementById("v55ExValue")?.focus(); return false; }
+
+          var titleNum = (document.getElementById("v55TitleNum")?.value || "").trim();
+          var titleDue = (document.getElementById("v55TitleDue")?.value || "").trim();
+          var clientId = (document.getElementById("v55ClientId")?.value || "").trim();
+          var fantasy  = (document.getElementById("v55FantasyName")?.value || cVal).trim();
+          var emissionDate = (document.getElementById("v55EmissionDate")?.value || "").trim();
+
+          if (titleIssued === "SIM") {
+            if (!titleNum) { showToast("Informe o Número do título.", true); document.getElementById("v55TitleNum")?.focus(); return false; }
+            if (!titleDue) { showToast("Informe a Data de vencimento do título.", true); document.getElementById("v55TitleDue")?.focus(); return false; }
+            if (!clientId) { showToast("Informe o ID Cliente.", true); document.getElementById("v55ClientId")?.focus(); return false; }
+            if (!fantasy)  { showToast("Informe o Nome fantasia do cliente.", true); document.getElementById("v55FantasyName")?.focus(); return false; }
+          } else {
+            if (!emissionDate) { showToast("Informe a Data de emissão do título.", true); document.getElementById("v55EmissionDate")?.focus(); return false; }
+          }
+
+          isSubmittingDemand = true;
+          try {
+            var now = new Date();
+            var stamp = String(now.getDate()).padStart(2, "0") + "/" +
+                        String(now.getMonth() + 1).padStart(2, "0") + "/" +
+                        now.getFullYear() + " " +
+                        String(now.getHours()).padStart(2, "0") + ":" +
+                        String(now.getMinutes()).padStart(2, "0");
+
+            var displayClient = (titleIssued === "SIM" && fantasy) ? fantasy : cVal;
+            var tariffLabel = exType === "ADESAO" ? "Adesão" : "Mensalidade";
+            var summaryDesc = titleIssued === "SIM"
+              ? ("Isenção de " + tariffLabel + " • Título: " + titleNum + " (Venc.: " + formatOnlyDateBR(titleDue) + ") • ID Cliente: " + clientId + " • Qtd: " + qty + " • Valor: " + valStr)
+              : ("Isenção de " + tariffLabel + " • Aguardando emissão do título em " + formatOnlyDateBR(emissionDate) + " • Qtd: " + qty + " • Valor: " + valStr);
+
+            var newRec = {
+              id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
+              mes: getCurrentMonthKey(),
+              operator: oVal,
+              product: prod,
+              client: displayClient,
+              contact: tVal,
+              clientEmail: eVal,
+              emailCc: CC_MANAGER,
+              ipProtocol: pVal,
+              solicitacao: "Isenção",
+              terceiro: "Financeiro",
+              exemptionType: exType,
+              titleIssued: titleIssued,
+              qty: qty,
+              value: valStr,
+              invoiceTitle: titleIssued === "SIM" ? titleNum : "",
+              titleDueDate: titleIssued === "SIM" ? formatOnlyDateBR(titleDue) : "",
+              clientId: titleIssued === "SIM" ? clientId : "",
+              titleEmissionDate: titleIssued === "NAO" ? formatOnlyDateBR(emissionDate) : "",
+              financeSentAt: titleIssued === "SIM" ? now.toISOString() : "",
+              exemptConfirmed: false,
+              emailSentAt: now.toISOString(),
+              emailSentBy: oVal,
+              partnerNotifiedAt: titleIssued === "SIM" ? now.toISOString() : "",
+              status: "Em andamento",
+              startDate: stamp,
+              endDate: "",
+              durationDays: null,
+              returnDate: titleIssued === "SIM" ? formatOnlyDateBR(titleDue) : formatOnlyDateBR(emissionDate),
+              description: summaryDesc,
+              updatedAt: now.toISOString()
+            };
+
+            saveExMeta(newRec.id, {
+              exemptionType: newRec.exemptionType,
+              titleIssued: newRec.titleIssued,
+              qty: newRec.qty,
+              value: newRec.value,
+              invoiceTitle: newRec.invoiceTitle,
+              titleDueDate: newRec.titleDueDate,
+              clientId: newRec.clientId,
+              titleEmissionDate: newRec.titleEmissionDate,
+              financeSentAt: newRec.financeSentAt,
+              exemptConfirmed: false
+            });
+
+            allTickets.unshift(newRec);
+            saveStoredTickets();
+            registerPendingOp("create", newRec);
+
+            var finBody = window.v55BuildFinanceEmail(newRec);
+            var cliBody = window.v55BuildClientRegisteredEmail(newRec);
+
+            dispatchToBackend({
+              action: "create",
+              id: newRec.id,
+              ticket: newRec,
+              sendOpeningEmails: true,
+              notifyClient: true,
+              notifyPartner: (titleIssued === "SIM"),
+              sendClientRegisteredEmail: true,
+              clientRegisteredEmailSubject: "Solicitação Registrada - Protocolo " + pVal,
+              clientRegisteredEmailBody: cliBody,
+              sendFinanceExemptionEmail: (titleIssued === "SIM"),
+              financeEmailSubject: "Solicitação de Isenção (" + tariffLabel + ") - " + displayClient,
+              financeEmailBody: finBody
+            });
+
+            document.getElementById("modalOverlay").style.display = "none";
+            renderAll();
+            openDrawer(newRec);
+
+            showToast(titleIssued === "NAO"
+              ? "Demanda registrada! E-mail enviado ao cliente; Financeiro aguarda confirmação na data de emissão."
+              : "Demanda registrada! E-mails enviados ao Financeiro e ao Cliente.");
+          } finally {
+            isSubmittingDemand = false;
+          }
+          return false;
+        }
+
+        // Fluxo padrão para solicitações não-Isenção
+        var descVal = (descInp?.value || "").trim();
+        if (!descVal) {
+          showToast("Descreva os detalhes da solicitação.", true);
+          descInp?.focus();
+          return false;
+        }
+        isSubmittingDemand = true;
+        try {
+          var nowOther = new Date();
+          var stampOther = String(nowOther.getDate()).padStart(2, "0") + "/" +
+                           String(nowOther.getMonth() + 1).padStart(2, "0") + "/" +
+                           nowOther.getFullYear() + " " +
+                           String(nowOther.getHours()).padStart(2, "0") + ":" +
+                           String(nowOther.getMinutes()).padStart(2, "0");
+          var otherRec = {
+            id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
+            mes: getCurrentMonthKey(),
+            operator: oVal,
+            product: prod,
+            client: cVal,
+            contact: tVal,
+            clientEmail: eVal,
+            emailCc: CC_MANAGER,
+            ipProtocol: pVal,
+            solicitacao: serv,
+            terceiro: terSel?.value || getResponsibleSector(prod, serv) || "MoveMais",
+            bitrixLink: (linkInp?.value || "").trim(),
+            status: "Em andamento",
+            startDate: stampOther,
+            endDate: "",
+            durationDays: null,
+            returnDate: formatOnlyDateBR(retInp?.value) || getOfficialDeadline({ product: prod, solicitacao: serv, startDate: stampOther }) || "A definir",
+            description: descVal,
+            updatedAt: nowOther.toISOString()
+          };
+          allTickets.unshift(otherRec);
+          saveStoredTickets();
+          registerPendingOp("create", otherRec);
+          dispatchToBackend({
+            action: "create",
+            id: otherRec.id,
+            ticket: otherRec,
+            sendOpeningEmails: true,
+            notifyClient: !!eVal,
+            notifyPartner: true
+          });
+          document.getElementById("modalOverlay").style.display = "none";
+          renderAll();
+          openDrawer(otherRec);
+          showToast("Demanda registrada com sucesso!");
+        } finally {
+          isSubmittingDemand = false;
+        }
+        return false;
+      };
+
+      window.handleSaveDemandForm = window.v55SubmitDemand;
+      form.addEventListener("submit", window.v55SubmitDemand, true);
+
+      // 5) Alerta visual na Fila para Isenção aguardando "Confirmar envio"
+      var _origRenderColV55 = renderPartnerCardsColumn;
+      renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
+        _origRenderColV55(containerId, list, showSubPartnerTag);
+        var container = document.getElementById(containerId);
+        if (!container || !list || !list.length) return;
+        var sorted = list.slice().sort(function(a, b) {
+          var da = parseDateBR(a.startDate), db = parseDateBR(b.startDate);
+          var ta = da ? da.getTime() : 0, tb = db ? db.getTime() : 0;
+          return openSortMode === "newest" ? tb - ta : ta - tb;
+        });
+        var todayStr = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
+        var cards = container.querySelectorAll(".progress-card");
+        cards.forEach(function(card, idx) {
+          var t = applyExMetaToTicket(sorted[idx]);
+          if (!t || t.solicitacao !== "Isenção") return;
+          if (t.titleIssued === "NAO" && !t.financeSentAt) {
+            var emDate = t.titleEmissionDate || t.returnDate || "";
+            var isDue = emDate && (formatOnlyDateBR(emDate) === todayStr || isManualReturnPastDue(emDate));
+            if (isDue) {
+              card.style.borderColor = "#F59E0B";
+              card.style.boxShadow = "0 0 0 1px rgba(245,158,11,0.55)";
+            }
+            var strip = card.querySelector(".card-official-strip, .card-no-official-note");
+            if (strip) {
+              strip.innerHTML =
+                '<span class="card-official-label">Emissão: <strong>' + escapeHtml(emDate || "A definir") + '</strong></span>' +
+                '<span class="card-deadline-state ' + (isDue ? "late" : "today") + '">⚠ Confirmar envio</span>';
+            }
+          }
+        });
+      };
+
+      // 6) Drawer Horizontal (820px), sem aba Histórico & SLA, sem duplicação, com subtítulos separados e ações de Isenção
+      var _origOpenDrawerV55 = openDrawer;
       openDrawer = function(ticket, keepViewMode) {
-        _origOpenDrawer(ticket, keepViewMode);
-        var t = activeSelectedTicket || ticket;
+        _origOpenDrawerV55(ticket, keepViewMode);
+        var t = applyExMetaToTicket(activeSelectedTicket || ticket);
         if (!t) return;
 
         var drawerContent = document.querySelector("#drawerOverlay .drawer-content");
         if (drawerContent) drawerContent.classList.add("drawer-wide-v52");
 
-        // Esconde barra SLA duplicada, aba Histórico & SLA e caixa de mensagem duplicada
+        // Remove aba Histórico & SLA e elementos duplicados
         var slaStrip = document.getElementById("drawerTopSlaStrip");
         if (slaStrip) slaStrip.style.display = "none";
         var histTab = document.getElementById("btnDrawerTabHistory");
         if (histTab) histTab.style.display = "none";
         var histPane = document.getElementById("drawerTabPaneHistory");
-        if (histPane) histPane.style.display = "none";
-        var msgBox = document.getElementById("drawerCustomerMessageBox");
-        if (msgBox) msgBox.style.display = "none";
-        var grid = document.getElementById("drawerDetailGrid");
-        if (grid) grid.style.display = "none";
+        if (histPane) { histPane.style.display = "none"; histPane.classList.remove("active"); }
+        var tabsNav = document.querySelector(".drawer-tabs-nav-v44");
+        if (tabsNav) tabsNav.classList.add("two-tabs-v55");
 
-        // Subtítulos separados profissionalmente
-        var badges = document.querySelector("#drawerOverlay .drawer-meta-badges");
+        // Subtítulos separados de forma profissional
+        var badges = document.querySelector("#drawerOverlay .drawer-meta-badges, #drawerOverlay .drawer-meta-pills-v52");
         if (badges) {
           badges.className = "drawer-meta-pills-v52";
           badges.innerHTML =
@@ -9872,483 +9228,169 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '<span class="drawer-meta-chip-v52">Operador: <strong>' + escapeHtml(t.operator || "-") + '</strong></span>';
         }
 
-        // Bloco de confirmação / conclusão de Isenção no Resumo
+        var detailGrid = document.getElementById("drawerDetailGrid");
         var resumoPane = document.getElementById("drawerTabPaneResumo");
-        var exPanel = document.getElementById("v52DrawerExemptionPanel");
+        var exPanel = document.getElementById("v55DrawerExemptionPanel");
         if (resumoPane && !exPanel) {
           exPanel = document.createElement("div");
-          exPanel.id = "v52DrawerExemptionPanel";
+          exPanel.id = "v55DrawerExemptionPanel";
           resumoPane.appendChild(exPanel);
         }
-        if (exPanel) {
-          if (t.solicitacao === "Isenção") {
-            var isPendingEmission = (t.titleIssued === "NAO" && !t.financeSentAt);
-            var htmlPanel = "";
-            if (isPendingEmission) {
-              htmlPanel +=
+
+        if (t.solicitacao === "Isenção") {
+          if (detailGrid) detailGrid.style.display = "none";
+          var btnComplete = document.getElementById("btnCompleteTicket");
+          if (btnComplete && t.status === "Em andamento") btnComplete.style.display = "none";
+
+          if (exPanel) {
+            var tariffName = String(t.exemptionType || "").toUpperCase() === "ADESAO" ? "Adesão" : "Mensalidade";
+            var isPendingFinance = (t.status === "Em andamento" && t.titleIssued === "NAO" && !t.financeSentAt);
+            var isCompleted = (t.status === "Concluído" || !!t.exemptConfirmed);
+
+            var htmlParts = [];
+            htmlParts.push(
+              '<div class="exemption-summary-grid-v55">' +
+                '<div class="detail-cell"><div class="detail-cell-label">Status</div><div class="detail-cell-val">' + escapeHtml(t.status || "Em andamento") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Tipo de Isenção</div><div class="detail-cell-val">' + escapeHtml(tariffName) + ' (' + escapeHtml(t.qty || "1") + 'x)</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Valor a Isentar</div><div class="detail-cell-val" style="color:var(--tp-green);">' + escapeHtml(t.value || "R$ 15,00") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">Número do Título</div><div class="detail-cell-val">' + escapeHtml(t.invoiceTitle || "Aguardando emissão") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">ID Cliente</div><div class="detail-cell-val">' + escapeHtml(t.clientId || "-") + '</div></div>' +
+                '<div class="detail-cell"><div class="detail-cell-label">' + (t.titleIssued === "NAO" ? "Data de Emissão" : "Vencimento") + '</div><div class="detail-cell-val">' + escapeHtml(t.titleIssued === "NAO" ? (t.titleEmissionDate || t.returnDate || "-") : (t.titleDueDate || t.returnDate || "-")) + '</div></div>' +
+              '</div>'
+            );
+
+            if (isPendingFinance) {
+              htmlParts.push(
                 '<div class="exemption-confirm-banner-v52">' +
-                  '<div><strong style="color:var(--status-warn);">Confirmar envio</strong><div style="font-size:11px;color:var(--text-secondary);">Data de emissão: ' + escapeHtml(t.titleEmissionDate || "-") + '. Dispare a solicitação ao Financeiro com CC para Fábio.</div></div>' +
-                  '<button type="button" class="btn-action primary" onclick="v52ConfirmFinanceDispatch()">Confirmar envio</button>' +
-                '</div>';
+                  '<div style="flex:1;min-width:220px;">' +
+                    '<strong style="color:var(--status-warn);font-size:12px;">⚠ Confirmar envio ao Financeiro</strong>' +
+                    '<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Emissão programada para <strong>' + escapeHtml(t.titleEmissionDate || t.returnDate || "-") + '</strong>. Informe o título gerado (opcional) e confirme o disparo ao Financeiro:</div>' +
+                    '<div class="edit-grid-2" style="margin-top:8px;">' +
+                      '<input class="edit-input" type="text" id="v55DrawerTitleNum" placeholder="Nº do título emitido (ex.: 305145)" value="' + escapeHtml(t.invoiceTitle || "") + '" />' +
+                      '<input class="edit-input" type="text" id="v55DrawerClientId" placeholder="ID Cliente (ex.: 3929)" value="' + escapeHtml(t.clientId || "") + '" />' +
+                    '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn-action primary" onclick="window.v55ConfirmFinanceSend()">📨 Confirmar envio</button>' +
+                '</div>'
+              );
             }
-            htmlPanel +=
+
+            htmlParts.push(
               '<div class="exemption-confirm-box-v52">' +
-                '<div style="font-weight:800;font-size:11px;color:var(--tp-green);text-transform:uppercase;">Conclusão da Isenção</div>' +
+                '<div style="font-weight:800;font-size:11px;color:var(--tp-green);text-transform:uppercase;">Desfecho da Isenção</div>' +
                 '<label class="checkbox-pill-v43">' +
-                  '<input type="checkbox" id="v52ExemptConfirmedCheck" ' + (t.exemptConfirmed ? "checked disabled" : "") + ' onchange="v52OnExemptConfirmedChange()" />' +
-                  '<span>Valor isento confirmado (dispara e-mail final ao cliente e encerra)</span>' +
+                  '<input type="checkbox" id="v55ExemptDoneCheck" ' + (isCompleted ? "checked disabled" : "") + ' onchange="window.v55CompleteExemption()" />' +
+                  '<span>Isenção aplicada pelo Financeiro (disparar e-mail de confirmação ao cliente e encerrar card)</span>' +
                 '</label>' +
-                '<div style="font-size:11px;color:var(--text-muted);">Título: <strong>' + escapeHtml(t.invoiceTitle || "-") + '</strong> • Valor: <strong>' + escapeHtml(t.value || "R$ 15,00") + '</strong></div>' +
-              '</div>';
-            exPanel.innerHTML = htmlPanel;
+              '</div>'
+            );
+
+            exPanel.innerHTML = htmlParts.join("");
             exPanel.style.display = "flex";
             exPanel.style.flexDirection = "column";
             exPanel.style.gap = "10px";
-          } else {
-            exPanel.style.display = "none";
           }
+        } else {
+          if (exPanel) exPanel.style.display = "none";
+          var editForm = document.getElementById("drawerEditForm");
+          var isEditing = editForm && editForm.style.display === "flex";
+          if (detailGrid && !isEditing) detailGrid.style.display = "grid";
         }
       };
 
-      function postEmailPayload(payload) {
-        payload.cc = CC_MANAGER;
-        return fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        }).then(function(r){ return r.text(); }).catch(function(){ return ""; });
-      }
-
-      window.v52ConfirmFinanceDispatch = function() {
+      window.v55ConfirmFinanceSend = function() {
         if (!activeSelectedTicket) return;
-        var t = activeSelectedTicket;
-        t.financeSentAt = new Date().toISOString();
-        t.updatedAt = new Date().toISOString();
-        allTickets = allTickets.map(function(x){ return x.id === t.id ? t : x; });
+        var t = applyExMetaToTicket(activeSelectedTicket);
+        var typedTitle = (document.getElementById("v55DrawerTitleNum")?.value || "").trim();
+        var typedCid   = (document.getElementById("v55DrawerClientId")?.value || "").trim();
+        if (typedTitle) t.invoiceTitle = typedTitle;
+        if (typedCid)   t.clientId = typedCid;
+
+        var now = new Date();
+        t.financeSentAt = now.toISOString();
+        t.partnerNotifiedAt = now.toISOString();
+        t.updatedAt = now.toISOString();
+
+        saveExMeta(t.id, {
+          invoiceTitle: t.invoiceTitle,
+          clientId: t.clientId,
+          financeSentAt: t.financeSentAt
+        });
+        allTickets = allTickets.map(function(x) { return x.id === t.id ? t : x; });
         saveStoredTickets();
-        postEmailPayload({
+        registerPendingOp("update", t);
+
+        var finBody = window.v55BuildFinanceEmail(t);
+        dispatchToBackend({
           action: "update",
           id: t.id,
           ticket: t,
+          notifyPartner: true,
           sendFinanceExemptionEmail: true,
-          financeEmailBody: window.v52BuildFinanceEmail(t)
+          financeEmailSubject: "Solicitação de Isenção - " + (t.client || "Cliente"),
+          financeEmailBody: finBody
         });
-        showToast("E-mail de solicitação de isenção enviado ao Financeiro (CC: Fábio).");
+
+        showToast("Solicitação de isenção enviada ao Financeiro!");
         renderAll();
         openDrawer(t, true);
       };
 
-      window.v52OnExemptConfirmedChange = function() {
+      window.v55CompleteExemption = function() {
         if (!activeSelectedTicket) return;
-        var chk = document.getElementById("v52ExemptConfirmedCheck");
+        var chk = document.getElementById("v55ExemptDoneCheck");
         if (!chk || !chk.checked) return;
-        var t = activeSelectedTicket;
+
+        var t = applyExMetaToTicket(activeSelectedTicket);
+        var typedTitle = (document.getElementById("v55DrawerTitleNum")?.value || "").trim();
+        if (typedTitle && !t.invoiceTitle) t.invoiceTitle = typedTitle;
+
         var now = new Date();
-        var stamp = String(now.getDate()).padStart(2,"0") + "/" + String(now.getMonth()+1).padStart(2,"0") + "/" + now.getFullYear() + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
+        var d = String(now.getDate()).padStart(2, "0");
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var y = now.getFullYear();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        var nowStr = d + "/" + m + "/" + y + " " + hh + ":" + mm;
+
+        var start = parseDateBR(t.startDate);
+        var diffDays = start ? parseFloat(Math.max(0.1, (now - start) / 86400000).toFixed(1)) : 0.1;
+        var finalMsg = window.v55BuildClientFinalizedEmail(t);
+
         t.exemptConfirmed = true;
         t.status = "Concluído";
-        t.endDate = stamp;
+        t.endDate = nowStr;
+        t.durationDays = diffDays;
+        t.resolutionMessage = finalMsg;
+        t.emailSentAt = now.toISOString();
+        t.emailSentBy = t.operator || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro");
         t.updatedAt = now.toISOString();
-        allTickets = allTickets.map(function(x){ return x.id === t.id ? t : x; });
+
+        saveExMeta(t.id, {
+          invoiceTitle: t.invoiceTitle,
+          exemptConfirmed: true
+        });
+        allTickets = allTickets.map(function(x) { return x.id === t.id ? t : x; });
         saveStoredTickets();
-        postEmailPayload({
+        registerPendingOp("update", t);
+
+        dispatchToBackend({
           action: "update",
           id: t.id,
           ticket: t,
+          sendClientEmail: true,
           sendClientFinalEmail: true,
-          clientFinalEmailBody: window.v52BuildClientFinalizedEmail(t)
+          clientFinalEmailSubject: "Isenção Concluída - Protocolo " + (t.ipProtocol || ""),
+          clientFinalEmailBody: finalMsg
         });
-        showToast("E-mail final enviado ao cliente e demanda encerrada.");
+
+        showToast("E-mail de conclusão enviado ao cliente e card encerrado!");
         renderAll();
         openDrawer(t, true);
       };
 
-      handleSaveDemandForm = function(e) {
-        e.preventDefault();
-        var cVal = (clientInp?.value || "").trim();
-        var pVal = (protoInp?.value || "").trim();
-        var tVal = (contactInp?.value || "").trim();
-        var oVal = (opSel?.value || "").trim();
-        var prod = normalizeProduct(prodSel?.value || "");
-        var serv = servSel?.value || "";
-
-        if (!cVal || !pVal || !tVal || !oVal) {
-          showToast("Preencha Cliente/transportadora, Protocolo IP, Telefone solicitante e Operador responsável.", true);
-          return;
-        }
-        if (!prod || !serv) {
-          showToast("Selecione Produto e Solicitação.", true);
-          return;
-        }
-
-        var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-        var eVal = (emailInp?.value || "").trim();
-        var exType = document.getElementById("v52ExType")?.value || "";
-        var titleIssued = document.getElementById("v52TitleIssued")?.value || "";
-        var qty = document.getElementById("v52ExQty")?.value || "1";
-        var valStr = document.getElementById("v52ExValue")?.value || "R$ 15,00";
-        var titleNum = document.getElementById("v52TitleNum")?.value || "";
-        var titleDue = document.getElementById("v52TitleDue")?.value || "";
-        var clientId = document.getElementById("v52ClientId")?.value || "";
-        var fantasy = (document.getElementById("v52FantasyName")?.value || cVal).trim();
-        var emissionDate = document.getElementById("v52EmissionDate")?.value || "";
-
-        if (isEx) {
-          if (!validEmails(eVal)) {
-            showToast("Informe ao menos um e-mail válido do cliente (separe por vírgula).", true);
-            return;
-          }
-          if (!exType || !titleIssued) {
-            showToast("Selecione Tipo de isenção e Título emitido.", true);
-            return;
-          }
-          if (titleIssued === "SIM" && (!titleNum.trim() || !titleDue || !clientId.trim() || !fantasy.trim())) {
-            showToast("Preencha Número título, Data de vencimento, ID Cliente e Nome fantasia cliente.", true);
-            return;
-          }
-          if (titleIssued === "NAO" && !emissionDate) {
-            showToast("Informe a Data de emissão do título.", true);
-            return;
-          }
-        }
-
-        var now = new Date();
-        var stamp = String(now.getDate()).padStart(2,"0") + "/" + String(now.getMonth()+1).padStart(2,"0") + "/" + now.getFullYear() + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-
-        var newRec = {
-          id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random()*899),
-          mes: getCurrentMonthKey(),
-          operator: oVal,
-          product: prod,
-          client: fantasy,
-          contact: tVal,
-          clientEmail: eVal,
-          ipProtocol: pVal,
-          solicitacao: serv,
-          terceiro: isEx ? "Financeiro" : (terSel?.value || "MoveMais"),
-          exemptionType: isEx ? exType : "",
-          titleIssued: isEx ? titleIssued : "",
-          qty: isEx ? qty : "",
-          value: isEx ? valStr : "",
-          invoiceTitle: isEx ? titleNum : "",
-          titleDueDate: isEx ? formatOnlyDateBR(titleDue) : "",
-          clientId: isEx ? clientId : "",
-          titleEmissionDate: isEx ? formatOnlyDateBR(emissionDate) : "",
-          financeSentAt: (isEx && titleIssued === "SIM") ? now.toISOString() : "",
-          exemptConfirmed: false,
-          status: "Em andamento",
-          startDate: stamp,
-          endDate: "",
-          durationDays: null,
-          returnDate: isEx ? (titleIssued === "SIM" ? formatOnlyDateBR(titleDue) : formatOnlyDateBR(emissionDate)) : "A definir",
-          description: "",
-          updatedAt: now.toISOString()
-        };
-
-        allTickets.unshift(newRec);
-        saveStoredTickets();
-        registerPendingOp("create", newRec);
-
-        var payload = {
-          action: "create",
-          id: newRec.id,
-          ticket: newRec,
-          sendClientRegisteredEmail: !!eVal,
-          clientRegisteredEmailBody: window.v52BuildClientRegisteredEmail(newRec),
-          sendFinanceExemptionEmail: !!(isEx && titleIssued === "SIM"),
-          financeEmailBody: isEx ? window.v52BuildFinanceEmail(newRec) : ""
-        };
-        postEmailPayload(payload).then(function(){ confirmPendingOp(newRec.id); });
-
-        document.getElementById("modalOverlay").style.display = "none";
-        renderAll();
-        openDrawer(newRec);
-        showToast(isEx && titleIssued === "NAO"
-          ? "Registrado. E-mail de processo enviado ao cliente; envio ao Financeiro aguarda data de emissão."
-          : "Demanda registrada e e-mails disparados (CC: Fábio).");
-      };
+      syncModalFlow();
     })();
-
-    // =========================================================================
-    // V53: CORREÇÕES CIRÚRGICAS ISENÇÃO
-    //      1) Operador responsável fixo na Etapa 1 (Cliente & Protocolo IP)
-    //      2) Campo "Valor" editável em Real BR (com recálculo automático ao mudar qtd)
-    //      3) Submit sem bloqueio silencioso (validação clara + registro garantido)
-    // =========================================================================
-    (function() {
-      var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
-      var UNIT_PRICE_CENTS = 1500;
-      var manualValueOverride = false;
-
-      var form = document.getElementById("newDemandForm");
-      var prodSel = document.getElementById("modalProductSelect");
-      var servSel = document.getElementById("modalServiceSelect");
-      var terSel  = document.getElementById("modalTerceiroSelect");
-      var opSel   = document.getElementById("modalOperatorSelect");
-      var clientInp = document.getElementById("modalClientInput");
-      var protoInp  = document.getElementById("modalIpProtocolInput");
-      var contactInp = form ? form.querySelector('input[name="contact"]') : null;
-      var emailInp = document.getElementById("modalClientEmailInput");
-      var retInp   = document.getElementById("modalReturnDateInput");
-      var descInp  = document.getElementById("modalDescInput");
-      var linkInp  = document.getElementById("modalLinkInput");
-
-      // Limpa qualquer required residual em campos ocultos/opcionais
-      [linkInp, retInp, descInp, emailInp].forEach(function(el) {
-        if (el) { el.required = false; el.removeAttribute("required"); }
-      });
-
-      // 1) Fixa o Operador responsável na Seção 1 (Cliente & Protocolo IP)
-      if (form && opSel) {
-        var opWrap = opSel.parentElement;
-        var div1 = form.querySelector(".modal-section-divider-v44");
-        if (opWrap && div1 && div1.nextElementSibling) {
-          var opRow = document.createElement("div");
-          opRow.className = "form-col-full";
-          opRow.id = "v53FixedOperatorRow";
-          opWrap.className = "";
-          opRow.appendChild(opWrap);
-          // Insere logo após o campo de telefone (ou após cliente)
-          var afterTarget = (contactInp && contactInp.parentElement) ? contactInp.parentElement.nextElementSibling : div1.nextElementSibling;
-          form.insertBefore(opRow, afterTarget);
-        }
-        if (typeof refreshOperatorDropdowns === "function") refreshOperatorDropdowns();
-        if (!opSel.value && typeof getActiveOperator === "function") opSel.value = getActiveOperator();
-      }
-
-      // 2) Torna o campo "Valor" editável em Real BR (R$ 00,00)
-      var valInp = document.getElementById("v52ExValue");
-      if (valInp) {
-        valInp.readOnly = false;
-        valInp.removeAttribute("readonly");
-        valInp.placeholder = "R$ 0,00";
-        valInp.oninput = function() {
-          manualValueOverride = true;
-          var digits = String(valInp.value || "").replace(/\D/g, "");
-          if (!digits) { valInp.value = "R$ 0,00"; return; }
-          var cents = parseInt(digits, 10);
-          valInp.value = "R$ " + (cents / 100).toFixed(2).replace(".", ",");
-          if (typeof window.v52RefreshPreview === "function") window.v52RefreshPreview();
-        };
-      }
-
-      window.v52RecalcValue = function() {
-        var qty = parseInt(document.getElementById("v52ExQty")?.value || "1", 10);
-        if (isNaN(qty) || qty < 1) qty = 1;
-        var el = document.getElementById("v52ExValue");
-        if (el && !manualValueOverride) {
-          el.value = "R$ " + ((qty * UNIT_PRICE_CENTS) / 100).toFixed(2).replace(".", ",");
-        }
-        if (typeof window.v52RefreshPreview === "function") window.v52RefreshPreview();
-      };
-
-      // 3) Garante visibilidade limpa (Seção 1 sempre visível com Operador; Seção 2 após Etapa 1; Seção 3 na Isenção)
-      function v53SyncVisibility() {
-        if (!form) return;
-        var cVal = (clientInp?.value || "").trim();
-        var pVal = (protoInp?.value || "").trim();
-        var tVal = (contactInp?.value || "").trim();
-        var oVal = (opSel?.value || "").trim();
-        var step1Ok = !!(cVal && pVal && tVal && oVal);
-
-        // Sempre mantém Seção 1 e Operador visíveis
-        var opRow = document.getElementById("v53FixedOperatorRow");
-        if (opRow) opRow.style.display = "";
-        if (opSel && opSel.parentElement) opSel.parentElement.style.display = "";
-
-        var divs = form.querySelectorAll(".modal-section-divider-v44");
-        var div2 = divs[1], div3 = divs[2];
-        if (div2) div2.style.display = step1Ok ? "" : "none";
-        if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Ok ? "" : "none";
-
-        var hasProd = !!(step1Ok && prodSel && prodSel.value);
-        if (servSel && servSel.parentElement) servSel.parentElement.style.display = hasProd ? "" : "none";
-
-        var hasServ = !!(hasProd && servSel && servSel.value);
-        if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasServ ? "" : "none";
-
-        var isEx = (hasServ && normalizeProduct(prodSel.value) === "PEDÁGIO" && servSel.value === "Isenção");
-        var exBox = document.getElementById("v52ExemptionBox");
-        if (exBox) exBox.style.display = isEx ? "flex" : "none";
-
-        var emailWrap = emailInp ? emailInp.parentElement : null;
-        if (emailWrap) emailWrap.style.display = isEx ? "" : "none";
-
-        if (retInp && retInp.parentElement) retInp.parentElement.style.display = "none";
-        if (descInp && descInp.parentElement) descInp.parentElement.style.display = "none";
-        if (div3) div3.style.display = "none";
-        var dispBox = form.querySelector(".modal-dispatch-box-v44");
-        if (dispBox) dispBox.style.display = "none";
-        if (document.getElementById("modalLinkGroup")) document.getElementById("modalLinkGroup").style.display = "none";
-
-        ["v50ExemptionBox", "v51ExemptionBox", "v45HelperContainer", "v47EmailTemplatesBox"].forEach(function(id) {
-          var el = document.getElementById(id);
-          if (el) el.style.display = "none";
-        });
-
-        if (isEx && typeof window.v52SyncExemption === "function") {
-          var yesBox = document.getElementById("v52TitleYesFields");
-          var noBox  = document.getElementById("v52TitleNoFields");
-          var issued = document.getElementById("v52TitleIssued")?.value || "";
-          if (yesBox) yesBox.style.display = (issued === "SIM") ? "grid" : "none";
-          if (noBox)  noBox.style.display  = (issued === "NAO") ? "block" : "none";
-          if (typeof window.v52RefreshPreview === "function") window.v52RefreshPreview();
-        }
-      }
-
-      var _origOpenNew = openNewModal;
-      openNewModal = function() {
-        manualValueOverride = false;
-        _origOpenNew();
-        if (opSel && !opSel.value && typeof getActiveOperator === "function") {
-          opSel.value = getActiveOperator();
-        }
-        v53SyncVisibility();
-      };
-
-      if (form) {
-        form.addEventListener("input", v53SyncVisibility);
-        form.addEventListener("change", v53SyncVisibility);
-      }
-
-      // 4) Submit definitivo sem bloqueio silencioso (captura em fase de captura para evitar wrappers antigos)
-      function v53HandleSubmit(e) {
-        if (e.target !== form) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        try {
-          var cVal = (clientInp?.value || "").trim();
-          var pVal = (protoInp?.value || "").trim();
-          var tVal = (contactInp?.value || "").trim();
-          var oVal = (opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro") || "").trim();
-          var prod = normalizeProduct(prodSel?.value || "");
-          var serv = (servSel?.value || "").trim();
-
-          if (!cVal || !pVal || !tVal || !oVal) {
-            showToast("Preencha Cliente/transportadora, Protocolo IP, Telefone e Operador responsável.", true);
-            return;
-          }
-          if (!prod || !serv) {
-            showToast("Selecione Produto e Solicitação.", true);
-            return;
-          }
-
-          var isEx = (prod === "PEDÁGIO" && serv === "Isenção");
-          var eVal = (emailInp?.value || "").trim();
-          var exType = (document.getElementById("v52ExType")?.value || "").trim();
-          var titleIssued = (document.getElementById("v52TitleIssued")?.value || "").trim();
-          var qty = (document.getElementById("v52ExQty")?.value || "1").trim();
-          var valStr = (document.getElementById("v52ExValue")?.value || "R$ 15,00").trim();
-          var titleNum = (document.getElementById("v52TitleNum")?.value || "").trim();
-          var titleDue = (document.getElementById("v52TitleDue")?.value || "").trim();
-          var clientId = (document.getElementById("v52ClientId")?.value || "").trim();
-          var fantasy = (document.getElementById("v52FantasyName")?.value || cVal).trim();
-          var emissionDate = (document.getElementById("v52EmissionDate")?.value || "").trim();
-
-          if (isEx) {
-            var emails = eVal.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
-            var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emails.length || !emails.every(function(em){ return re.test(em); })) {
-              showToast("Informe ao menos um e-mail válido do cliente (separe por vírgula).", true);
-              return;
-            }
-            if (!exType || !titleIssued) {
-              showToast("Selecione Tipo de isenção e Título emitido.", true);
-              return;
-            }
-            if (titleIssued === "SIM" && (!titleNum || !titleDue || !clientId || !fantasy)) {
-              showToast("Preencha Número título, Data de vencimento, ID Cliente e Nome fantasia cliente.", true);
-              return;
-            }
-            if (titleIssued === "NAO" && !emissionDate) {
-              showToast("Informe a Data de emissão do título.", true);
-              return;
-            }
-          }
-
-          var now = new Date();
-          var stamp = String(now.getDate()).padStart(2,"0") + "/" + String(now.getMonth()+1).padStart(2,"0") + "/" + now.getFullYear() + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-
-          var newRec = {
-            id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random()*899),
-            mes: getCurrentMonthKey(),
-            operator: oVal,
-            product: prod,
-            client: fantasy || cVal,
-            contact: tVal,
-            clientEmail: eVal,
-            ipProtocol: pVal,
-            solicitacao: serv,
-            terceiro: isEx ? "Financeiro" : (terSel?.value || "MoveMais"),
-            exemptionType: isEx ? exType : "",
-            titleIssued: isEx ? titleIssued : "",
-            qty: isEx ? qty : "",
-            value: isEx ? valStr : "",
-            invoiceTitle: isEx ? titleNum : "",
-            titleDueDate: isEx ? formatOnlyDateBR(titleDue) : "",
-            clientId: isEx ? clientId : "",
-            titleEmissionDate: isEx ? formatOnlyDateBR(emissionDate) : "",
-            financeSentAt: (isEx && titleIssued === "SIM") ? now.toISOString() : "",
-            exemptConfirmed: false,
-            status: "Em andamento",
-            startDate: stamp,
-            endDate: "",
-            durationDays: null,
-            returnDate: isEx ? (titleIssued === "SIM" ? formatOnlyDateBR(titleDue) : formatOnlyDateBR(emissionDate)) : "A definir",
-            description: "",
-            updatedAt: now.toISOString()
-          };
-
-          allTickets.unshift(newRec);
-          saveStoredTickets();
-          if (typeof registerPendingOp === "function") registerPendingOp("create", newRec);
-
-          var payload = {
-            apiKey: typeof API_KEY !== "undefined" ? API_KEY : "",
-            action: "create",
-            id: newRec.id,
-            ticket: newRec,
-            cc: CC_MANAGER,
-            sendClientRegisteredEmail: !!eVal,
-            clientRegisteredEmailBody: typeof window.v52BuildClientRegisteredEmail === "function" ? window.v52BuildClientRegisteredEmail(newRec) : "",
-            sendFinanceExemptionEmail: !!(isEx && titleIssued === "SIM"),
-            financeEmailBody: isEx && typeof window.v52BuildFinanceEmail === "function" ? window.v52BuildFinanceEmail(newRec) : ""
-          };
-
-          if (typeof setSyncBadge === "function") setSyncBadge("syncing", "⏳ Salvando...");
-          fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          })
-          .then(function(){
-            if (typeof confirmPendingOp === "function") confirmPendingOp(newRec.id);
-            if (typeof setSyncBadge === "function") setSyncBadge("", "↻ ● Sincronizado");
-          })
-          .catch(function(){
-            if (typeof setSyncBadge === "function") setSyncBadge("offline", "↻ ● Pendente");
-          });
-
-          document.getElementById("modalOverlay").style.display = "none";
-          renderAll();
-          openDrawer(newRec);
-          showToast(isEx && titleIssued === "NAO"
-            ? "Registrado. E-mail ao cliente enviado; envio ao Financeiro aguarda data de emissão."
-            : "Demanda registrada e e-mails disparados.");
-        } catch (err) {
-          console.error("Erro ao registrar demanda:", err);
-          showToast("Erro ao registrar: " + (err && err.message ? err.message : "verifique os campos"), true);
-        }
-      }
-
-      if (form) {
-        form.addEventListener("submit", v53HandleSubmit, true);
-      }
-      v53SyncVisibility();
-    })();
-</script>
+  </script>
 </body>
 </html>
