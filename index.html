@@ -3309,6 +3309,131 @@ body.theme-light .tag-proto-v43 {
 @media (max-width: 640px) {
   .exemption-summary-grid-v55 { grid-template-columns: 1fr 1fr; }
 }
+
+/* ==========================================================================
+   V57: DESTAQUE EXECUTIVO "RETORNO HOJE" (FINANCEIRO & FILA) + THREAD CHIP
+   ========================================================================== */
+@keyframes tpPulseTodayDot {
+  0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+  50% { transform: scale(1.15); opacity: 0.88; box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+}
+
+.progress-card.card-return-today-v57 {
+  border: 1px solid rgba(245, 158, 11, 0.55) !important;
+  border-left: 4px solid #F59E0B !important;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--bg-card) 58%) !important;
+  position: relative;
+}
+body.theme-light .progress-card.card-return-today-v57 {
+  background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 65%) !important;
+  border-color: #F59E0B !important;
+}
+
+.progress-card.card-return-today-finance-v57 {
+  border: 1px solid rgba(245, 158, 11, 0.78) !important;
+  border-left: 4px solid #F59E0B !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.13) 0%, rgba(20, 199, 89, 0.05) 100%), var(--bg-card) !important;
+}
+body.theme-light .progress-card.card-return-today-finance-v57 {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FFFFFF 70%) !important;
+  border-color: #D97706 !important;
+}
+
+.return-today-banner-v57 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 3px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #FBBF24;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+body.theme-light .return-today-banner-v57 {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #92400E;
+}
+.return-today-dot-v57 {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F59E0B;
+  display: inline-block;
+  animation: tpPulseTodayDot 2s infinite;
+  flex-shrink: 0;
+}
+.return-today-action-chip-v57 {
+  background: #F59E0B;
+  color: #111827;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+}
+
+.progress-card.card-return-late-v57 {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  border-left: 4px solid #EF4444 !important;
+}
+
+.card-auto-email-chip-v57 {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--bg-input);
+  border: 1px dashed var(--border-strong);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.card-auto-email-chip-v57 strong {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thread-synced-pill-v57 {
+  color: var(--tp-green);
+  font-weight: 800;
+  font-size: 9.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.product-column.col-has-today-v57 {
+  border-top: 2px solid #F59E0B !important;
+}
+.col-today-counter-v57 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FBBF24;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+body.theme-light .col-today-counter-v57 {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #92400E;
+}
 </style>
 </head>
 <body>
@@ -3332,6 +3457,9 @@ body.theme-light .tag-proto-v43 {
       </button>
       <button class="tab-btn" id="btnTabProjection" onclick="switchMainTab('projection')">
         <span class="side-icon">◷</span><span class="side-label">Projeção</span>
+      </button>
+      <button class="tab-btn" id="btnTabClientReturn" onclick="switchMainTab('clientReturn')">
+        <span class="side-icon">✉</span><span class="side-label">Retorno cliente</span>
       </button>
     </nav>
 
@@ -3382,7 +3510,7 @@ body.theme-light .tag-proto-v43 {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V55</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V57</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -3627,10 +3755,56 @@ body.theme-light .tag-proto-v43 {
       </section>
     </div>
 
+    <!-- TELA 5: RETORNO CLIENTE (CENTRAL DE RETORNOS & RESPOSTA NA MESMA THREAD) -->
+    <div id="viewPaneClientReturn" style="display:none;">
+      <div class="bi-page-heading" style="margin-bottom:14px;">
+        <div>
+          <span class="bi-eyebrow">COMUNICAÇÃO & FOLLOW-UP NA MESMA CONVERSA</span>
+          <h1>Retorno cliente</h1>
+          <p>Envie retornos programados ou atualizações respondendo automaticamente no mesmo e-mail de abertura do protocolo.</p>
+        </div>
+        <div class="bi-period-chip" id="clientReturnCountChip">0 demandas abertas</div>
+      </div>
+
+      <div class="records-filter-bar" style="margin-bottom:14px;">
+        <input class="input-compact" id="clientReturnSearch" type="search" placeholder="Buscar cliente, protocolo IP ou título..." oninput="window.v57RenderClientReturnPane()" style="flex:1; min-width:220px;">
+        <select class="input-compact" id="clientReturnFilterMode" onchange="window.v57RenderClientReturnPane()">
+          <option value="ALL">Todas em aberto</option>
+          <option value="TODAY">Retorno hoje / Emissão hoje</option>
+          <option value="ISENCAO">Somente Isenção (Pedágio & Abastecimento)</option>
+          <option value="PENDING_REPLY">Sem retorno enviado ainda</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>✉ Fila de Retorno ao Cliente</h3>
+          <span class="table-count-pill" id="clientReturnSubCount">Clique em "Enviar retorno" para abrir a macro rápida</span>
+        </div>
+        <div class="table-scroll-wrap">
+          <table class="dense-table">
+            <thead>
+              <tr>
+                <th>Protocolo IP</th>
+                <th>Cliente</th>
+                <th>Produto / Solicitação</th>
+                <th>Parceiro</th>
+                <th>Data Prevista / Emissão</th>
+                <th>Assunto / Thread E-mail</th>
+                <th>Último Retorno</th>
+                <th style="text-align:center;">Ação Rápida</th>
+              </tr>
+            </thead>
+            <tbody id="clientReturnTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- DRAWER LATERAL (V44 REFORMULADO E SEM POLUIÇÃO VISUAL) -->
-  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer(event)">
+  <div class="drawer-overlay" id="drawerOverlay">
     <div class="drawer-content" onclick="event.stopPropagation()">
       <div class="drawer-header">
         <div class="drawer-header-left" style="min-width:0; flex:1;">
@@ -3648,16 +3822,7 @@ body.theme-light .tag-proto-v43 {
         <button class="btn-icon-close" onclick="closeDrawerDirect()" title="Fechar (ESC)" aria-label="Fechar detalhes">✕</button>
       </div>
 
-      <!-- Barra fixa compacta de SLA no topo (substitui relógios duplicados do rodapé) -->
-      <div class="drawer-sla-strip-v44" id="drawerTopSlaStrip">
-        <div class="drawer-sla-top-v44">
-          <span>Aberto: <strong id="drawerOpenedAt">-</strong> (<strong id="drawerClockElapsed" style="color:var(--tp-green);">-</strong>)</span>
-          <span>Prazo: <strong id="drawerClockRem">Sem prazo oficial</strong></span>
-        </div>
-        <div class="aging-bar-track-v43" style="margin-top:0;">
-          <div class="aging-bar-fill-v43" id="drawerTopAgingFill" style="width:10%; background:#10B981;"></div>
-        </div>
-      </div>
+      <!-- Barra SLA superior removida na limpeza V57 -->
 
       <!-- Barra de Ações Rápidas (1 clique) -->
       <div style="padding:10px 22px; background:var(--bg-surface); border-bottom:1px solid var(--border-subtle);">
@@ -3669,7 +3834,7 @@ body.theme-light .tag-proto-v43 {
             ↺ Reverter
           </button>
           <button class="btn-action btn-partner-return-v44" id="btnPartnerReturnTicket" style="padding:8px 11px; font-size:12px;" onclick="openPartnerReturnModal()" title="Enviar atualização ou retorno do parceiro por e-mail ao cliente">
-            📨 Retorno Parceiro
+            📨 Retorno cliente
           </button>
           <button class="btn-action" id="btnToggleEdit" style="padding:8px 11px; font-size:12px;" onclick="toggleEditDrawerForm()">
             ✎ Editar
@@ -3684,7 +3849,7 @@ body.theme-light .tag-proto-v43 {
       <div class="drawer-tabs-nav-v44" role="tablist">
         <button type="button" class="drawer-tab-btn-v44 active" id="btnDrawerTabResumo" onclick="switchDrawerTabV44('resumo')">Resumo</button>
         <button type="button" class="drawer-tab-btn-v44" id="btnDrawerTabComms" onclick="switchDrawerTabV44('comms')">Comunicação & E-mail</button>
-        <button type="button" class="drawer-tab-btn-v44" id="btnDrawerTabHistory" onclick="switchDrawerTabV44('history')">Histórico & SLA</button>
+        
       </div>
 
       <div class="drawer-body">
@@ -3782,7 +3947,7 @@ body.theme-light .tag-proto-v43 {
 
           <div id="editDrawerLinkGroup" style="display:none;">
             <label class="edit-label" id="editDrawerLinkLabel" style="color:var(--accent-blue);">Título do E-mail / Referência (opcional)</label>
-            <input class="edit-input" type="text" id="editDrawerLink" required placeholder="Ex.: Contestação passagem placa ABC1D23" />
+            <input class="edit-input" type="text" id="editDrawerLink" placeholder="Ex.: Contestação passagem placa ABC1D23" />
           </div>
 
           <div>
@@ -3937,7 +4102,7 @@ body.theme-light .tag-proto-v43 {
   </div>
 
   <!-- MODAL NOVA DEMANDA (V44 GUIADO EM 3 BLOCOS CLAROS) -->
-  <div class="modal-overlay" id="modalOverlay" onclick="closeModalDirect(event)">
+  <div class="modal-overlay" id="modalOverlay">
     <div class="modal-card" onclick="event.stopPropagation()" style="width:600px; max-height:92vh; display:flex; flex-direction:column;">
       <div class="modal-head" style="position:relative;">
         <svg class="xmas-santa-hat" viewBox="0 0 64 52" width="46" height="38" aria-hidden="true">
@@ -4094,93 +4259,12 @@ body.theme-light .tag-proto-v43 {
 
   <!-- FLOCOS DE NEVE MINIMALISTAS (TEMA NATAL) -->
   <div class="xmas-snow-layer" id="xmasSnowLayer" style="display:none;" aria-hidden="true"></div>
-  <script>
-    (function() {
-      function injectSnowKeyframes() {
-        if (document.getElementById('tpChristmasStyles')) return;
-        var st = document.createElement('style');
-        st.id = 'tpChristmasStyles';
-        st.textContent =
-          '@keyframes tpSnowFall { 0% { transform: translate3d(0, -28px, 0) rotate(0deg); opacity: 0; } 12% { opacity: 0.85; } 88% { opacity: 0.72; } 100% { transform: translate3d(18px, 105vh, 0) rotate(220deg); opacity: 0; } }' +
-          '.xmas-snow-layer { position: fixed; inset: 0; pointer-events: none; z-index: 99990; overflow: hidden; display: none; }' +
-          'body.theme-christmas .xmas-snow-layer { display: block !important; }' +
-          '.xmas-flake { position: absolute; top: -28px; user-select: none; animation-name: tpSnowFall; animation-timing-function: linear; animation-iteration-count: infinite; color: rgba(255,255,255,0.65); text-shadow: 0 0 6px rgba(255,255,255,0.3); }' +
-          'body.theme-light.theme-christmas .xmas-flake { color: rgba(100,116,139,0.55); text-shadow: 0 1px 2px rgba(255,255,255,0.95); }';
-        (document.head || document.documentElement).appendChild(st);
-      }
-
-      window.renderChristmasSnow = function(enabled) {
-        injectSnowKeyframes();
-        var layer = document.getElementById('xmasSnowLayer');
-        if (!layer && document.body) {
-          layer = document.createElement('div');
-          layer.id = 'xmasSnowLayer';
-          layer.className = 'xmas-snow-layer';
-          layer.setAttribute('aria-hidden', 'true');
-          document.body.appendChild(layer);
-        }
-        if (!layer) return;
-        if (!enabled) {
-          layer.style.display = 'none';
-          layer.innerHTML = '';
-          return;
-        }
-        layer.style.display = 'block';
-        if (layer.children.length > 0) return;
-        var glyphs = ['❄', '❅', '❆', '•'];
-        var html = '';
-        for (var i = 0; i < 30; i++) {
-          var left = ((i * 3.32) + (i % 3) * 0.8).toFixed(2);
-          var size = (9 + (i % 4) * 2.2).toFixed(1);
-          var dur = (10 + (i % 7) * 1.9).toFixed(1);
-          var delay = (-(i * 1.13) % 13).toFixed(2);
-          var glyph = glyphs[i % glyphs.length];
-          html += '<span class="xmas-flake" style="left:' + left + '%; font-size:' + size + 'px; animation-duration:' + dur + 's; animation-delay:' + delay + 's;">' + glyph + '</span>';
-        }
-        layer.innerHTML = html;
-      };
-
-      function updateSidebarThemeLabels() {
-        var light = document.body.classList.contains('theme-light');
-        var xmas = document.body.classList.contains('theme-christmas');
-        var icon = document.getElementById('themeToggleIcon');
-        if (icon) icon.textContent = light ? '☾' : '☀';
-        var txt = document.getElementById('themeToggleText');
-        if (txt) txt.textContent = light ? 'Tema Escuro' : 'Tema Claro';
-        var xbtn = document.getElementById('xmasThemeToggle');
-        if (xbtn) xbtn.classList.toggle('active-xmas', xmas);
-        var xtxt = document.getElementById('xmasToggleText');
-        if (xtxt) xtxt.textContent = xmas ? 'Natal: Ativo' : 'Tema Natal';
-      }
-
-      window.toggleChristmasTheme = function() {
-        var active = document.body.classList.toggle('theme-christmas');
-        updateSidebarThemeLabels();
-        window.renderChristmasSnow(active);
-        try { localStorage.setItem('backoffice-xmas-theme', active ? '1' : '0'); } catch(e) {}
-        if (typeof showToast === 'function') {
-          showToast(active ? 'Tema minimalista de Natal ativado ❄' : 'Tema de Natal desativado');
-        }
-      };
-
-      try {
-        if (localStorage.getItem('backoffice-theme') === 'light') {
-          document.body.classList.add('theme-light');
-        }
-        if (localStorage.getItem('backoffice-xmas-theme') === '1') {
-          document.body.classList.add('theme-christmas');
-          window.renderChristmasSnow(true);
-        }
-        updateSidebarThemeLabels();
-      } catch(e) {}
-    })();
-  </script>
 
 
   <!-- CONTAINER DE TOAST (NOTIFICAÇÕES) -->
   
   <!-- V43: MODAL PÓS-ABERTURA (MENSAGEM PADRONIZADA P/ CLIENTE) -->
-  <div class="modal-overlay" id="scriptModalOverlay" onclick="closeScriptModal(event)">
+  <div class="modal-overlay" id="scriptModalOverlay">
     <div class="modal-card" onclick="event.stopPropagation()" style="width:520px;">
       <div class="modal-head">
         <h2>✓ Demanda Registrada • Mensagem para o Cliente</h2>
@@ -4200,10 +4284,10 @@ body.theme-light .tag-proto-v43 {
   </div>
 
   <!-- V44: MODAL RETORNO DO PARCEIRO / ATUALIZAÇÃO AO CLIENTE COM MACROS -->
-  <div class="modal-overlay" id="partnerReturnModalOverlay" onclick="closePartnerReturnModal(event)">
+  <div class="modal-overlay" id="partnerReturnModalOverlay">
     <div class="modal-card" onclick="event.stopPropagation()" style="width:540px;">
       <div class="modal-head">
-        <h2>📨 Enviar Retorno / Atualização ao Cliente</h2>
+        <h2>📨 Retorno ao Cliente</h2>
         <button class="btn-icon-close" onclick="closePartnerReturnModalDirect()" title="Fechar (ESC)">✕</button>
       </div>
       <form style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:var(--bg-base);" onsubmit="confirmPartnerReturnEmail(event)">
@@ -4241,7 +4325,7 @@ body.theme-light .tag-proto-v43 {
   </div>
 
   <!-- V44: MODAL CONFIRMAÇÃO DE CONCLUSÃO (+ MACRO PADRÃO & E-MAIL AO CLIENTE) -->
-  <div class="modal-overlay" id="completeModalOverlay" onclick="closeCompleteModal(event)">
+  <div class="modal-overlay" id="completeModalOverlay">
     <div class="modal-card" onclick="event.stopPropagation()" style="width:540px;">
       <div class="modal-head">
         <h2>✓ Finalizar Demanda</h2>
@@ -7979,87 +8063,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
     };
 
-    var _origOpenNewModalV42 = openNewModal;
-    openNewModal = function() {
-      _origOpenNewModalV42();
-      var cChk = document.getElementById('modalNotifyClientCheck');
-      var pChk = document.getElementById('modalNotifyPartnerCheck');
-      if (cChk) cChk.checked = false;
-      if (pChk) pChk.checked = true;
-    };
-
-    var _origHandleSaveDemandFormV42 = handleSaveDemandForm;
-    handleSaveDemandForm = function(e) {
-      var ipProto = document.getElementById('modalIpProtocolInput') ? document.getElementById('modalIpProtocolInput').value.trim() : '';
-      var cEmail = document.getElementById('modalClientEmailInput') ? document.getElementById('modalClientEmailInput').value.trim() : '';
-      var cChkEl = document.getElementById('modalNotifyClientCheck');
-      var pChkEl = document.getElementById('modalNotifyPartnerCheck');
-      var notifyCli = !!(cChkEl && cChkEl.checked && cEmail);
-      var notifyParc = !!(pChkEl && pChkEl.checked);
-
-      var _origSendMutation = sendMutationToSheet;
-      sendMutationToSheet = function() { return Promise.resolve(); };
-      try {
-        _origHandleSaveDemandFormV42(e);
-      } finally {
-        sendMutationToSheet = _origSendMutation;
-      }
-
-      if (allTickets.length > 0 && document.getElementById('modalOverlay').style.display === 'none') {
-        var newest = allTickets[0];
-        newest.ipProtocol = ipProto;
-        newest.clientEmail = cEmail;
-        if (notifyCli) {
-          newest.emailSentAt = new Date().toISOString();
-          newest.emailSentBy = newest.operator || getActiveOperator();
-        }
-        saveStoredTickets();
-
-        registerPendingOp('create', newest);
-        setSyncBadge('syncing', '⏳ Salvando e disparando e-mails...');
-
-        fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            apiKey: API_KEY,
-            action: 'create',
-            id: newest.id,
-            ticket: newest,
-            sendOpeningEmails: (notifyCli || notifyParc),
-            notifyClient: notifyCli,
-            notifyPartner: notifyParc
-          })
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(resp) {
-          if (resp && (resp.status === 'ok' || resp.status === 'created')) {
-            var k = getKnownSheetIds();
-            k[newest.id] = true;
-            saveKnownSheetIds(k);
-            confirmPendingOp(newest.id);
-            setSyncBadge('', '↻ ● Sincronizado');
-
-            if (resp.sentClient && resp.sentPartner) {
-              showToast('E-mails enviados ao Cliente e ao Parceiro!');
-            } else if (resp.sentPartner) {
-              showToast('Parceiro acionado por e-mail!');
-            } else if (resp.sentClient) {
-              showToast('Protocolo enviado por e-mail ao Cliente!');
-            }
-          }
-        })
-        .catch(function(err) {
-          console.warn('Falha no envio inicial:', err);
-          setSyncBadge('offline', '↻ ● Pendente');
-        });
-
-        renderAll();
-        openDrawer(newest);
-        openScriptModalForTicket(newest);
-      }
-    };
+    // [V57] Camadas legadas de modal V42/V44 consolidadas no controlador V57.
 
     var _origRenderAllV42 = renderAll;
     renderAll = function() {
@@ -8417,15 +8421,46 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     })();
 
     // =========================================================================
-    // V55: ISENÇÃO CONSOLIDADA + MODAL PROGRESSIVO + DRAWER HORIZONTAL LIMPO
-    //      (SEM CONFLITO DE LISTENERS / SEM BLOQUEIO SILENCIOSO DE SUBMIT)
+    // V57: CONSOLIDAÇÃO LIMPA + ISENÇÃO (PEDÁGIO & ABASTECIMENTO / 3 TARIFAS)
+    //      + RETORNO CLIENTE NA SIDEBAR + MACRO ÚNICA ISENÇÃO + THREAD GMAIL
+    //      + PROTEÇÃO DE CLIQUE/ARRASTE NOS MODAIS + DESIGN "RETORNO HOJE"
     // =========================================================================
     (function() {
       var CC_MANAGER = "fabio.oliveira@truckpag.com.br";
       var EX_META_KEY = "truckpag_exemption_meta_v55";
-      var unitPriceCents = 1500; // R$ 15,00 padrão inicial por unidade
+      var unitPriceCents = 1500;
       var isSubmittingDemand = false;
 
+      // -----------------------------------------------------------------------
+      // A) PROTEÇÃO GLOBAL CONTRA FECHAMENTO ACIDENTAL AO CLICAR E SOLTAR FORA
+      // -----------------------------------------------------------------------
+      function attachSafeOverlayDismiss(overlayId, closeFn) {
+        var ov = document.getElementById(overlayId);
+        if (!ov || ov.dataset.safeDismissBound === "1") return;
+        ov.dataset.safeDismissBound = "1";
+        var armedOnBackdrop = false;
+
+        ov.addEventListener("mousedown", function(ev) {
+          armedOnBackdrop = (ev.target === ov);
+        }, true);
+
+        ov.addEventListener("mouseup", function(ev) {
+          if (armedOnBackdrop && ev.target === ov) {
+            closeFn();
+          }
+          armedOnBackdrop = false;
+        }, true);
+      }
+
+      attachSafeOverlayDismiss("modalOverlay", function() { closeModalDirect(null); });
+      attachSafeOverlayDismiss("drawerOverlay", function() { closeDrawerDirect(); });
+      attachSafeOverlayDismiss("partnerReturnModalOverlay", function() { closePartnerReturnModalDirect(); });
+      attachSafeOverlayDismiss("completeModalOverlay", function() { closeCompleteModalDirect(); });
+      attachSafeOverlayDismiss("scriptModalOverlay", function() { closeScriptModalDirect(); });
+
+      // -----------------------------------------------------------------------
+      // B) METADADOS DE ISENÇÃO & ASSUNTO/TÍTULO DE E-MAIL AUTOMÁTICO
+      // -----------------------------------------------------------------------
       function getExMetaMap() {
         try {
           var raw = localStorage.getItem(EX_META_KEY);
@@ -8440,6 +8475,27 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           localStorage.setItem(EX_META_KEY, JSON.stringify(m));
         } catch (e) {}
       }
+
+      function formatExemptionTariffLabel(exType, prod) {
+        var u = String(exType || "").toUpperCase();
+        if (u === "ADESAO") return "Adesão";
+        if (u === "SEGUNDA_VIA") return "Tarifa de segunda via";
+        return "Mensalidade";
+      }
+
+      function buildAutoClientThreadSubject(t) {
+        var client = String(t.client || "Cliente").trim();
+        var proto = String(t.ipProtocol || "").trim();
+        return "TruckPag • Solicitação Registrada • " + client + (proto ? (" • Protocolo " + proto) : "");
+      }
+
+      function buildAutoFinanceSubject(t) {
+        var client = String(t.client || "Cliente").trim();
+        var proto = String(t.ipProtocol || "").trim();
+        var tLabel = formatExemptionTariffLabel(t.exemptionType, t.product);
+        return "Solicitação de Isenção (" + tLabel + ") • " + client + (proto ? (" • Protocolo " + proto) : "");
+      }
+
       function applyExMetaToTicket(t) {
         if (!t || !t.id) return t;
         var m = getExMetaMap()[t.id];
@@ -8448,16 +8504,20 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             if (t[k] === undefined || t[k] === "") t[k] = m[k];
           });
         }
+        // Em Isenção, gera automaticamente o título/referência do e-mail caso vazio
+        if (t.solicitacao === "Isenção" && !t.bitrixLink && (t.emailSentAt || t.financeSentAt || t.ipProtocol)) {
+          t.bitrixLink = t.financeSentAt ? buildAutoFinanceSubject(t) : buildAutoClientThreadSubject(t);
+        }
         return t;
       }
 
-      // Garante que tickets carregados localmente ou da planilha preservem metadados de Isenção
       if (Array.isArray(allTickets)) {
         allTickets.forEach(applyExMetaToTicket);
       }
-      var _origMapRowV55 = mapSheetRowToTicket;
+
+      var _origMapRowBase = mapSheetRowToTicket;
       mapSheetRowToTicket = function(row) {
-        var obj = _origMapRowV55(row);
+        var obj = _origMapRowBase(row);
         obj.exemptionType = String(row.exemptionType || obj.exemptionType || "").trim();
         obj.titleIssued = String(row.titleIssued || obj.titleIssued || "").trim();
         obj.qty = String(row.qty || obj.qty || "").trim();
@@ -8468,11 +8528,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         obj.titleEmissionDate = String(row.titleEmissionDate || obj.titleEmissionDate || "").trim();
         obj.financeSentAt = String(row.financeSentAt || obj.financeSentAt || "").trim();
         obj.exemptConfirmed = !!(row.exemptConfirmed === true || row.exemptConfirmed === "true" || obj.exemptConfirmed);
+        obj.clientThreadId = String(row.clientThreadId || obj.clientThreadId || "").trim();
+        obj.financeThreadId = String(row.financeThreadId || obj.financeThreadId || "").trim();
+        obj.autoEmailSubject = String(row.autoEmailSubject || obj.autoEmailSubject || "").trim();
         return applyExMetaToTicket(obj);
       };
 
-      // Injeta CC oculto do gerente Fábio em qualquer POST com ticket para o Apps Script
-      var _origFetchV55 = window.fetch;
+      // Injeta CC do gerente Fábio nos POSTs (controlado por TEST_MODE no Código.gs)
+      var _origFetchV57 = window.fetch;
       window.fetch = function(url, opts) {
         try {
           if (opts && typeof opts.body === "string" && opts.body.indexOf('"ticket"') !== -1) {
@@ -8483,9 +8546,280 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             }
           }
         } catch (err) {}
-        return _origFetchV55.call(this, url, opts);
+        return _origFetchV57.call(this, url, opts);
       };
 
+      // -----------------------------------------------------------------------
+      // C) NAVEGAÇÃO LATERAL: NOVA TELA "RETORNO CLIENTE"
+      // -----------------------------------------------------------------------
+      var _origSwitchMainTab = switchMainTab;
+      window.switchMainTab = function(tab) {
+        var crPane = document.getElementById("viewPaneClientReturn");
+        if (tab === "clientReturn") {
+          ["viewPaneQueue", "viewPaneRecords", "viewPaneReport", "viewPaneProjection"].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.style.display = "none";
+          });
+          if (crPane) crPane.style.display = "block";
+          ["Queue", "Records", "Report", "Projection", "ClientReturn"].forEach(function(key) {
+            var b = document.getElementById("btnTab" + key);
+            if (b) b.classList.toggle("active", key === "ClientReturn");
+          });
+          var actions = document.getElementById("operationalTopbarActions");
+          if (actions) actions.style.display = "flex";
+          var centerCta = document.getElementById("topbarCenterNewDemand");
+          if (centerCta) centerCta.style.display = "flex";
+          window.v57RenderClientReturnPane();
+          return;
+        }
+        if (crPane) crPane.style.display = "none";
+        var btnCR = document.getElementById("btnTabClientReturn");
+        if (btnCR) btnCR.classList.remove("active");
+        _origSwitchMainTab(tab);
+      };
+
+      function isTicketDueToday(t) {
+        var todayBR = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
+        var target = getOfficialDeadline(t) || formatOnlyDateBR(t.titleEmissionDate || t.returnDate || "");
+        return !!(target && target === todayBR);
+      }
+
+      window.v57OpenReturnForTicketId = function(ticketId) {
+        var t = allTickets.find(function(x) { return String(x.id).trim() === String(ticketId).trim(); });
+        if (!t) return;
+        activeSelectedTicket = applyExMetaToTicket(t);
+        openPartnerReturnModal();
+      };
+
+      window.v57RenderClientReturnPane = function() {
+        var tbody = document.getElementById("clientReturnTableBody");
+        if (!tbody) return;
+        var q = (document.getElementById("clientReturnSearch")?.value || "").toLowerCase().trim();
+        var mode = document.getElementById("clientReturnFilterMode")?.value || "ALL";
+
+        var openList = allTickets.filter(function(t) { return t.status === "Em andamento"; }).map(applyExMetaToTicket);
+        var chip = document.getElementById("clientReturnCountChip");
+        if (chip) chip.textContent = openList.length + " demandas em aberto";
+
+        var filtered = openList.filter(function(t) {
+          if (mode === "TODAY" && !isTicketDueToday(t)) return false;
+          if (mode === "ISENCAO" && t.solicitacao !== "Isenção") return false;
+          if (mode === "PENDING_REPLY" && t.lastClientReplyAt) return false;
+          if (q) {
+            var hay = [t.client, t.ipProtocol, t.solicitacao, t.product, t.invoiceTitle, t.clientEmail, t.bitrixLink].join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        // Ordena priorizando Retorno Hoje primeiro
+        filtered.sort(function(a, b) {
+          var aT = isTicketDueToday(a) ? 1 : 0;
+          var bT = isTicketDueToday(b) ? 1 : 0;
+          if (aT !== bT) return bT - aT;
+          var da = parseDateBR(a.startDate), db = parseDateBR(b.startDate);
+          return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-muted);">Nenhuma demanda encontrada para os critérios selecionados.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function(t) {
+          var dueToday = isTicketDueToday(t);
+          var dateStr = formatOnlyDateBR(t.titleEmissionDate || t.returnDate || getOfficialDeadline(t)) || "A definir";
+          var subjStr = t.autoEmailSubject || t.bitrixLink || buildAutoClientThreadSubject(t);
+          var threadBadge = t.clientThreadId
+            ? '<span class="thread-synced-pill-v57" title="Vinculado à thread original do Gmail">↪ Mesma thread</span>'
+            : '<span style="font-size:10px;color:var(--text-muted);">↪ Auto por protocolo</span>';
+          var lastSent = t.emailSentAt ? formatDateDisplay(t.emailSentAt) : "Não enviado";
+
+          return '<tr onclick="openDrawer(allTickets.find(function(x){return x.id===\'' + escapeHtml(t.id) + '\';}))">' +
+            '<td style="font-family:var(--font-mono);font-weight:700;">' + escapeHtml(t.ipProtocol || "-") + '</td>' +
+            '<td style="font-weight:800;color:var(--text-main);">' + escapeHtml(t.client || "-") + '</td>' +
+            '<td><span class="sla-product-muted">' + escapeHtml(normalizeProduct(t.product)) + '</span> <strong>' + escapeHtml(getDisplaySolicitation(t)) + '</strong></td>' +
+            '<td><span class="bi-partner-tag">' + escapeHtml(getTicketThird(t)) + '</span></td>' +
+            '<td style="font-family:var(--font-mono);">' + escapeHtml(dateStr) + (dueToday ? ' <span class="return-today-action-chip-v57" style="margin-left:4px;">HOJE</span>' : '') + '</td>' +
+            '<td style="max-width:240px;"><div style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + escapeHtml(subjStr) + '">' + escapeHtml(subjStr) + '</div>' + threadBadge + '</td>' +
+            '<td style="font-family:var(--font-mono);font-size:11px;">' + escapeHtml(lastSent) + '</td>' +
+            '<td style="text-align:center;" onclick="event.stopPropagation();">' +
+              '<button type="button" class="btn-action primary" style="padding:5px 10px;font-size:11px;" onclick="window.v57OpenReturnForTicketId(\'' + escapeHtml(t.id) + '\')">📨 Retorno cliente</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      };
+
+      // -----------------------------------------------------------------------
+      // D) MACRO RÁPIDA EXCLUSIVA PARA ISENÇÃO (PEDÁGIO & ABASTECIMENTO)
+      // -----------------------------------------------------------------------
+      var DEFAULT_PARTNER_MACROS_HTML =
+        '<option value="auto">Padrão da Solicitação</option>' +
+        '<option value="em_analise">Em análise com parceiro</option>' +
+        '<option value="pendencia_doc">Solicitar placa / comprovante</option>' +
+        '<option value="rastreio">Código de rastreio / envio</option>' +
+        '<option value="livre">Texto livre</option>';
+
+      function isExemptionTicket(ticket) {
+        if (!ticket) return false;
+        var p = normalizeProduct(ticket.product);
+        var s = getDisplaySolicitation(ticket);
+        return s === "Isenção" && (p === "PEDÁGIO" || p === "ABASTECIMENTO");
+      }
+
+      function buildIsencaoReturnMacroText(ticket) {
+        var t = applyExMetaToTicket(ticket || {});
+        var rawDate = formatOnlyDateBR(t.titleEmissionDate || t.returnDate || t.titleDueDate || "");
+        var dateDisplay = (rawDate && rawDate !== "A definir") ? rawDate : "xx/xx/xxxx";
+        return "Sua solicitação de Isenção está programada junto ao setor Financeiro para aplicação na emissão da fatura (" + dateDisplay + "). Retornaremos com a confirmação assim que processada.";
+      }
+
+      window.openPartnerReturnModal = function() {
+        if (!activeSelectedTicket) return;
+        var t = applyExMetaToTicket(activeSelectedTicket);
+        var emailEl = document.getElementById("partnerReturnClientEmail");
+        if (emailEl) {
+          emailEl.type = "text";
+          emailEl.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
+          emailEl.value = t.clientEmail || "";
+        }
+        var selEl = document.getElementById("partnerReturnMacroSelect");
+        var noteChk = document.getElementById("partnerReturnSaveNoteCheck");
+        if (noteChk) noteChk.checked = true;
+
+        if (selEl) {
+          if (isExemptionTicket(t)) {
+            // Mantém APENAS a macro rápida "Solicitação de retorno" para Pedágio > Isenção e Abastecimento > Isenção
+            selEl.innerHTML = '<option value="solicitacao_retorno">Solicitação de retorno</option>';
+            selEl.value = "solicitacao_retorno";
+          } else {
+            selEl.innerHTML = DEFAULT_PARTNER_MACROS_HTML;
+            selEl.value = "auto";
+          }
+        }
+        window.applyPartnerReturnMacro();
+        var ov = document.getElementById("partnerReturnModalOverlay");
+        if (ov) ov.style.display = "flex";
+      };
+
+      window.applyPartnerReturnMacro = function() {
+        if (!activeSelectedTicket) return;
+        var t = applyExMetaToTicket(activeSelectedTicket);
+        var ta = document.getElementById("partnerReturnMsgInput");
+        if (!ta) return;
+        if (isExemptionTicket(t)) {
+          ta.value = buildIsencaoReturnMacroText(t);
+          return;
+        }
+        var sel = document.getElementById("partnerReturnMacroSelect");
+        var mode = sel ? (sel.value || "auto") : "auto";
+        ta.value = buildPartnerReturnMacroText(t, mode);
+      };
+
+      // Atualiza confirmPartnerReturnEmail para aceitar múltiplos e-mails e re-renderizar aba Retorno Cliente
+      window.confirmPartnerReturnEmail = function(e) {
+        e.preventDefault();
+        if (!activeSelectedTicket) return;
+        var email = (document.getElementById("partnerReturnClientEmail")?.value || "").trim();
+        var msg = (document.getElementById("partnerReturnMsgInput")?.value || "").trim();
+        var saveNote = !!document.getElementById("partnerReturnSaveNoteCheck")?.checked;
+        if (!isValidEmailList(email) || !msg) {
+          showToast("Informe ao menos um e-mail válido do cliente e a mensagem de retorno.", true);
+          return;
+        }
+
+        var now = new Date();
+        var stamp = "[" + String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + " - " + getActiveOperator() + " • Retorno ao cliente]: " + msg;
+
+        var newDesc = activeSelectedTicket.description || "";
+        if (saveNote) {
+          newDesc = newDesc ? (stamp + "\n\n" + newDesc) : stamp;
+        }
+
+        var updatedTicket = Object.assign({}, activeSelectedTicket, {
+          clientEmail: email,
+          operator: activeSelectedTicket.operator || getActiveOperator(),
+          description: newDesc,
+          emailSentAt: now.toISOString(),
+          lastClientReplyAt: now.toISOString(),
+          emailSentBy: getActiveOperator(),
+          updatedAt: now.toISOString()
+        });
+        if (updatedTicket.solicitacao === "Isenção" && !updatedTicket.bitrixLink) {
+          updatedTicket.bitrixLink = buildAutoClientThreadSubject(updatedTicket);
+        }
+
+        saveExMeta(updatedTicket.id, { lastClientReplyAt: updatedTicket.lastClientReplyAt, bitrixLink: updatedTicket.bitrixLink });
+        allTickets = allTickets.map(function(t) { return t.id === updatedTicket.id ? updatedTicket : t; });
+        saveStoredTickets();
+        registerPendingOp("update", updatedTicket);
+
+        dispatchToBackend({
+          action: "update",
+          id: updatedTicket.id,
+          ticket: updatedTicket,
+          sendPartnerReturn: true,
+          partnerReturnMsg: msg
+        }).then(function(raw) {
+          var resp = null;
+          try { resp = JSON.parse(raw); } catch (err) {}
+          if (resp && resp.clientThreadId) {
+            updatedTicket.clientThreadId = resp.clientThreadId;
+            saveExMeta(updatedTicket.id, { clientThreadId: resp.clientThreadId });
+            saveStoredTickets();
+          }
+          showToast("Retorno respondido no e-mail do cliente!");
+          window.v57RenderClientReturnPane();
+        });
+
+        closePartnerReturnModalDirect();
+        if (document.getElementById("drawerOverlay")?.style.display === "flex") {
+          openDrawer(updatedTicket, true);
+        }
+        renderAll();
+        window.v57RenderClientReturnPane();
+      };
+
+      // -----------------------------------------------------------------------
+      // E) EDIÇÃO NO DRAWER: TÍTULO/LINK DE E-MAIL NUNCA OBRIGATÓRIO EM ISENÇÃO
+      // -----------------------------------------------------------------------
+      var _origOnEditSolChange = onEditDrawerSolicitacaoChange;
+      window.onEditDrawerSolicitacaoChange = function() {
+        _origOnEditSolChange();
+        var sol = document.getElementById("editDrawerSolicitacao")?.value;
+        var terc = document.getElementById("editDrawerTerceiro")?.value;
+        var linkGroup = document.getElementById("editDrawerLinkGroup");
+        var linkInput = document.getElementById("editDrawerLink");
+        var isTI = String(terc || "").trim().toUpperCase() === "T.I";
+        if (sol === "Isenção") {
+          if (linkGroup) linkGroup.style.display = "none";
+          if (linkInput) { linkInput.required = false; linkInput.removeAttribute("required"); }
+        } else if (linkInput) {
+          linkInput.required = isTI;
+          if (!isTI) linkInput.removeAttribute("required");
+        }
+      };
+
+      var _origSaveDrawerEdit = handleSaveDrawerEdit;
+      window.handleSaveDrawerEdit = function(e) {
+        var sol = document.getElementById("editDrawerSolicitacao")?.value;
+        var terc = document.getElementById("editDrawerTerceiro")?.value;
+        var linkInput = document.getElementById("editDrawerLink");
+        var isTI = String(terc || "").trim().toUpperCase() === "T.I";
+        if (linkInput && !isTI) {
+          linkInput.required = false;
+          linkInput.removeAttribute("required");
+          if (sol === "Isenção" && !linkInput.value.trim() && activeSelectedTicket) {
+            linkInput.value = activeSelectedTicket.autoEmailSubject || buildAutoClientThreadSubject(activeSelectedTicket);
+          }
+        }
+        return _origSaveDrawerEdit(e);
+      };
+
+      // -----------------------------------------------------------------------
+      // F) MODAL NOVA DEMANDA: ISENÇÃO P/ PEDÁGIO & ABASTECIMENTO (3 TARIFAS)
+      // -----------------------------------------------------------------------
       var form = document.getElementById("newDemandForm");
       if (!form) return;
       form.noValidate = true;
@@ -8512,7 +8846,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
       stripAllRequiredInModal();
 
-      // 1) Fixa "Operador Responsável" na Seção 1 (1. Cliente & Protocolo IP)
+      // Operador fixo na Seção 1
       if (opSel) {
         var opWrap = opSel.parentElement;
         var opLbl = opWrap ? opWrap.querySelector("label") : null;
@@ -8528,7 +8862,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
       }
 
-      // 2) Garante opção vazia inicial em Produto
       if (prodSel && !prodSel.querySelector('option[value=""]')) {
         var optEmpty = document.createElement("option");
         optEmpty.value = "";
@@ -8536,11 +8869,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         prodSel.insertBefore(optEmpty, prodSel.firstChild);
       }
 
-      // Renomeia divisor da Seção 2 para "2. Classificação"
       var modalDividers = form.querySelectorAll(".modal-section-divider-v44");
       if (modalDividers[1]) modalDividers[1].innerText = "2. Classificação";
 
-      // Configura campo de E-mail do Cliente (suporte a múltiplos separados por vírgula)
       var emailWrap = emailInp ? emailInp.parentElement : null;
       if (emailInp) {
         emailInp.type = "text";
@@ -8549,7 +8880,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         if (eLbl) eLbl.innerText = "E-mail cliente (separe por vírgula se houver mais de um) *";
       }
 
-      // 3) Cria Bloco 3 exclusivo de Isenção
+      // Bloco 3 de Isenção com 3 tipos: Mensalidade, Adesão e Tarifa de segunda via
       var exBox = document.getElementById("v55ExemptionBox");
       if (!exBox) {
         exBox = document.createElement("div");
@@ -8557,7 +8888,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         exBox.className = "form-col-full";
         exBox.style.cssText = "background:var(--bg-input);border:1px solid var(--border-strong);border-radius:4px;padding:12px;display:none;flex-direction:column;gap:10px;";
         exBox.innerHTML =
-          '<div class="modal-section-divider-v44" style="margin-top:0;">3. Disparos e-mail</div>' +
+          '<div class="modal-section-divider-v44" style="margin-top:0;">3. Disparos e-mail • Isenção</div>' +
           '<div id="v55EmailSlot"></div>' +
           '<div class="edit-grid-2">' +
             '<div>' +
@@ -8566,6 +8897,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                 '<option value="">Selecione...</option>' +
                 '<option value="MENSALIDADE">Mensalidade</option>' +
                 '<option value="ADESAO">Adesão</option>' +
+                '<option value="SEGUNDA_VIA">Tarifa de segunda via</option>' +
               '</select>' +
             '</div>' +
             '<div>' +
@@ -8591,6 +8923,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '<label class="edit-label">Data de emissão do título *</label>' +
             '<input class="edit-input" type="date" id="v55EmissionDate" />' +
           '</div>' +
+          '<div style="font-size:10.5px;color:var(--tp-green);background:var(--tp-green-subtle);border:1px solid var(--tp-green-border);padding:6px 9px;border-radius:3px;">' +
+            '✓ Título/assunto do e-mail é gerado automaticamente após o envio e exibido direto no card (respostas futuras seguem na mesma conversa).' +
+          '</div>' +
           '<div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
               '<label class="edit-label" style="margin:0;">Prévia do e-mail ao Financeiro (para revisão)</label>' +
@@ -8611,14 +8946,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var safe = isFinite(cents) && cents >= 0 ? cents : 0;
         return "R$ " + (safe / 100).toFixed(2).replace(".", ",");
       }
-
       function parseBRLToCents(str) {
         var digits = String(str || "").replace(/\D/g, "");
         return digits ? parseInt(digits, 10) : 0;
       }
-
       function parseEmailList(raw) {
-        return String(raw || "").split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+        return String(raw || "").split(/[,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
       }
       function isValidEmailList(raw) {
         var list = parseEmailList(raw);
@@ -8627,11 +8960,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         return list.every(function(em) { return re.test(em); });
       }
 
-      // Construtores dos 3 templates oficiais de e-mail de Isenção
       window.v55BuildFinanceEmail = function(t) {
         var rec = t || {};
+        var prodNorm = normalizeProduct(rec.product || prodSel?.value || "PEDÁGIO");
+        var prodText = (prodNorm === "ABASTECIMENTO") ? "abastecimento" : "pedágio";
         var typeVal = String(rec.exemptionType || document.getElementById("v55ExType")?.value || "MENSALIDADE").toUpperCase();
-        var tariff = (typeVal === "ADESAO") ? "adesão" : "mensalidade";
+        var tariff = typeVal === "ADESAO" ? "adesão" : (typeVal === "SEGUNDA_VIA" ? "segunda via" : "mensalidade");
         var issued = String(rec.titleIssued || document.getElementById("v55TitleIssued")?.value || "SIM").toUpperCase();
         var fantasy = String(
           rec.client ||
@@ -8647,30 +8981,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         return [
           "Olá, equipe financeira!",
           "",
-          "Solicitamos a isenção da tarifa de " + tariff + " de pedágio para o título abaixo, devido a um erro operacional que gerou a cobrança:",
+          "Solicitamos a isenção da tarifa de " + tariff + " de " + prodText + " para o título abaixo, devido a um erro operacional que gerou a cobrança:",
           "",
           "- Cliente: " + fantasy + " (" + cid + ")",
           "- Título: " + titleNum,
           "- Valor total a isentar: " + valStr,
           "",
           "Ficamos no aguardo da confirmação da aplicação da isenção.",
-          "",
-          "Atenciosamente",
-          opName
-        ].join("\n");
-      };
-
-      window.v55BuildClientRegisteredEmail = function(t) {
-        var rec = t || {};
-        var name = String(rec.client || clientInp?.value || "Cliente").trim();
-        var proto = String(rec.ipProtocol || protoInp?.value || "").trim();
-        var opName = String(rec.operator || opSel?.value || (typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro")).trim();
-        return [
-          "Olá, " + name + "!",
-          "",
-          "Este chamado está sendo tratado sob protocolo: " + proto,
-          "",
-          "Recebemos a sua solicitação e já encaminhamos para o setor responsável. Assim que tivermos atualização ou conclusão, retornaremos por este canal.",
           "",
           "Atenciosamente",
           opName
@@ -8689,10 +9006,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           "",
           "Este chamado está sendo tratado sob protocolo: " + proto,
           "",
-          "Em retorno a sua solicitação, informamos que os valores abaixo foram isentos da sua fatura atual.",
+          "Em retorno à sua solicitação, informamos que os valores abaixo foram isentos da sua fatura atual.",
           "",
           "Nome do cliente: " + name,
-          "Numero titulo: " + titleNum,
+          "Número do título: " + titleNum,
           "Desconto aplicado: " + discount,
           "",
           "Dúvidas, coloco-me à disposição.",
@@ -8704,11 +9021,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
       function refreshPreview() {
         var ta = document.getElementById("v55EmailPreview");
-        if (!ta) return;
-        ta.value = window.v55BuildFinanceEmail();
+        if (ta) ta.value = window.v55BuildFinanceEmail();
       }
 
-      // Eventos de Quantidade, Valor editável em Real BR e campos da Isenção
       var qtyEl = document.getElementById("v55ExQty");
       var valEl = document.getElementById("v55ExValue");
       if (qtyEl) {
@@ -8748,7 +9063,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         });
       }
 
-      // Controlador ÚNICO de visibilidade progressiva do modal
       function syncModalFlow() {
         stripAllRequiredInModal();
 
@@ -8758,20 +9072,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var oVal = (opSel?.value || "").trim();
         var step1Complete = !!(cVal && pVal && tVal && oVal);
 
-        // Seção 1 e Operador sempre visíveis
         var opRow = document.getElementById("v55FixedOperatorRow");
         if (opRow) opRow.style.display = "";
         if (opSel && opSel.parentElement) opSel.parentElement.style.display = "";
 
         var divs = form.querySelectorAll(".modal-section-divider-v44");
         var div2 = divs[1];
-        // Nota: como #v55ExemptionBox tem um .modal-section-divider-v44 interno, pegamos o divisor original de disparos pelo texto ou posição
         var origDiv3 = null;
         for (var i = 0; i < divs.length; i++) {
           if (divs[i].innerText.indexOf("Disparos Automáticos") !== -1) origDiv3 = divs[i];
         }
 
-        // 2. Classificação: Produto aparece após Etapa 1; Solicitação após Produto; Parceiro após Solicitação
         if (div2) div2.style.display = step1Complete ? "" : "none";
         if (prodSel && prodSel.parentElement) prodSel.parentElement.style.display = step1Complete ? "" : "none";
 
@@ -8783,7 +9094,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var hasServ = !!rawServ;
         if (terSel && terSel.parentElement) terSel.parentElement.style.display = hasServ ? "" : "none";
 
-        var normP = hasProd ? normalizeProduct(rawProd) : "";
         var isIsencao = !!(hasServ && rawServ === "Isenção");
 
         var retWrap = retInp ? retInp.parentElement : null;
@@ -8804,7 +9114,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
 
         if (isIsencao) {
-          // Fluxo exclusivo de Isenção: sem data de retorno antiga, sem observação, sem título de e-mail
+          // Título/Link de e-mail NUNCA exibido nem exigido na abertura de Isenção (gerado automaticamente após envio)
           if (terSel) terSel.value = "Financeiro";
           if (retWrap) retWrap.style.display = "none";
           if (descWrap) descWrap.style.display = "none";
@@ -8830,8 +9140,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           }
           refreshPreview();
         } else {
-          // Demais solicitações (mantém compatibilidade até serem reformuladas)
           if (exBox) exBox.style.display = "none";
+          var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
+          if (linkGrp) linkGrp.style.display = isTI ? "block" : "none";
           if (descWrap) {
             descWrap.style.display = "";
             if (emailWrap && emailWrap.parentElement !== form) {
@@ -8852,7 +9163,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         });
       }
 
-      // Sobrescreve abertura e selects do modal de forma limpa
       window.openNewModal = function() {
         isSubmittingDemand = false;
         unitPriceCents = 1500;
@@ -8890,7 +9200,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             ? ["Layout XML", "Correção/Liberação de tela"]
             : (prod === "PLATAFORMA")
               ? ["Correção/Liberação de tela"]
-              : ["Rastreamento cartão", "Correção/Liberação de tela", "Isenção", "Erro de integração"];
+              : ["Isenção", "Rastreamento cartão", "Correção/Liberação de tela", "Erro de integração"];
 
         if (servSel) {
           servSel.innerHTML = '<option value="">Selecione a solicitação...</option>' +
@@ -8924,12 +9234,37 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       form.addEventListener("input", syncModalFlow);
       form.addEventListener("change", syncModalFlow);
 
-      // Envio unificado para o Apps Script (compatível com Código.gs atual e novo)
+      // Protege sendMutationToSheet para nunca re-disparar e-mails de abertura em retries
+      var _origSendMutationV57 = sendMutationToSheet;
+      sendMutationToSheet = function(actionType, ticketData, isRetry) {
+        if (ticketData && (isRetry || ticketData.openingEmailsDispatched || ticketData.emailSentAt)) {
+          var prevCliChk = document.getElementById("modalNotifyClientCheck");
+          var prevParChk = document.getElementById("modalNotifyPartnerCheck");
+          var cState = prevCliChk ? prevCliChk.checked : false;
+          var pState = prevParChk ? prevParChk.checked : false;
+          if (prevCliChk) prevCliChk.checked = false;
+          if (prevParChk) prevParChk.checked = false;
+          try {
+            return _origSendMutationV57(actionType, ticketData, isRetry);
+          } finally {
+            if (prevCliChk) prevCliChk.checked = cState;
+            if (prevParChk) prevParChk.checked = pState;
+          }
+        }
+        return _origSendMutationV57(actionType, ticketData, isRetry);
+      };
+
+      // Envio unificado ao Apps Script capturando assunto gerado e ThreadId do Gmail
       function dispatchToBackend(payload) {
+        var tid = String(payload.id || (payload.ticket && payload.ticket.id) || "").trim();
+        if (tid && inFlightMutations[tid]) {
+          return inFlightMutations[tid];
+        }
         payload.apiKey = typeof API_KEY !== "undefined" ? API_KEY : "";
         payload.cc = CC_MANAGER;
         if (typeof setSyncBadge === "function") setSyncBadge("syncing", "⏳ Sincronizando...");
-        return fetch(GOOGLE_SCRIPT_URL, {
+
+        var reqPromise = fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -8937,7 +9272,46 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         })
         .then(function(res) { return res.text(); })
         .then(function(raw) {
-          if (payload.id && typeof confirmPendingOp === "function") confirmPendingOp(payload.id);
+          var parsed = null;
+          try { parsed = JSON.parse(raw); } catch (e) {}
+          if (parsed && parsed.status === "error") {
+            throw new Error(parsed.message || "Erro no Apps Script");
+          }
+          if (tid) {
+            if (payload.action === "create" && typeof getKnownSheetIds === "function" && typeof saveKnownSheetIds === "function") {
+              var k = getKnownSheetIds();
+              k[tid] = true;
+              saveKnownSheetIds(k);
+            }
+            if (typeof getPendingOps === "function" && typeof savePendingOps === "function") {
+              var ops = getPendingOps();
+              if (ops[tid]) {
+                delete ops[tid];
+                savePendingOps(ops);
+              }
+            }
+            // Atualiza o card local com o Título/Assunto do e-mail e o Thread ID retornados pelo servidor
+            if (parsed && (parsed.clientThreadId || parsed.autoEmailSubject || parsed.financeThreadId)) {
+              var metaPatch = {};
+              if (parsed.clientThreadId) metaPatch.clientThreadId = parsed.clientThreadId;
+              if (parsed.financeThreadId) metaPatch.financeThreadId = parsed.financeThreadId;
+              if (parsed.autoEmailSubject) {
+                metaPatch.autoEmailSubject = parsed.autoEmailSubject;
+                metaPatch.bitrixLink = parsed.autoEmailSubject;
+              }
+              saveExMeta(tid, metaPatch);
+              allTickets = allTickets.map(function(tk) {
+                if (tk.id === tid) return Object.assign({}, tk, metaPatch);
+                return tk;
+              });
+              saveStoredTickets();
+              renderAll();
+              if (activeSelectedTicket && activeSelectedTicket.id === tid && document.getElementById("drawerOverlay")?.style.display === "flex") {
+                var refreshed = allTickets.find(function(x) { return x.id === tid; });
+                if (refreshed) openDrawer(refreshed, true);
+              }
+            }
+          }
           if (typeof setSyncBadge === "function") setSyncBadge("", "↻ ● Sincronizado");
           return raw;
         })
@@ -8945,9 +9319,19 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           console.warn("Envio pendente:", err);
           if (typeof setSyncBadge === "function") setSyncBadge("offline", "↻ ● Pendente");
         });
+
+        if (tid) {
+          inFlightMutations[tid] = reqPromise.finally(function() {
+            delete inFlightMutations[tid];
+          });
+          return inFlightMutations[tid];
+        }
+        return reqPromise;
       }
 
-      // 4) SUBMIT DEFINITIVO (+ Registrar & Disparar)
+      // -----------------------------------------------------------------------
+      // G) SUBMIT (+ Registrar & Disparar) ENXUTO E SEM PAYLOAD DUPLICADO
+      // -----------------------------------------------------------------------
       window.v55SubmitDemand = function(e) {
         if (e) {
           e.preventDefault();
@@ -8988,7 +9372,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var valStr = (document.getElementById("v55ExValue")?.value || "").trim();
           var centsCheck = parseBRLToCents(valStr);
 
-          if (!exType) { showToast("Selecione o Tipo de isenção (Mensalidade ou Adesão).", true); document.getElementById("v55ExType")?.focus(); return false; }
+          if (!exType) { showToast("Selecione o Tipo de isenção (Mensalidade, Adesão ou Tarifa de segunda via).", true); document.getElementById("v55ExType")?.focus(); return false; }
           if (!titleIssued) { showToast("Selecione se o Título já foi emitido (Sim ou Não).", true); document.getElementById("v55TitleIssued")?.focus(); return false; }
           if (centsCheck <= 0) { showToast("Informe um Valor maior que R$ 0,00.", true); document.getElementById("v55ExValue")?.focus(); return false; }
 
@@ -9017,10 +9401,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                         String(now.getMinutes()).padStart(2, "0");
 
             var displayClient = (titleIssued === "SIM" && fantasy) ? fantasy : cVal;
-            var tariffLabel = exType === "ADESAO" ? "Adesão" : "Mensalidade";
+            var tariffLabel = formatExemptionTariffLabel(exType, prod);
+            var autoSubj = "TruckPag • Solicitação Registrada • " + displayClient + " • Protocolo " + pVal;
+
             var summaryDesc = titleIssued === "SIM"
-              ? ("Isenção de " + tariffLabel + " • Título: " + titleNum + " (Venc.: " + formatOnlyDateBR(titleDue) + ") • ID Cliente: " + clientId + " • Qtd: " + qty + " • Valor: " + valStr)
-              : ("Isenção de " + tariffLabel + " • Aguardando emissão do título em " + formatOnlyDateBR(emissionDate) + " • Qtd: " + qty + " • Valor: " + valStr);
+              ? ("Isenção de " + tariffLabel + " (" + prod + ") • Título: " + titleNum + " (Venc.: " + formatOnlyDateBR(titleDue) + ") • ID Cliente: " + clientId + " • Qtd: " + qty + " • Valor: " + valStr)
+              : ("Isenção de " + tariffLabel + " (" + prod + ") • Aguardando emissão do título em " + formatOnlyDateBR(emissionDate) + " • Qtd: " + qty + " • Valor: " + valStr);
 
             var newRec = {
               id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
@@ -9044,6 +9430,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               titleEmissionDate: titleIssued === "NAO" ? formatOnlyDateBR(emissionDate) : "",
               financeSentAt: titleIssued === "SIM" ? now.toISOString() : "",
               exemptConfirmed: false,
+              openingEmailsDispatched: true,
+              autoEmailSubject: autoSubj,
+              bitrixLink: autoSubj,
               emailSentAt: now.toISOString(),
               emailSentBy: oVal,
               partnerNotifiedAt: titleIssued === "SIM" ? now.toISOString() : "",
@@ -9066,15 +9455,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               clientId: newRec.clientId,
               titleEmissionDate: newRec.titleEmissionDate,
               financeSentAt: newRec.financeSentAt,
+              autoEmailSubject: autoSubj,
+              bitrixLink: autoSubj,
               exemptConfirmed: false
             });
 
             allTickets.unshift(newRec);
             saveStoredTickets();
             registerPendingOp("create", newRec);
-
-            var finBody = window.v55BuildFinanceEmail(newRec);
-            var cliBody = window.v55BuildClientRegisteredEmail(newRec);
 
             dispatchToBackend({
               action: "create",
@@ -9084,33 +9472,37 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               notifyClient: true,
               notifyPartner: (titleIssued === "SIM"),
               sendClientRegisteredEmail: true,
-              clientRegisteredEmailSubject: "Solicitação Registrada - Protocolo " + pVal,
-              clientRegisteredEmailBody: cliBody,
-              sendFinanceExemptionEmail: (titleIssued === "SIM"),
-              financeEmailSubject: "Solicitação de Isenção (" + tariffLabel + ") - " + displayClient,
-              financeEmailBody: finBody
+              sendFinanceExemptionEmail: (titleIssued === "SIM")
             });
 
             document.getElementById("modalOverlay").style.display = "none";
             renderAll();
-            openDrawer(newRec);
+            openDrawer(newRec, true);
 
             showToast(titleIssued === "NAO"
-              ? "Demanda registrada! E-mail enviado ao cliente; Financeiro aguarda confirmação na data de emissão."
-              : "Demanda registrada! E-mails enviados ao Financeiro e ao Cliente.");
+              ? "Isenção registrada! E-mail enviado ao cliente; Financeiro aguarda confirmação na data de emissão."
+              : "Isenção registrada! E-mails enviados ao Financeiro e ao Cliente.");
           } finally {
             isSubmittingDemand = false;
           }
           return false;
         }
 
-        // Fluxo padrão para solicitações não-Isenção
+        // Demais solicitações
+        var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
+        var linkVal = (linkInp?.value || "").trim();
+        if (isTI && !linkVal) {
+          showToast("Para T.I, informe o Link do Card Bitrix.", true);
+          linkInp?.focus();
+          return false;
+        }
         var descVal = (descInp?.value || "").trim();
         if (!descVal) {
           showToast("Descreva os detalhes da solicitação.", true);
           descInp?.focus();
           return false;
         }
+
         isSubmittingDemand = true;
         try {
           var nowOther = new Date();
@@ -9119,6 +9511,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                            nowOther.getFullYear() + " " +
                            String(nowOther.getHours()).padStart(2, "0") + ":" +
                            String(nowOther.getMinutes()).padStart(2, "0");
+          var autoSubjOther = linkVal || ("TruckPag • " + serv + " • " + cVal + " • Protocolo " + pVal);
           var otherRec = {
             id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
             mes: getCurrentMonthKey(),
@@ -9131,7 +9524,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             ipProtocol: pVal,
             solicitacao: serv,
             terceiro: terSel?.value || getResponsibleSector(prod, serv) || "MoveMais",
-            bitrixLink: (linkInp?.value || "").trim(),
+            bitrixLink: autoSubjOther,
+            autoEmailSubject: autoSubjOther,
+            openingEmailsDispatched: true,
             status: "Em andamento",
             startDate: stampOther,
             endDate: "",
@@ -9149,11 +9544,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             ticket: otherRec,
             sendOpeningEmails: true,
             notifyClient: !!eVal,
-            notifyPartner: true
+            notifyPartner: !isTI
           });
           document.getElementById("modalOverlay").style.display = "none";
           renderAll();
-          openDrawer(otherRec);
+          openDrawer(otherRec, true);
           showToast("Demanda registrada com sucesso!");
         } finally {
           isSubmittingDemand = false;
@@ -9164,52 +9559,127 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       window.handleSaveDemandForm = window.v55SubmitDemand;
       form.addEventListener("submit", window.v55SubmitDemand, true);
 
-      // 5) Alerta visual na Fila para Isenção aguardando "Confirmar envio"
-      var _origRenderColV55 = renderPartnerCardsColumn;
+      // -----------------------------------------------------------------------
+      // H) NOVO LAYOUT DOS CARDS COM "RETORNO HOJE" (ESPECIAL FINANCEIRO)
+      //    + DEMONSTRAÇÃO DO TÍTULO/ASSUNTO DE E-MAIL GERADO AUTOMATICAMENTE
+      // -----------------------------------------------------------------------
+      var _origRenderColBase = renderPartnerCardsColumn;
       renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
-        _origRenderColV55(containerId, list, showSubPartnerTag);
+        // Reordena a lista colocando "Retorno Hoje" e Atrasados no topo da coluna Financeiro
+        var enrichedList = (list || []).map(applyExMetaToTicket);
+        var todayStr = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
+
+        _origRenderColBase(containerId, enrichedList, showSubPartnerTag);
         var container = document.getElementById(containerId);
-        if (!container || !list || !list.length) return;
-        var sorted = list.slice().sort(function(a, b) {
+        if (!container) return;
+
+        var colEl = container.closest(".product-column");
+        var headEl = colEl ? colEl.querySelector(".product-column-head") : null;
+        if (headEl) {
+          var oldChip = headEl.querySelector(".col-today-counter-v57");
+          if (oldChip) oldChip.remove();
+        }
+        if (colEl) colEl.classList.remove("col-has-today-v57");
+
+        if (!enrichedList.length) return;
+
+        var sorted = enrichedList.slice().sort(function(a, b) {
           var da = parseDateBR(a.startDate), db = parseDateBR(b.startDate);
           var ta = da ? da.getTime() : 0, tb = db ? db.getTime() : 0;
           return openSortMode === "newest" ? tb - ta : ta - tb;
         });
-        var todayStr = formatOnlyDateBR(new Date().toISOString().slice(0, 10));
+
+        var todayCountInCol = 0;
         var cards = container.querySelectorAll(".progress-card");
+
         cards.forEach(function(card, idx) {
-          var t = applyExMetaToTicket(sorted[idx]);
-          if (!t || t.solicitacao !== "Isenção") return;
-          if (t.titleIssued === "NAO" && !t.financeSentAt) {
-            var emDate = t.titleEmissionDate || t.returnDate || "";
-            var isDue = emDate && (formatOnlyDateBR(emDate) === todayStr || isManualReturnPastDue(emDate));
-            if (isDue) {
-              card.style.borderColor = "#F59E0B";
-              card.style.boxShadow = "0 0 0 1px rgba(245,158,11,0.55)";
-            }
-            var strip = card.querySelector(".card-official-strip, .card-no-official-note");
-            if (strip) {
+          var t = sorted[idx];
+          if (!t) return;
+
+          var isFinance = String(getTicketThird(t) || "").toLowerCase() === "financeiro";
+          var isPendingEmission = (t.solicitacao === "Isenção" && t.titleIssued === "NAO" && !t.financeSentAt);
+          var targetDate = formatOnlyDateBR(
+            (isPendingEmission ? t.titleEmissionDate : "") ||
+            getOfficialDeadline(t) ||
+            t.returnDate ||
+            ""
+          );
+          var isToday = !!(targetDate && targetDate === todayStr);
+          var isLate  = !!(targetDate && targetDate !== "A definir" && !isToday && isManualReturnPastDue(targetDate));
+
+          if (isToday) {
+            todayCountInCol++;
+            card.classList.add("card-return-today-v57");
+            if (isFinance) card.classList.add("card-return-today-finance-v57");
+
+            var bannerText = isPendingEmission
+              ? "Emissão hoje • Confirmar envio"
+              : (isFinance ? "Financeiro • Retorno hoje" : "Retorno programado hoje");
+            var actionChip = isPendingEmission ? "ACIONAR" : "HOJE";
+
+            var banner = document.createElement("div");
+            banner.className = "return-today-banner-v57";
+            banner.innerHTML =
+              '<span style="display:inline-flex;align-items:center;gap:6px;"><span class="return-today-dot-v57"></span>' + escapeHtml(bannerText) + '</span>' +
+              '<span class="return-today-action-chip-v57">' + actionChip + '</span>';
+            card.insertBefore(banner, card.firstChild);
+          } else if (isLate) {
+            card.classList.add("card-return-late-v57");
+          }
+
+          var strip = card.querySelector(".card-official-strip, .card-no-official-note");
+          if (strip && t.solicitacao === "Isenção") {
+            if (isPendingEmission) {
               strip.innerHTML =
-                '<span class="card-official-label">Emissão: <strong>' + escapeHtml(emDate || "A definir") + '</strong></span>' +
-                '<span class="card-deadline-state ' + (isDue ? "late" : "today") + '">⚠ Confirmar envio</span>';
+                '<span class="card-official-label">Emissão título: <strong>' + escapeHtml(targetDate || "A definir") + '</strong></span>' +
+                '<span class="card-deadline-state ' + (isLate ? "late" : "today") + '">' + (isToday ? "Emitir & Enviar Hoje" : (isLate ? "Emissão vencida" : "Aguarda emissão")) + '</span>';
+            } else {
+              strip.innerHTML =
+                '<span class="card-official-label">' + (t.titleDueDate ? 'Venc. título: ' : 'Retorno Financeiro: ') + '<strong>' + escapeHtml(targetDate || "Em análise") + '</strong></span>' +
+                (isToday ? '<span class="card-deadline-state today">● Retorno Hoje</span>' : (isLate ? '<span class="card-deadline-state late">Cobrar Financeiro</span>' : '<span style="font-size:10px;color:var(--tp-green);font-weight:700;">Enviado</span>'));
+            }
+          }
+
+          // Demonstra no card o Título/Assunto do E-mail gerado automaticamente para Isenção
+          if (t.solicitacao === "Isenção") {
+            var autoTitle = t.autoEmailSubject || t.bitrixLink || buildAutoClientThreadSubject(t);
+            var metricsGrid = card.querySelector(".card-metrics-grid");
+            if (metricsGrid && autoTitle) {
+              var mailChip = document.createElement("div");
+              mailChip.className = "card-auto-email-chip-v57";
+              mailChip.title = "Assunto do e-mail gerado automaticamente: " + autoTitle;
+              mailChip.innerHTML =
+                '<span>✉ <strong style="max-width:185px;display:inline-block;vertical-align:bottom;">' + escapeHtml(autoTitle) + '</strong></span>' +
+                '<span class="thread-synced-pill-v57">' + (t.clientThreadId ? "↪ Thread ativa" : "Auto") + '</span>';
+              metricsGrid.appendChild(mailChip);
             }
           }
         });
+
+        // Destaca o topo da coluna (especialmente Financeiro) quando houver itens com Retorno Hoje
+        if (todayCountInCol > 0) {
+          if (colEl) colEl.classList.add("col-has-today-v57");
+          if (headEl) {
+            var badge = document.createElement("span");
+            badge.className = "col-today-counter-v57";
+            badge.textContent = "● " + todayCountInCol + " hoje";
+            headEl.appendChild(badge);
+          }
+        }
       };
 
-      // 6) Drawer Horizontal (820px), sem aba Histórico & SLA, sem duplicação, com subtítulos separados e ações de Isenção
-      var _origOpenDrawerV55 = openDrawer;
+      // -----------------------------------------------------------------------
+      // I) DRAWER HORIZONTAL COM EXIBIÇÃO DO TÍTULO AUTOMÁTICO DO E-MAIL & THREAD
+      // -----------------------------------------------------------------------
+      var _origOpenDrawerBase = openDrawer;
       openDrawer = function(ticket, keepViewMode) {
-        _origOpenDrawerV55(ticket, keepViewMode);
+        _origOpenDrawerBase(ticket, keepViewMode);
         var t = applyExMetaToTicket(activeSelectedTicket || ticket);
         if (!t) return;
 
         var drawerContent = document.querySelector("#drawerOverlay .drawer-content");
         if (drawerContent) drawerContent.classList.add("drawer-wide-v52");
 
-        // Remove aba Histórico & SLA e elementos duplicados
-        var slaStrip = document.getElementById("drawerTopSlaStrip");
-        if (slaStrip) slaStrip.style.display = "none";
         var histTab = document.getElementById("btnDrawerTabHistory");
         if (histTab) histTab.style.display = "none";
         var histPane = document.getElementById("drawerTabPaneHistory");
@@ -9217,7 +9687,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var tabsNav = document.querySelector(".drawer-tabs-nav-v44");
         if (tabsNav) tabsNav.classList.add("two-tabs-v55");
 
-        // Subtítulos separados de forma profissional
         var badges = document.querySelector("#drawerOverlay .drawer-meta-badges, #drawerOverlay .drawer-meta-pills-v52");
         if (badges) {
           badges.className = "drawer-meta-pills-v52";
@@ -9243,9 +9712,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           if (btnComplete && t.status === "Em andamento") btnComplete.style.display = "none";
 
           if (exPanel) {
-            var tariffName = String(t.exemptionType || "").toUpperCase() === "ADESAO" ? "Adesão" : "Mensalidade";
+            var tariffName = formatExemptionTariffLabel(t.exemptionType, t.product);
             var isPendingFinance = (t.status === "Em andamento" && t.titleIssued === "NAO" && !t.financeSentAt);
             var isCompleted = (t.status === "Concluído" || !!t.exemptConfirmed);
+            var autoSubj = t.autoEmailSubject || t.bitrixLink || buildAutoClientThreadSubject(t);
 
             var htmlParts = [];
             htmlParts.push(
@@ -9256,6 +9726,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                 '<div class="detail-cell"><div class="detail-cell-label">Número do Título</div><div class="detail-cell-val">' + escapeHtml(t.invoiceTitle || "Aguardando emissão") + '</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">ID Cliente</div><div class="detail-cell-val">' + escapeHtml(t.clientId || "-") + '</div></div>' +
                 '<div class="detail-cell"><div class="detail-cell-label">' + (t.titleIssued === "NAO" ? "Data de Emissão" : "Vencimento") + '</div><div class="detail-cell-val">' + escapeHtml(t.titleIssued === "NAO" ? (t.titleEmissionDate || t.returnDate || "-") : (t.titleDueDate || t.returnDate || "-")) + '</div></div>' +
+                '<div class="detail-cell full" style="grid-column:1 / -1;">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                    '<div class="detail-cell-label">Título / Assunto do E-mail (Gerado Automaticamente)</div>' +
+                    '<span class="thread-synced-pill-v57">' + (t.clientThreadId ? "↪ Responde na mesma conversa (Thread ID ativo)" : "↪ Agrupamento automático por assunto/protocolo") + '</span>' +
+                  '</div>' +
+                  '<div class="detail-cell-val" style="font-family:var(--font-mono);font-size:11.5px;margin-top:4px;">' + escapeHtml(autoSubj) + '</div>' +
+                '</div>' +
               '</div>'
             );
 
@@ -9264,7 +9741,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                 '<div class="exemption-confirm-banner-v52">' +
                   '<div style="flex:1;min-width:220px;">' +
                     '<strong style="color:var(--status-warn);font-size:12px;">⚠ Confirmar envio ao Financeiro</strong>' +
-                    '<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Emissão programada para <strong>' + escapeHtml(t.titleEmissionDate || t.returnDate || "-") + '</strong>. Informe o título gerado (opcional) e confirme o disparo ao Financeiro:</div>' +
+                    '<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Emissão programada para <strong>' + escapeHtml(t.titleEmissionDate || t.returnDate || "-") + '</strong>. Informe o título gerado e confirme o disparo ao Financeiro:</div>' +
                     '<div class="edit-grid-2" style="margin-top:8px;">' +
                       '<input class="edit-input" type="text" id="v55DrawerTitleNum" placeholder="Nº do título emitido (ex.: 305145)" value="' + escapeHtml(t.invoiceTitle || "") + '" />' +
                       '<input class="edit-input" type="text" id="v55DrawerClientId" placeholder="ID Cliente (ex.: 3929)" value="' + escapeHtml(t.clientId || "") + '" />' +
@@ -9280,7 +9757,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                 '<div style="font-weight:800;font-size:11px;color:var(--tp-green);text-transform:uppercase;">Desfecho da Isenção</div>' +
                 '<label class="checkbox-pill-v43">' +
                   '<input type="checkbox" id="v55ExemptDoneCheck" ' + (isCompleted ? "checked disabled" : "") + ' onchange="window.v55CompleteExemption()" />' +
-                  '<span>Isenção aplicada pelo Financeiro (disparar e-mail de confirmação ao cliente e encerrar card)</span>' +
+                  '<span>Isenção aplicada pelo Financeiro (responder no mesmo e-mail do cliente e encerrar card)</span>' +
                 '</label>' +
               '</div>'
             );
@@ -9320,15 +9797,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         saveStoredTickets();
         registerPendingOp("update", t);
 
-        var finBody = window.v55BuildFinanceEmail(t);
         dispatchToBackend({
           action: "update",
           id: t.id,
           ticket: t,
           notifyPartner: true,
-          sendFinanceExemptionEmail: true,
-          financeEmailSubject: "Solicitação de Isenção - " + (t.client || "Cliente"),
-          financeEmailBody: finBody
+          sendFinanceExemptionEmail: true
         });
 
         showToast("Solicitação de isenção enviada ao Financeiro!");
@@ -9379,12 +9853,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           id: t.id,
           ticket: t,
           sendClientEmail: true,
-          sendClientFinalEmail: true,
-          clientFinalEmailSubject: "Isenção Concluída - Protocolo " + (t.ipProtocol || ""),
-          clientFinalEmailBody: finalMsg
+          sendClientFinalEmail: true
         });
 
-        showToast("E-mail de conclusão enviado ao cliente e card encerrado!");
+        showToast("Confirmação respondida no mesmo e-mail do cliente e card encerrado!");
         renderAll();
         openDrawer(t, true);
       };
