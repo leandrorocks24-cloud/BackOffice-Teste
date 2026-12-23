@@ -4556,7 +4556,286 @@ body.theme-light .v68-vpo-alert-banner {
   color: var(--text-muted);
   font-family: var(--font-mono);
 }
+
+/* ==========================================================================
+   V72-TV: DESIGN SYSTEM EXPERIMENTAL (OUTFIT + #101820 + #23D23C + TOPOGRÁFICO)
+   ========================================================================== */
+:root {
+  --tv-bg: #101820;
+  --tv-card: #162029;
+  --tv-list: #1d2933;
+  --tv-border: #26333f;
+  --tv-text: #E9EAEF;
+  --tv-muted: #8C97A3;
+  --tv-green: #23D23C;
+  --tv-warn: #F2C811;
+  --tv-danger: #FF5A5F;
+}
+
+body.tv-design-active {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--tv-bg) !important;
+  color: var(--tv-text) !important;
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+}
+
+body.tv-design-active .app-sidebar {
+  background: var(--tv-card) !important;
+  border-right: 2px solid var(--tv-border) !important;
+}
+
+body.tv-design-active .topbar {
+  background: var(--tv-bg) !important;
+  border-bottom: 2px solid var(--tv-border) !important;
+}
+
+body.tv-design-active .main-wrapper {
+  background: var(--tv-bg) !important;
+  padding: 24px 28px 84px !important;
+}
+
+/* Kickers & Headings */
+body.tv-design-active .bi-eyebrow {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.18em !important;
+  color: var(--tv-green) !important;
+}
+
+body.tv-design-active .bi-page-heading h1 {
+  font-size: 44px !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  color: var(--tv-text) !important;
+}
+
+/* Cards & Columns */
+body.tv-design-active .filter-panel,
+body.tv-design-active .product-column,
+body.tv-design-active .table-card,
+body.tv-design-active .records-filter-bar,
+body.tv-design-active .bi-filter-bar-premium,
+body.tv-design-active .bi-section,
+body.tv-design-active .drawer-content,
+body.tv-design-active .modal-card {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: 24px 28px !important;
+  overflow: hidden;
+}
+
+body.tv-design-active .product-column-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--tv-text) !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--tv-border) !important;
+  padding: 0 0 14px 0 !important;
+}
+
+body.tv-design-active .product-column-head::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 44px !important;
+  height: 6px !important;
+  border-radius: 6px !important;
+  background: var(--tv-green) !important;
+  flex-shrink: 0;
+}
+
+body.tv-design-active .product-column-head .col-count-badge {
+  position: static !important;
+  transform: none !important;
+  margin-left: auto !important;
+  background: var(--tv-list) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  padding: 4px 12px !important;
+  color: var(--tv-muted) !important;
+}
+
+/* KPI Cards */
+body.tv-design-active .kpi-box {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: 24px 28px !important;
+  min-height: 136px !important;
+}
+
+body.tv-design-active .kpi-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: var(--tv-muted) !important;
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+}
+
+body.tv-design-active .kpi-title::before {
+  content: "" !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  background: var(--tv-green) !important;
+  display: inline-block !important;
+  flex-shrink: 0;
+}
+
+body.tv-design-active #kpiOverdueBox .kpi-title::before {
+  background: var(--tv-danger) !important;
+}
+
+body.tv-design-active #kpiDueTodayBox .kpi-title::before {
+  background: var(--tv-warn) !important;
+}
+
+body.tv-design-active .kpi-value {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 68px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1.0 !important;
+}
+
+body.tv-design-active .kpi-val-red { color: var(--tv-danger) !important; }
+body.tv-design-active .kpi-val-warn-v60 { color: var(--tv-warn) !important; }
+
+/* Cards de Demanda */
+body.tv-design-active .progress-card.card-readable {
+  background: var(--tv-list) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-left: 4px solid var(--tv-green) !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+}
+
+body.tv-design-active .progress-card.card-readable.has-alert-state {
+  border-color: var(--tv-danger) !important;
+  background: linear-gradient(180deg, rgba(255, 90, 95, 0.18) 0%, #162029 100%) !important;
+}
+
+body.tv-design-active .card-client-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--tv-text) !important;
+}
+
+body.tv-design-active .card-agent-pill {
+  background: var(--tv-card) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  padding: 3px 10px !important;
+  color: var(--tv-muted) !important;
+}
+
+body.tv-design-active .card-metric,
+body.tv-design-active .card-official-strip {
+  background: var(--tv-card) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 12px !important;
+}
+
+body.tv-design-active .card-metric-label {
+  font-size: 14px !important;
+  color: var(--tv-muted) !important;
+}
+
+body.tv-design-active .card-metric-value,
+body.tv-design-active .card-official-label {
+  font-size: 15px !important;
+  font-family: 'Outfit', sans-serif !important;
+}
+
+body.tv-design-active .card-elapsed-value {
+  color: var(--tv-green) !important;
+}
+
+body.tv-design-active .empty-column-state {
+  border: 2px dashed var(--tv-border) !important;
+  border-radius: 18px !important;
+  padding: 28px 16px !important;
+  font-size: 16px !important;
+}
+
+/* Tabelas & Listas */
+body.tv-design-active table.dense-table td,
+body.tv-design-active .bi-data-table td {
+  background: var(--tv-list) !important;
+  border-bottom: 8px solid var(--tv-card) !important;
+  font-size: 15px !important;
+  color: var(--tv-text) !important;
+}
+
+body.tv-design-active table.dense-table tbody tr.row-alert td {
+  background: rgba(255, 90, 95, 0.14) !important;
+  box-shadow: inset 4px 0 0 var(--tv-danger) !important;
+}
+
+body.tv-design-active table.dense-table tbody tr.row-progress td {
+  background: rgba(242, 200, 17, 0.12) !important;
+  box-shadow: inset 4px 0 0 var(--tv-warn) !important;
+}
+
+/* Textura topográfica ancorada no canto inferior direito */
+.tv-topo-footer-pill {
+  display: none;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 330px;
+  height: 56px;
+  background: #162029;
+  border-top-left-radius: 28px;
+  border-top: 2px solid #26333f;
+  border-left: 2px solid #26333f;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 95;
+}
+
+body.tv-design-active .tv-topo-footer-pill {
+  display: block;
+}
+
+/* Paginação automática TV */
+.tv-pagination-bar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+body.tv-design-active .tv-pagination-bar.has-pages {
+  display: flex;
+}
+.tv-page-pill {
+  width: 28px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  background: var(--tv-border);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.tv-page-pill.is-active {
+  background: var(--tv-green);
+}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -4608,6 +4887,9 @@ body.theme-light .v68-vpo-alert-banner {
 
     <div class="sidebar-tools">
       <div class="sidebar-tools-label">APARÊNCIA</div>
+      <button type="button" class="sidebar-tool-btn" id="tvDesignToggle" onclick="window.v72ToggleTvDesign()" title="Alternar design experimental TV">
+        <span>▣</span><span class="side-label" id="tvDesignToggleText">Design TV</span>
+      </button>
       <button type="button" class="sidebar-tool-btn" id="themeToggle" onclick="toggleTheme()" title="Alternar tema claro/escuro" aria-label="Alternar tema">
         <span id="themeToggleIcon">☀</span>
         <span class="side-label" id="themeToggleText">Tema Claro</span>
@@ -4630,7 +4912,7 @@ body.theme-light .v68-vpo-alert-banner {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V71</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V72-TV</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -13689,6 +13971,124 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   renderAll = window.renderAll;
   window.renderAll();
 })();
+
+(function() {
+  var TV_KEY = "truckpag_v72_tv_design";
+  var tvPageIdx = 0;
+
+  window.v72ToggleTvDesign = function() {
+    var active = document.body.classList.toggle("tv-design-active");
+    try { localStorage.setItem(TV_KEY, active ? "1" : "0"); } catch(e) {}
+    var lbl = document.getElementById("tvDesignToggleText");
+    if (lbl) lbl.textContent = active ? "Design TV: Ativo" : "Design TV";
+    if (typeof showToast === "function") {
+      showToast(active ? "Design TV ativado para teste." : "Design padrão restaurado.");
+    }
+    if (typeof renderAll === "function") renderAll();
+  };
+
+  try {
+    if (localStorage.getItem(TV_KEY) === "1") {
+      document.body.classList.add("tv-design-active");
+      var lblInit = document.getElementById("tvDesignToggleText");
+      if (lblInit) lblInit.textContent = "Design TV: Ativo";
+    }
+  } catch(e) {}
+
+  function ensurePaginationBar() {
+    var grid = document.getElementById("openColumnsGrid");
+    if (!grid) return null;
+    var bar = document.getElementById("tvPaginationBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "tvPaginationBar";
+      bar.className = "tv-pagination-bar";
+      grid.parentNode.appendChild(bar);
+    }
+    return bar;
+  }
+
+  var _origRenderAllV72 = window.renderAll;
+  window.renderAll = function() {
+    if (typeof _origRenderAllV72 === "function") _origRenderAllV72();
+    var isTv = document.body.classList.contains("tv-design-active");
+    var bar = ensurePaginationBar();
+    if (!bar) return;
+
+    if (!isTv) {
+      bar.classList.remove("has-pages");
+      bar.innerHTML = "";
+      return;
+    }
+
+    var pageSize = 9;
+    var maxColCards = 0;
+    document.querySelectorAll("#openColumnsGrid .column-cards-list").forEach(function(col) {
+      var cards = Array.from(col.querySelectorAll(".progress-card"));
+      if (cards.length > maxColCards) maxColCards = cards.length;
+      cards.forEach(function(c) {
+        var txt = (c.textContent || "").toLowerCase();
+        if (txt.indexOf("atrasado") !== -1 || txt.indexOf("vence hoje") !== -1) {
+          c.classList.add("has-alert-state");
+        } else {
+          c.classList.remove("has-alert-state");
+        }
+      });
+    });
+
+    var totalPages = Math.max(1, Math.ceil(maxColCards / pageSize));
+    if (tvPageIdx >= totalPages) tvPageIdx = 0;
+
+    document.querySelectorAll("#openColumnsGrid .column-cards-list").forEach(function(col) {
+      var cards = Array.from(col.querySelectorAll(".progress-card"));
+      cards.forEach(function(c, idx) {
+        var start = tvPageIdx * pageSize;
+        var end = start + pageSize;
+        c.style.display = (idx >= start && idx < end) ? "" : "none";
+      });
+    });
+
+    if (totalPages > 1) {
+      bar.classList.add("has-pages");
+      var pills = "";
+      for (var p = 0; p < totalPages; p++) {
+        pills += '<button type="button" class="tv-page-pill ' + (p === tvPageIdx ? 'is-active' : '') + '" onclick="window.v72SetTvPage(' + p + ')" aria-label="Página ' + (p + 1) + '"></button>';
+      }
+      bar.innerHTML = pills;
+    } else {
+      bar.classList.remove("has-pages");
+      bar.innerHTML = "";
+    }
+  };
+
+  window.v72SetTvPage = function(p) {
+    tvPageIdx = p || 0;
+    if (typeof renderAll === "function") renderAll();
+  };
+
+  setInterval(function() {
+    if (!document.body.classList.contains("tv-design-active")) return;
+    var bar = document.getElementById("tvPaginationBar");
+    var totalPages = bar ? bar.querySelectorAll(".tv-page-pill").length : 0;
+    if (totalPages > 1) {
+      tvPageIdx = (tvPageIdx + 1) % totalPages;
+      if (typeof renderAll === "function") renderAll();
+    }
+  }, 12000);
+
+  if (typeof renderAll === "function") renderAll();
+})();
 </script>
+
+<div class="tv-topo-footer-pill" id="tvTopoFooterPill" aria-hidden="true">
+  <svg viewBox="0 0 330 56" width="330" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="245" cy="34" rx="110" ry="38" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
+    <ellipse cx="245" cy="34" rx="84" ry="27" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
+    <ellipse cx="245" cy="34" rx="58" ry="17" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
+    <ellipse cx="95" cy="40" rx="76" ry="28" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
+    <ellipse cx="95" cy="40" rx="48" ry="16" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
+  </svg>
+</div>
+
 </body>
 </html>
