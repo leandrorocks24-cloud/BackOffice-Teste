@@ -11336,5 +11336,327 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       renderAll();
     })();
   </script>
+  <style id="v65PolishStyles">
+  /* Valor Total em branco no menu lateral */
+  #v55DrawerExemptionPanel .exemption-summary-grid-v55 .detail-cell:nth-child(2) .detail-cell-val {
+    color: var(--text-main) !important;
+  }
+
+  /* Chat limpo e minimalista para Observações, Carimbos e E-mails */
+  .v65-chat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .v65-chat-quickbar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .v65-chat-quickbar input {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-main);
+    outline: none;
+  }
+  .v65-chat-quickbar input:focus {
+    border-color: var(--tp-green);
+  }
+  .v65-chat-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .v65-chat-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .v65-chat-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .v65-chat-bubble {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 7px 10px;
+  }
+  .v65-chat-bubble.is-mail {
+    border-left: 2px solid var(--tp-green);
+  }
+  .v65-chat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .v65-chat-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .v65-chat-kind {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+  .v65-chat-time {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .v65-chat-text {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.46;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>
+
+<script id="v65Patch">
+(function() {
+  // 1) Atualiza versão visual para V65
+  var brandVer = document.querySelector(".brand-logo-text span");
+  if (brandVer) brandVer.textContent = "V65";
+
+  // 2) Nova demanda > Dados: posiciona "E-mail do cliente" ACIMA de "Observações"
+  function repositionEmailAboveNotes() {
+    var exBox = document.getElementById("v55ExemptionBox");
+    var slot = document.getElementById("v55EmailSlot");
+    var exNotes = document.getElementById("v61ExNotes");
+    if (exBox && slot && exNotes && exNotes.parentElement && exNotes.parentElement.parentElement === exBox) {
+      exBox.insertBefore(slot, exNotes.parentElement);
+    }
+    var form = document.getElementById("newDemandForm");
+    var emailInp = document.getElementById("modalClientEmailInput");
+    var descInp = document.getElementById("modalDescInput");
+    var servSel = document.getElementById("modalServiceSelect");
+    if (form && emailInp && descInp && servSel && servSel.value !== "Isenção") {
+      var emailWrap = emailInp.parentElement;
+      var descWrap = descInp.parentElement;
+      if (emailWrap && descWrap && descWrap.parentElement === form) {
+        form.insertBefore(emailWrap, descWrap);
+      }
+    }
+  }
+  repositionEmailAboveNotes();
+  document.addEventListener("click", function(ev) {
+    if (ev.target && (ev.target.id === "v59BtnNext" || ev.target.id === "v59BtnBack" || ev.target.closest(".topbar-new-demand-btn"))) {
+      setTimeout(repositionEmailAboveNotes, 0);
+    }
+  });
+
+  // 3) Status exatos: "Aguardando aprovação" -> "Aprovada / No Financeiro"
+  function computeStageV65(t) {
+    if (!t) return "WAITING_TITLE";
+    if (t.status === "Concluído" || t.exemptConfirmed || String(t.approvalStatus || "").toUpperCase() === "COMPLETED") {
+      return "COMPLETED";
+    }
+    var hasTitle = String(t.titleIssued || "").toUpperCase() === "SIM" || !!t.financeSentAt || !!String(t.invoiceTitle || "").trim();
+    if (!hasTitle) return "WAITING_TITLE";
+    var st = String(t.approvalStatus || "").toUpperCase();
+    if (st === "REJECTED") return "REJECTED";
+    if (st === "WAITING_FINANCE_REPLY" || st === "APPROVED" || !!t.financeButtonSentAt) {
+      return "APPROVED_IN_FINANCE";
+    }
+    return "WAITING_APPROVAL";
+  }
+
+  function applyCleanExemptionLabelsOnCards() {
+    document.querySelectorAll(".progress-card[data-ticket-id]").forEach(function(card) {
+      var tid = card.getAttribute("data-ticket-id");
+      var t = (window.allTickets || []).find(function(x) { return String(x.id).trim() === String(tid).trim(); });
+      if (!t || t.solicitacao !== "Isenção") return;
+      var strip = card.querySelector(".card-official-strip");
+      if (!strip) return;
+      var spans = strip.querySelectorAll("span");
+      var rightSpan = spans.length > 1 ? spans[spans.length - 1] : null;
+      if (!rightSpan) return;
+
+      var stg = computeStageV65(t);
+      if (stg === "WAITING_APPROVAL") {
+        rightSpan.textContent = "Aguardando aprovação";
+        rightSpan.style.color = "var(--status-warn)";
+      } else if (stg === "APPROVED_IN_FINANCE") {
+        rightSpan.textContent = "Aprovada / No Financeiro";
+        rightSpan.style.color = "var(--tp-green)";
+      } else if (stg === "REJECTED") {
+        rightSpan.textContent = "Recusada";
+        rightSpan.style.color = "var(--status-danger)";
+      }
+    });
+  }
+
+  // 4) Chat polido e sem poluição no Menu Lateral ("Observações, carimbos e e-mails enviados")
+  window.v65SendQuickChatNote = function() {
+    var inp = document.getElementById("v65QuickNoteInput");
+    if (!inp || !window.activeSelectedTicket) return;
+    var txt = (inp.value || "").trim();
+    if (!txt) return;
+    var op = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(getActiveOperator()) : getActiveOperator();
+    var now = new Date();
+    var stampStr = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear() + " " +
+                   String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    var line = "[" + stampStr + " - " + op + "]: " + txt;
+    var cur = String(activeSelectedTicket.description || "").trim();
+    activeSelectedTicket.description = cur ? (line + "\n\n" + cur) : line;
+    activeSelectedTicket.updatedAt = now.toISOString();
+    inp.value = "";
+
+    allTickets = allTickets.map(function(x) { return x.id === activeSelectedTicket.id ? activeSelectedTicket : x; });
+    saveStoredTickets();
+    sendMutationToSheet("update", activeSelectedTicket, false);
+    window.openDrawer(activeSelectedTicket, true);
+    showToast("Anotação adicionada.");
+  };
+
+  function polishDrawerV65() {
+    var t = window.activeSelectedTicket;
+    if (!t) return;
+
+    // Atualiza selo de status no topo do menu lateral
+    if (t.solicitacao === "Isenção") {
+      var pill = document.querySelector("#drawerOverlay .v62-approval-pill");
+      var stg = computeStageV65(t);
+      if (pill) {
+        if (stg === "WAITING_APPROVAL") {
+          pill.className = "v62-approval-pill pending";
+          pill.textContent = "⏳ Aguardando aprovação";
+        } else if (stg === "APPROVED_IN_FINANCE") {
+          pill.className = "v62-approval-pill approved";
+          pill.textContent = "✓ Aprovada / No Financeiro";
+        } else if (stg === "COMPLETED") {
+          pill.className = "v62-approval-pill approved";
+          pill.textContent = "✓ Isenção realizada";
+        } else if (stg === "REJECTED") {
+          pill.className = "v62-approval-pill rejected";
+          pill.textContent = "✕ Recusada pelo gestor";
+        }
+      }
+    }
+
+    // Reconstrói o bloco de Observações no formato Chat limpo e sem duplicidades
+    var obsContainer = document.getElementById("v61ResumoObsContainer");
+    if (!obsContainer) return;
+    var oldItems = obsContainer.querySelectorAll(".resumo-obs-item-v61");
+    if (!oldItems.length) return;
+
+    var seenClean = {};
+    var chatRowsHtml = [];
+
+    oldItems.forEach(function(item) {
+      var metaSpans = item.querySelectorAll(".resumo-obs-meta-v61 > span");
+      if (!metaSpans.length) return;
+      var metaRaw = (metaSpans[0].textContent || "").trim();
+      var authorTxt = (item.querySelector(".op-color-badge-v61")?.textContent || t.operator || "Operador").trim();
+      var bodyDiv = item.lastElementChild;
+      var bodyTxt = (bodyDiv ? bodyDiv.textContent : "").trim();
+      if (!bodyTxt) return;
+
+      var parts = metaRaw.split("•");
+      var kindRaw = (parts[0] || "Nota").trim();
+      var timeRaw = (parts.slice(1).join("•") || "").trim().replace(/\/202\d/, "");
+
+      // Deduplica registros automáticos equivalentes do mesmo minuto
+      var dedupKey = timeRaw + "|" + authorTxt.toLowerCase() + "|" + bodyTxt.slice(0, 45).toLowerCase();
+      if (seenClean[dedupKey]) return;
+      seenClean[dedupKey] = true;
+
+      var shortKind = /retorno/i.test(kindRaw) ? "Retorno"
+                    : (/autom|sequência/i.test(kindRaw) ? "Automação"
+                    : (/e-mail|protocolo|acionamento|enviad|aprovação/i.test(kindRaw) ? "E-mail" : "Nota"));
+
+      var st = typeof window.v61GetOperatorStyle === "function"
+        ? window.v61GetOperatorStyle(authorTxt)
+        : { color: "#10B981", bg: "rgba(16,185,129,0.14)", border: "rgba(16,185,129,0.35)" };
+      var initial = authorTxt.charAt(0).toUpperCase() || "•";
+      var isMail = item.classList.contains("is-email-log") || shortKind !== "Nota";
+
+      chatRowsHtml.push(
+        '<div class="v65-chat-row">' +
+          '<div class="v65-chat-avatar" style="color:' + st.color + ';background:' + st.bg + ';border:1px solid ' + st.border + ';">' + escapeHtml(initial) + '</div>' +
+          '<div class="v65-chat-bubble' + (isMail ? ' is-mail' : '') + '">' +
+            '<div class="v65-chat-top">' +
+              '<span class="v65-chat-author">' +
+                '<span style="width:6px;height:6px;border-radius:50%;background:' + st.color + ';display:inline-block;"></span>' +
+                escapeHtml(authorTxt) +
+                '<span class="v65-chat-kind">' + shortKind + '</span>' +
+              '</span>' +
+              '<span class="v65-chat-time">' + escapeHtml(timeRaw) + '</span>' +
+            '</div>' +
+            '<div class="v65-chat-text">' + escapeHtml(bodyTxt) + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    });
+
+    obsContainer.innerHTML =
+      '<div class="v65-chat-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div class="detail-cell-label">Histórico & Conversa do Card</div>' +
+          '<span style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono);">' + (chatRowsHtml.length) + ' registro(s)</span>' +
+        '</div>' +
+        '<div class="v65-chat-quickbar">' +
+          '<input type="text" id="v65QuickNoteInput" placeholder="Escrever anotação rápida... (Enter para registrar)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();window.v65SendQuickChatNote();}" />' +
+          '<button type="button" class="btn-stamp" onclick="window.v65SendQuickChatNote()">Enviar</button>' +
+        '</div>' +
+        '<div class="v65-chat-feed">' +
+          (chatRowsHtml.length ? chatRowsHtml.join("") : '<div style="font-size:11.5px;color:var(--text-muted);padding:6px 2px;">Nenhum registro até o momento.</div>') +
+        '</div>' +
+      '</div>';
+  }
+
+  var _origOpenDrawerV65 = window.openDrawer;
+  if (typeof _origOpenDrawerV65 === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      _origOpenDrawerV65(ticket, keepViewMode);
+      polishDrawerV65();
+    };
+    openDrawer = window.openDrawer;
+  }
+
+  var _origRenderAllV65 = window.renderAll;
+  if (typeof _origRenderAllV65 === "function") {
+    window.renderAll = function() {
+      _origRenderAllV65();
+      applyCleanExemptionLabelsOnCards();
+    };
+    renderAll = window.renderAll;
+    window.renderAll();
+  }
+})();
+</script>
 </body>
 </html>
