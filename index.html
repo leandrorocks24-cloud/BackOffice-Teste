@@ -4406,6 +4406,156 @@ body.theme-light .v68-vpo-alert-banner {
   background: #FFF7ED;
   border-color: #FDBA74;
 }
+
+/* ==========================================================================
+   V71: AJUSTES VISUAIS CONSOLIDADOS (MINIMALISMO, NOTIFICAÇÕES, AUTORIA & VPO)
+   ========================================================================== */
+.topbar.topbar-centered-cta .brand-logo-text {
+  display: none !important;
+}
+#viewPaneQueue .bi-page-heading,
+#viewPaneRecords .bi-page-heading,
+#viewPaneQueue .section-hint {
+  display: none !important;
+}
+
+/* Topbar: apenas 3 ícones lado a lado (Operador, Notificação, Sincronização) */
+.v71-icon-topbar-actions {
+  gap: 6px !important;
+}
+.v71-op-icon-pill {
+  height: 32px !important;
+  padding: 0 8px !important;
+  border-radius: 3px !important;
+  border: 1px solid var(--border-strong) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+  background: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  gap: 4px !important;
+}
+.v71-op-icon-pill select {
+  max-width: 92px;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding-right: 2px;
+}
+.v64-notif-btn.v68-notif-pill-btn.v71-icon-only-btn {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  border-radius: 3px !important;
+}
+.v71-icon-topbar-actions .sync-status {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  border-radius: 3px !important;
+  font-size: 13px !important;
+}
+
+/* Topo do card lateral: remove status e deixa parceiro leve */
+#drawerOverlay .v62-approval-pill {
+  display: none !important;
+}
+.v70-partner-subtle {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary) !important;
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+#drawerThirdVal {
+  color: var(--text-secondary) !important;
+  font-weight: 600 !important;
+}
+
+/* Barra limpa para o botão "Retorno cliente" direto no Resumo */
+.v70-resumo-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+}
+.v70-resumo-actions-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Resumo de Isenção: recolhido/minimizado por padrão */
+.v71-ex-summary-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.v71-ex-summary-grid-collapsed {
+  display: none !important;
+}
+
+/* Aba Comunicação & E-mail oculta no drawer */
+#btnDrawerTabComms,
+#drawerTabPaneComms {
+  display: none !important;
+}
+.drawer-tabs-nav-v44.two-tabs-v55 {
+  grid-template-columns: 1fr !important;
+}
+
+/* Notificações enxutas (sem abas/colunas) */
+#v64NotifTabs {
+  display: none !important;
+}
+.v70-notif-occurrence {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.12s;
+}
+.v70-notif-occurrence:hover {
+  background: var(--bg-card-hover);
+}
+.v70-notif-occurrence:last-child {
+  border-bottom: none;
+}
+.v70-notif-occurrence.is-pending {
+  border-left: 3px solid #F97316;
+}
+.v70-notif-occurrence.is-autodone {
+  border-left: 3px solid var(--tp-green);
+}
+.v70-notif-msg {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+.v70-notif-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
 </style>
 </head>
 <body>
@@ -4480,7 +4630,7 @@ body.theme-light .v68-vpo-alert-banner {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V69</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V71</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -4489,19 +4639,18 @@ body.theme-light .v68-vpo-alert-banner {
       </button>
     </div>
 
-    <div class="topbar-actions" id="operationalTopbarActions">
-      <div class="operator-pill" title="Sessão atual (preenchimento automático)">
-        <span>👤 Operador:</span>
-        <select id="activeOperatorSelect" onchange="handleActiveOperatorChange()"></select>
+    <div class="topbar-actions v71-icon-topbar-actions" id="operationalTopbarActions">
+      <div class="operator-pill v71-op-icon-pill" title="Operador ativo (clique para trocar)">
+        <span aria-hidden="true">👤</span>
+        <select id="activeOperatorSelect" aria-label="Operador ativo" onchange="handleActiveOperatorChange()"></select>
       </div>
 
       <div class="v64-notif-wrap" id="v64NotifWrap">
-        <button type="button" class="v64-notif-btn v68-notif-pill-btn" id="v64NotifBtn" onclick="window.v64ToggleNotifDropdown(event)" title="Central de Notificações (visível para toda a equipe)" aria-label="Notificações do BackOffice">
+        <button type="button" class="v64-notif-btn v68-notif-pill-btn v71-icon-only-btn" id="v64NotifBtn" onclick="window.v64ToggleNotifDropdown(event)" title="Notificações" aria-label="Notificações">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
-          <span class="v68-notif-label">Notificações</span>
           <span class="v64-notif-badge" id="v64NotifBadge" style="display:none;">0</span>
           <span class="v64-notif-pulse" id="v64NotifPulse" style="display:none;"></span>
         </button>
@@ -4541,7 +4690,7 @@ body.theme-light .v68-vpo-alert-banner {
     
     <!-- TELA 1: FILA OPERACIONAL -->
     <div id="viewPaneQueue">
-      <div class="bi-page-heading" style="margin-bottom:14px;"><div><span class="bi-eyebrow">OPERAÇÃO EM TEMPO REAL</span><h1>Fila Operacional</h1><p>Acompanhamento minimalista das demandas abertas por parceiro responsável.</p></div></div>
+      <div class="bi-page-heading v71-hide-heading" style="display:none;"></div>
 
       <!-- FILTROS GERAIS -->
       <div class="filter-panel">
@@ -4616,9 +4765,7 @@ body.theme-light .v68-vpo-alert-banner {
           <h2>
             <button type="button" class="sort-toggle-btn" id="openSortToggle" onclick="toggleOpenSortMode()" title="Alternar ordenação da fila" aria-label="Ordenar demandas mais antigas primeiro">↑ Mais antigas</button>
           </h2>
-          <span class="section-hint">
-            Clique no card para abrir detalhes, editar ou finalizar
-          </span>
+          <span class="section-hint" style="display:none;"></span>
         </div>
 
         <div class="product-columns-grid" id="openColumnsGrid">
@@ -4660,7 +4807,7 @@ body.theme-light .v68-vpo-alert-banner {
 
     <!-- TELA 2: REGISTROS FINALIZADOS -->
     <div id="viewPaneRecords" style="display:none;">
-      <div class="bi-page-heading" style="margin-bottom:14px;"><div><span class="bi-eyebrow">HISTÓRICO & AUDITORIA</span><h1>Registros finalizados</h1><p>Demandas concluídas com comparativo de SLA e regras especiais de Isenção.</p></div></div>
+      <div class="bi-page-heading v71-hide-heading" style="display:none;"></div>
       <div class="records-filter-bar">
         <input class="input-compact" id="recordsSearch" type="search" placeholder="Buscar cliente, placa ou protocolo" oninput="renderAll()">
         <select class="input-compact" id="recordsProduct" onchange="renderAll()"><option value="">Todos os produtos</option><option value="PEDÁGIO">Pedágio</option><option value="ABASTECIMENTO">Abastecimento</option><option value="MANUTENÇÃO">Manutenção</option></select>
@@ -4781,7 +4928,7 @@ body.theme-light .v68-vpo-alert-banner {
       <!-- Navegação em 3 Abas Internas -->
       <div class="drawer-tabs-nav-v44" role="tablist">
         <button type="button" class="drawer-tab-btn-v44 active" id="btnDrawerTabResumo" onclick="switchDrawerTabV44('resumo')">Resumo</button>
-        <button type="button" class="drawer-tab-btn-v44" id="btnDrawerTabComms" onclick="switchDrawerTabV44('comms')">Comunicação & E-mail</button>
+        <button type="button" class="drawer-tab-btn-v44" id="btnDrawerTabComms" style="display:none;" onclick="switchDrawerTabV44('comms')">Comunicação & E-mail</button>
         
       </div>
 
@@ -13024,93 +13171,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
       renderAll();
     })();
-  </script>
-  <style id="v70AdjustmentsStyles">
-  /* 1) Remove qualquer pílula de status no topo do card lateral */
-  #drawerOverlay .v62-approval-pill {
-    display: none !important;
-  }
-
-  /* 2) Parceiro mais leve e discreto no topo e no Resumo do card lateral */
-  .v70-partner-subtle {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 6px;
-    border-radius: 3px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-secondary) !important;
-    background: var(--bg-input) !important;
-    border: 1px solid var(--border-subtle) !important;
-  }
-  #drawerThirdVal {
-    color: var(--text-secondary) !important;
-    font-weight: 600 !important;
-  }
-
-  /* 3) Barra limpa para o botão "Retorno cliente" direto no Resumo do card */
-  .v70-resumo-actions-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 3px;
-  }
-  .v70-resumo-actions-hint {
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-
-  /* 4) Central de Notificações enxuta (sem abas/colunas) */
-  #v64NotifTabs {
-    display: none !important;
-  }
-  .v70-notif-occurrence {
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--border-subtle);
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    transition: background 0.12s;
-  }
-  .v70-notif-occurrence:hover {
-    background: var(--bg-card-hover);
-  }
-  .v70-notif-occurrence:last-child {
-    border-bottom: none;
-  }
-  .v70-notif-occurrence.is-pending {
-    border-left: 3px solid #F97316;
-  }
-  .v70-notif-occurrence.is-autodone {
-    border-left: 3px solid var(--tp-green);
-  }
-  .v70-notif-msg {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-main);
-    line-height: 1.4;
-  }
-  .v70-notif-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 10.5px;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-  }
-</style>
-
-<script id="v70AdjustmentsPatch">
+  
 (function() {
-  // Atualiza indicador de versão no topo para V70
-  var brandVer = document.querySelector(".brand-logo-text span");
-  if (brandVer) brandVer.textContent = "V70";
-
   function getLoggedOperatorClean() {
     var raw = typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro";
     return typeof window.v61CleanOperatorName === "function"
@@ -13123,11 +13185,33 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     return '<span class="v70-partner-subtle">' + escapeHtml(p) + '</span>';
   }
 
-  // =========================================================================
-  // 1) QUALQUER AÇÃO / AJUSTE SAI SEMPRE NO NOME DO OPERADOR LOGADO NO PAINEL
-  //    (Ex.: card aberto por Mirian, mas painel em Leandro -> sai Leandro)
-  // =========================================================================
-  var _origFetchV70 = window.fetch;
+  // Topbar icon-only sync badge helper
+  var _origSetSyncBadge = window.setSyncBadge;
+  window.setSyncBadge = function(state, text) {
+    if (typeof _origSetSyncBadge === "function") _origSetSyncBadge(state, text);
+    var ind = document.getElementById("syncStatusIndicator");
+    if (!ind) return;
+    var isSyncing = (state === "syncing");
+    var isOffline = (state === "offline");
+    ind.textContent = isSyncing ? "⏳" : (isOffline ? "!" : "↻");
+    ind.title = text || (isSyncing ? "Sincronizando..." : (isOffline ? "Offline / Pendente" : "Sincronizado"));
+    ind.setAttribute("aria-label", ind.title);
+  };
+
+  // Topbar: mostrar Nova demanda + Operador + Notificações + Sincronização APENAS na tela Fila
+  var _origSwitchTabV71 = window.switchMainTab;
+  window.switchMainTab = function(tab) {
+    if (typeof _origSwitchTabV71 === "function") _origSwitchTabV71(tab);
+    var isQueue = (tab === "queue");
+    var centerCta = document.getElementById("topbarCenterNewDemand");
+    var actions = document.getElementById("operationalTopbarActions");
+    if (centerCta) centerCta.style.display = isQueue ? "flex" : "none";
+    if (actions) actions.style.display = isQueue ? "flex" : "none";
+  };
+  switchMainTab = window.switchMainTab;
+
+  // Autoria sempre no nome do operador logado em qualquer ajuste/retorno/conclusão
+  var _origFetchV71 = window.fetch;
   window.fetch = function(url, opts) {
     try {
       if (opts && typeof opts.body === "string" && opts.body.indexOf('"ticket"') !== -1) {
@@ -13136,7 +13220,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var isCreation = (parsed.action === "create");
           var activeOp = getLoggedOperatorClean();
           var tk = parsed.ticket || {};
-          // Em qualquer ajuste/retorno/conclusão posterior à criação, usa o operador ativo na Topbar
           var actingOp = isCreation
             ? (typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(tk.operator || activeOp) : (tk.operator || activeOp))
             : activeOp;
@@ -13151,7 +13234,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           parsed.operatorBadgeBg = opStyle.bg;
           parsed.senderName = "TruckPag • " + actingOp;
 
-          // Se houver disparo de e-mail neste update, grava emailSentBy como o operador ativo
           if (!isCreation && (parsed.sendPartnerReturn || parsed.sendClientEmail || parsed.sendClientFinalEmail || parsed.sendFinanceExemptionEmail)) {
             tk.emailSentBy = actingOp;
           }
@@ -13160,10 +13242,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
       }
     } catch (e) {}
-    return _origFetchV70.call(this, url, opts);
+    return _origFetchV71.call(this, url, opts);
   };
 
-  // Garante que a finalização manual (Padronizada e Isenção) saia no nome de quem clicou
   var _origBuildClientFinalizedEmail = window.v55BuildClientFinalizedEmail;
   window.v55BuildClientFinalizedEmail = function(t) {
     var activeOp = getLoggedOperatorClean();
@@ -13183,7 +13264,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       try {
         _origV55CompleteExemption();
       } finally {
-        // Preserva quem abriu o card, mas mantém emailSentBy e log no nome de quem finalizou
         if (window.activeSelectedTicket) {
           activeSelectedTicket.operator = origCreator;
           activeSelectedTicket.emailSentBy = activeOp;
@@ -13197,8 +13277,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     };
   }
 
-  var _origConfirmCompleteV70 = window.confirmCompleteTicket;
-  if (typeof _origConfirmCompleteV70 === "function") {
+  var _origConfirmCompleteV71 = window.confirmCompleteTicket;
+  if (typeof _origConfirmCompleteV71 === "function") {
     window.confirmCompleteTicket = function(e) {
       if (window.activeSelectedTicket) {
         var activeOp = getLoggedOperatorClean();
@@ -13214,17 +13294,16 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         activeSelectedTicket.description = curDesc ? (noteLine + "\n\n" + curDesc) : noteLine;
         activeSelectedTicket.emailSentBy = activeOp;
       }
-      return _origConfirmCompleteV70(e);
+      return _origConfirmCompleteV71(e);
     };
   }
 
-  // Registro automático no nome do operador logado ao salvar Edição do card
-  var _origHandleSaveEditV70 = window.handleSaveDrawerEdit;
-  if (typeof _origHandleSaveEditV70 === "function") {
+  var _origHandleSaveEditV71 = window.handleSaveDrawerEdit;
+  if (typeof _origHandleSaveEditV71 === "function") {
     window.handleSaveDrawerEdit = function(e) {
       var activeOp = getLoggedOperatorClean();
       var prevTicket = window.activeSelectedTicket ? Object.assign({}, window.activeSelectedTicket) : null;
-      _origHandleSaveEditV70(e);
+      _origHandleSaveEditV71(e);
       if (prevTicket && window.activeSelectedTicket && window.activeSelectedTicket.id === prevTicket.id) {
         var changedFields = [];
         if (prevTicket.client !== activeSelectedTicket.client) changedFields.push("Cliente");
@@ -13235,7 +13314,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         if (prevTicket.clientEmail !== activeSelectedTicket.clientEmail) changedFields.push("E-mail");
         if (prevTicket.contact !== activeSelectedTicket.contact) changedFields.push("Telefone");
 
-        // Se houve ajuste de campos e o operador não inseriu carimbo manual novo na descrição
         if (changedFields.length > 0 && prevTicket.description === activeSelectedTicket.description) {
           var now = new Date();
           var stamp = String(now.getDate()).padStart(2, "0") + "/" +
@@ -13258,10 +13336,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     handleSaveDrawerEdit = window.handleSaveDrawerEdit;
   }
 
-  // =========================================================================
-  // 2) BOTÃO "RETORNO CLIENTE" COM TIPOS DE RETORNO PADRONIZADOS
-  // =========================================================================
-  var RETURN_TYPES_HTML_V70 =
+  // Botão "Retorno cliente" com tipos padronizados
+  var RETURN_TYPES_HTML_V71 =
     '<option value="cobranca_retorno">Cobrança de retorno (Em análise no parceiro)</option>' +
     '<option value="pendencia_dados">Solicitação de dados / comprovante</option>' +
     '<option value="isencao_programada">Isenção programada (Financeiro)</option>' +
@@ -13269,7 +13345,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     '<option value="rastreamento">Código de rastreio / envio</option>' +
     '<option value="livre">Texto personalizado</option>';
 
-  function buildStandardReturnMessageV70(ticket, mode) {
+  function buildStandardReturnMessageV71(ticket, mode) {
     var t = ticket || {};
     if (mode === "cobranca_retorno") {
       return [
@@ -13335,7 +13411,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       lblMacro.textContent = "Tipo de Retorno Padronizado";
     }
     if (selEl) {
-      selEl.innerHTML = RETURN_TYPES_HTML_V70;
+      selEl.innerHTML = RETURN_TYPES_HTML_V71;
       selEl.value = "cobranca_retorno";
     }
     var noteChk = document.getElementById("partnerReturnSaveNoteCheck");
@@ -13353,38 +13429,42 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var ta = document.getElementById("partnerReturnMsgInput");
     if (!ta) return;
     var mode = sel ? (sel.value || "cobranca_retorno") : "cobranca_retorno";
-    ta.value = buildStandardReturnMessageV70(activeSelectedTicket, mode);
+    ta.value = buildStandardReturnMessageV71(activeSelectedTicket, mode);
   };
   applyPartnerReturnMacro = window.applyPartnerReturnMacro;
 
-  // =========================================================================
-  // 3) AJUSTES DO CARD LATERAL (TOPO SEM STATUS + PARCEIRO LEVE + SEM BLOCO
-  //    LEITURA VPO + BOTÃO "RETORNO CLIENTE" DIRETO NO RESUMO)
-  // =========================================================================
-  var _origOpenDrawerV70 = window.openDrawer;
+  var exSummaryExpandedV71 = false;
+  window.v71ToggleExSummary = function() {
+    exSummaryExpandedV71 = !exSummaryExpandedV71;
+    var exPanel = document.getElementById("v55DrawerExemptionPanel");
+    if (!exPanel) return;
+    var grid = exPanel.querySelector(".exemption-summary-grid-v55");
+    var btn  = document.getElementById("v71ExSummaryToggleBtn");
+    if (grid) grid.classList.toggle("v71-ex-summary-grid-collapsed", !exSummaryExpandedV71);
+    if (btn) btn.textContent = exSummaryExpandedV71 ? "Minimizar" : "Expandir";
+  };
+
+  // Ajustes do card lateral
+  var _origOpenDrawerV71 = window.openDrawer;
   window.openDrawer = function(ticket, keepViewMode) {
-    _origOpenDrawerV70(ticket, keepViewMode);
+    _origOpenDrawerV71(ticket, keepViewMode);
     var t = window.activeSelectedTicket;
     if (!t) return;
 
-    // 3.1) Remove qualquer pílula de status (✓ Exceção VPO concluída, etc.) do topo
-    document.querySelectorAll("#drawerOverlay .v62-approval-pill").forEach(function(el) {
-      el.remove();
-    });
+    document.querySelectorAll("#drawerOverlay .v62-approval-pill").forEach(function(el) { el.remove(); });
+    var tabComms = document.getElementById("btnDrawerTabComms");
+    if (tabComms) tabComms.style.display = "none";
+    var paneComms = document.getElementById("drawerTabPaneComms");
+    if (paneComms) { paneComms.style.display = "none"; paneComms.classList.remove("active"); }
+    switchDrawerTabV44("resumo");
 
-    // 3.2) Deixa o Parceiro leve e discreto no topo e nas grades de Resumo
     var topPartner = document.getElementById("drawerHeaderPartnerBadge");
-    if (topPartner) {
-      topPartner.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
-    }
+    if (topPartner) topPartner.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
     var gridThird = document.getElementById("drawerThirdVal");
-    if (gridThird) {
-      gridThird.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
-    }
+    if (gridThird) gridThird.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
 
     var exPanel = document.getElementById("v55DrawerExemptionPanel");
     if (exPanel) {
-      // Suaviza célula "Parceiro" dentro de Exceção VPO
       exPanel.querySelectorAll(".detail-cell").forEach(function(cell) {
         var lbl = cell.querySelector(".detail-cell-label");
         var val = cell.querySelector(".detail-cell-val");
@@ -13392,16 +13472,26 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           val.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
         }
       });
+      exPanel.querySelectorAll(".v64-pipeline-card").forEach(function(pCard) { pCard.remove(); });
 
-      // 3.3) Remove o bloco "Leitura Automática • Exceção VPO (MoveMais)"
-      if (t.solicitacao === "Exceção VPO") {
-        exPanel.querySelectorAll(".v64-pipeline-card").forEach(function(pCard) {
-          pCard.remove();
-        });
+      var grid = exPanel.querySelector(".exemption-summary-grid-v55");
+      if (grid && t.solicitacao === "Isenção") {
+        var toggleRow = document.getElementById("v71ExSummaryToggleRow");
+        if (!toggleRow) {
+          toggleRow = document.createElement("div");
+          toggleRow.id = "v71ExSummaryToggleRow";
+          toggleRow.className = "v71-ex-summary-toggle-row";
+          toggleRow.innerHTML =
+            '<span>Dados da isenção (Tipo, Título, Valor)</span>' +
+            '<button type="button" class="btn-stamp" id="v71ExSummaryToggleBtn" onclick="window.v71ToggleExSummary()">' +
+              (exSummaryExpandedV71 ? "Minimizar" : "Expandir") +
+            '</button>';
+        }
+        exPanel.insertBefore(toggleRow, grid);
+        grid.classList.toggle("v71-ex-summary-grid-collapsed", !exSummaryExpandedV71);
       }
     }
 
-    // 3.4) Inclui botão "Retorno cliente" acessível direto na aba Resumo
     var resumoPane = document.getElementById("drawerTabPaneResumo");
     var obsContainer = document.getElementById("v61ResumoObsContainer");
     var retBar = document.getElementById("v70ResumoClientReturnBar");
@@ -13424,24 +13514,38 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   };
   openDrawer = window.openDrawer;
 
-  var _origToggleEditV70 = window.toggleEditDrawerForm;
-  if (typeof _origToggleEditV70 === "function") {
-    window.toggleEditDrawerForm = function() {
-      _origToggleEditV70();
-      var isEditing = document.getElementById("drawerEditForm")?.style.display === "flex";
-      var retBar = document.getElementById("v70ResumoClientReturnBar");
-      if (retBar) {
-        var isOpen = window.activeSelectedTicket && window.activeSelectedTicket.status === "Em andamento";
-        retBar.style.display = (!isEditing && isOpen) ? "flex" : "none";
+  // Cards da fila: remove CNPJ de Exceção VPO e remove "Sem prazo definido."
+  var _origRenderColV71 = renderPartnerCardsColumn;
+  renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
+    _origRenderColV71(containerId, list, showSubPartnerTag);
+    var container = document.getElementById(containerId);
+    if (!container || !list || !list.length) return;
+    var sorted = list.slice().sort(function(a, b) {
+      var da = parseDateBR(a.startDate), db = parseDateBR(b.startDate);
+      var ta = da ? da.getTime() : 0, tb = db ? db.getTime() : 0;
+      return openSortMode === "newest" ? tb - ta : ta - tb;
+    });
+    var cards = container.querySelectorAll(".progress-card");
+    cards.forEach(function(card, idx) {
+      var t = sorted[idx];
+      if (!t) return;
+      var noNote = card.querySelector(".card-no-official-note");
+      if (noNote) noNote.remove();
+      if (t.solicitacao === "Exceção VPO") {
+        var strip = card.querySelector(".card-official-strip");
+        if (strip) {
+          var warn = (String(t.vpoStatus || "").toUpperCase() === "NEEDS_OPERATOR_ACTION");
+          strip.innerHTML =
+            '<span class="card-official-label">MoveMais</span>' +
+            '<span style="font-size:10px;font-weight:700;color:' + (warn ? "#F97316" : "var(--status-warn)") + ';">' +
+              (warn ? "⚠ Observação • Pendente operador" : "Em tratativa") +
+            '</span>';
+        }
       }
-    };
-    toggleEditDrawerForm = window.toggleEditDrawerForm;
-  }
+    });
+  };
 
-  // =========================================================================
-  // 4) ÍCONE DE NOTIFICAÇÕES: COMEÇA ZERADO, SEM COLUNAS/ABAS E NOTIFICA
-  //    APENAS NOVAS OCORRÊNCIAS (PENDENTE OPERADOR OU FINALIZADO AUTO)
-  // =========================================================================
+  // Notificações: começa zerado, sem abas/colunas, apenas novas ocorrências
   var V70_NOTIF_FEED_KEY = "truckpag_v70_live_occurrences";
   var baselineInitialized = false;
   var ticketStateBaseline = {};
@@ -13453,117 +13557,59 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
-
   function saveStoredOccurrencesV70(list) {
-    try {
-      localStorage.setItem(V70_NOTIF_FEED_KEY, JSON.stringify((list || []).slice(0, 40)));
-    } catch (e) {}
+    try { localStorage.setItem(V70_NOTIF_FEED_KEY, JSON.stringify((list || []).slice(0, 40))); } catch (e) {}
   }
-
   function buildTicketWatchState(t) {
     if (!t) return "";
-    return [
-      String(t.status || ""),
-      String(t.approvalStatus || "").toUpperCase(),
-      String(t.vpoStatus || "").toUpperCase()
-    ].join("|");
+    return [String(t.status || ""), String(t.approvalStatus || "").toUpperCase(), String(t.vpoStatus || "").toUpperCase()].join("|");
   }
-
-  function seedBaselineZeroed() {
-    var list = window.allTickets || [];
-    list.forEach(function(t) {
-      if (t && t.id) {
-        ticketStateBaseline[t.id] = buildTicketWatchState(t);
-      }
-    });
-    if (typeof hasLoadedFromSheet !== "undefined" && hasLoadedFromSheet) {
-      baselineInitialized = true;
-    }
-  }
-
   function formatShortNowV70() {
     var d = new Date();
-    return String(d.getDate()).padStart(2, "0") + "/" +
-           String(d.getMonth() + 1).padStart(2, "0") + " " +
-           String(d.getHours()).padStart(2, "0") + ":" +
-           String(d.getMinutes()).padStart(2, "0");
+    return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + " " +
+           String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
-
   function detectNewOccurrencesV70() {
     var list = window.allTickets || [];
-
-    // Enquanto a primeira carga da planilha não terminou, apenas fotografa o estado atual para manter zerado
     if (!baselineInitialized) {
-      list.forEach(function(t) {
-        if (t && t.id) ticketStateBaseline[t.id] = buildTicketWatchState(t);
-      });
-      if ((typeof hasLoadedFromSheet !== "undefined" && hasLoadedFromSheet) || list.length > 0) {
-        baselineInitialized = true;
-      }
+      list.forEach(function(t) { if (t && t.id) ticketStateBaseline[t.id] = buildTicketWatchState(t); });
+      if ((typeof hasLoadedFromSheet !== "undefined" && hasLoadedFromSheet) || list.length > 0) baselineInitialized = true;
       return;
     }
-
     var feed = getStoredOccurrencesV70();
-    var feedChanged = false;
-
-    function pushOccurrence(t, kind, textMsg) {
-      var occId = t.id + "|" + kind + "|" + buildTicketWatchState(t);
-      if (feed.some(function(x) { return x.occId === occId; })) return;
-      feed.unshift({
-        occId: occId,
-        ticketId: t.id,
-        client: t.client || "Cliente",
-        protocol: t.ipProtocol || "",
-        kind: kind, // "pending" | "autodone"
-        message: textMsg,
-        at: formatShortNowV70(),
-        seen: false
-      });
-      feedChanged = true;
-    }
-
+    var changed = false;
     list.forEach(function(t) {
       if (!t || !t.id) return;
       var curState = buildTicketWatchState(t);
       var prevState = ticketStateBaseline[t.id];
-
-      // Se é um card que acabou de surgir já em estado especial ou mudou de estado após a abertura do painel
       if (prevState !== undefined && prevState !== curState) {
         var prevParts = prevState.split("|");
         var prevStatus = prevParts[0];
-        var prevAppr   = prevParts[1];
-        var prevVpo    = prevParts[2];
-
+        var prevAppr = prevParts[1];
+        var prevVpo = prevParts[2];
         var curAppr = String(t.approvalStatus || "").toUpperCase();
-        var curVpo  = String(t.vpoStatus || "").toUpperCase();
+        var curVpo = String(t.vpoStatus || "").toUpperCase();
         var cardName = String(t.client || t.ipProtocol || t.id).trim();
-
-        // Caso 1: Finalizado automaticamente (Isenção ou Exceção VPO)
-        var autoFinishedNow =
-          t.status === "Concluído" &&
-          prevStatus !== "Concluído" &&
-          (curAppr === "COMPLETED" || curVpo === "COMPLETED" || /automaticamente/i.test(String(t.description || "")));
-
-        if (autoFinishedNow) {
-          pushOccurrence(t, "autodone", "Atualização no card " + cardName + ", finalizado automaticamente.");
+        var kind = "", msg = "";
+        if (t.status === "Concluído" && prevStatus !== "Concluído" && (curAppr === "COMPLETED" || curVpo === "COMPLETED" || /automaticamente/i.test(String(t.description || "")))) {
+          kind = "autodone";
+          msg = "Atualização no card " + cardName + ", finalizado automaticamente.";
+        } else if (t.status === "Em andamento" && ((curVpo === "NEEDS_OPERATOR_ACTION" && prevVpo !== "NEEDS_OPERATOR_ACTION") || (curAppr === "REJECTED" && prevAppr !== "REJECTED"))) {
+          kind = "pending";
+          msg = "Atualização no card " + cardName + ", pendente retorno operador.";
         }
-        // Caso 2: Observação / recusa no e-mail -> pendente retorno operador
-        else if (t.status === "Em andamento" && curVpo === "NEEDS_OPERATOR_ACTION" && prevVpo !== "NEEDS_OPERATOR_ACTION") {
-          pushOccurrence(t, "pending", "Atualização no card " + cardName + ", pendente retorno operador.");
-        }
-        else if (t.status === "Em andamento" && curAppr === "REJECTED" && prevAppr !== "REJECTED") {
-          pushOccurrence(t, "pending", "Atualização no card " + cardName + ", pendente retorno operador.");
+        if (kind && msg) {
+          var occId = t.id + "|" + kind + "|" + curState;
+          if (!feed.some(function(x) { return x.occId === occId; })) {
+            feed.unshift({ occId: occId, ticketId: t.id, client: t.client || "Cliente", protocol: t.ipProtocol || "", kind: kind, message: msg, at: formatShortNowV70(), seen: false });
+            changed = true;
+          }
         }
       }
-
       ticketStateBaseline[t.id] = curState;
     });
-
-    if (feedChanged) {
-      saveStoredOccurrencesV70(feed);
-    }
+    if (changed) saveStoredOccurrencesV70(feed);
   }
-
   function renderCleanNotificationsUI() {
     var badgeEl = document.getElementById("v64NotifBadge");
     var pulseEl = document.getElementById("v64NotifPulse");
@@ -13572,10 +13618,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var tabsEl  = document.getElementById("v64NotifTabs");
     if (tabsEl) tabsEl.style.display = "none";
     if (!badgeEl || !listEl) return;
-
     var feed = getStoredOccurrencesV70();
     var unseen = feed.filter(function(x) { return !x.seen; });
-
     if (unseen.length > 0) {
       badgeEl.style.display = "inline-flex";
       badgeEl.textContent = unseen.length > 99 ? "99+" : String(unseen.length);
@@ -13587,58 +13631,37 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       badgeEl.style.display = "none";
       if (pulseEl) pulseEl.style.display = "none";
     }
-
-    if (subEl) {
-      subEl.textContent = unseen.length > 0
-        ? (unseen.length + " nova(s) ocorrência(s)")
-        : "Nenhuma nova ocorrência";
-    }
-
+    if (subEl) subEl.textContent = unseen.length > 0 ? (unseen.length + " nova(s) ocorrência(s)") : "Nenhuma nova ocorrência";
     if (!feed.length) {
       listEl.innerHTML = '<div class="v64-notif-empty">Nenhuma nova ocorrência no momento.</div>';
       return;
     }
-
     listEl.innerHTML = feed.map(function(item) {
       var cls = "v70-notif-occurrence " + (item.kind === "pending" ? "is-pending" : "is-autodone");
       var protoInfo = item.protocol ? ("Protocolo " + escapeHtml(item.protocol)) : escapeHtml(item.ticketId);
       var unreadDot = !item.seen ? '<span style="color:var(--tp-green);font-weight:800;">● Nova</span>' : '<span>Vista</span>';
-      return (
-        '<div class="' + cls + '" onclick="window.v70OpenOccurrence(\'' + escapeHtml(item.occId) + '\', \'' + escapeHtml(item.ticketId) + '\')">' +
-          '<div class="v70-notif-msg">' + escapeHtml(item.message) + '</div>' +
-          '<div class="v70-notif-meta">' +
-            '<span>' + protoInfo + ' • ' + unreadDot + '</span>' +
-            '<span>' + escapeHtml(item.at || "") + '</span>' +
-          '</div>' +
-        '</div>'
-      );
+      return '<div class="' + cls + '" onclick="window.v70OpenOccurrence(\'' + escapeHtml(item.occId) + '\', \'' + escapeHtml(item.ticketId) + '\')">' +
+        '<div class="v70-notif-msg">' + escapeHtml(item.message) + '</div>' +
+        '<div class="v70-notif-meta"><span>' + protoInfo + ' • ' + unreadDot + '</span><span>' + escapeHtml(item.at || "") + '</span></div>' +
+      '</div>';
     }).join("");
   }
-
   window.v70OpenOccurrence = function(occId, ticketId) {
-    var feed = getStoredOccurrencesV70().map(function(item) {
-      if (item.occId === occId) item.seen = true;
-      return item;
-    });
+    var feed = getStoredOccurrencesV70().map(function(item) { if (item.occId === occId) item.seen = true; return item; });
     saveStoredOccurrencesV70(feed);
-
     var dd = document.getElementById("v64NotifDropdown");
     var btn = document.getElementById("v64NotifBtn");
     if (dd) dd.style.display = "none";
     if (btn) btn.classList.remove("is-open");
-
     var found = (window.allTickets || []).find(function(x) { return String(x.id).trim() === String(ticketId).trim(); });
     if (found) window.openDrawer(found, false);
     renderCleanNotificationsUI();
   };
-
-  // Botão "✓ Vistas" zera/limpa todas as ocorrências atuais
   window.v68MarkAllAutoDoneSeen = function() {
     saveStoredOccurrencesV70([]);
     renderCleanNotificationsUI();
     showToast("Notificações limpas.");
   };
-
   window.v64ToggleNotifDropdown = function(ev) {
     if (ev) ev.stopPropagation();
     var dd = document.getElementById("v64NotifDropdown");
@@ -13649,22 +13672,21 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     if (btn) btn.classList.toggle("is-open", willOpen);
     if (willOpen) renderCleanNotificationsUI();
   };
-
-  // Zera qualquer histórico residual na primeira vez que o V70 carrega
-  if (!localStorage.getItem("truckpag_v70_zeroed_once")) {
+  if (!localStorage.getItem("truckpag_v71_zeroed_once")) {
     saveStoredOccurrencesV70([]);
-    localStorage.setItem("truckpag_v70_zeroed_once", "1");
+    localStorage.setItem("truckpag_v71_zeroed_once", "1");
   }
-  seedBaselineZeroed();
+  (window.allTickets || []).forEach(function(t) { if (t && t.id) ticketStateBaseline[t.id] = buildTicketWatchState(t); });
+  if ((typeof hasLoadedFromSheet !== "undefined" && hasLoadedFromSheet) || (window.allTickets || []).length > 0) baselineInitialized = true;
 
-  var _origRenderAllV70 = window.renderAll;
+  var _origRenderAllV71 = window.renderAll;
   window.renderAll = function() {
-    _origRenderAllV70();
+    _origRenderAllV71();
     detectNewOccurrencesV70();
     renderCleanNotificationsUI();
+    window.setSyncBadge("", "Sincronizado");
   };
   renderAll = window.renderAll;
-
   window.renderAll();
 })();
 </script>
