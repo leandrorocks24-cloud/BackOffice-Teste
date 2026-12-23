@@ -5165,6 +5165,281 @@ table.dense-table tbody tr.row-progress td {
   pointer-events: none;
   z-index: 95;
 }
+
+/* ==========================================================================
+   V74-TV: DESIGN SYSTEM RESPONSIVO (OUTFIT + #101820 + #23D23C + TOPOGRÁFICO)
+   ========================================================================== */
+:root {
+  --tv-bg: #101820;
+  --tv-card: #162029;
+  --tv-list: #1d2933;
+  --tv-border: #26333f;
+  --tv-text: #E9EAEF;
+  --tv-muted: #8C97A3;
+  --tv-green: #23D23C;
+  --tv-warn: #F2C811;
+  --tv-danger: #FF5A5F;
+}
+
+body,
+body.theme-light,
+body.theme-light.tv-design-active,
+body.tv-design-active {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--tv-bg) !important;
+  color: var(--tv-text) !important;
+  font-size: clamp(14px, 1vw, 17px) !important;
+  line-height: 1.45 !important;
+}
+
+.app-sidebar {
+  background: var(--tv-card) !important;
+  border-right: 2px solid var(--tv-border) !important;
+}
+.sidebar-brand { color: var(--tv-green) !important; font-size: clamp(18px, 1.4vw, 22px) !important; font-weight: 800 !important; }
+.sidebar-brand span { color: var(--tv-muted) !important; font-size: 14px !important; }
+.sidebar-toggle, .sidebar-nav .tab-btn, .sidebar-tool-btn {
+  font-size: 14.5px !important;
+  border-radius: 14px !important;
+  color: var(--tv-muted) !important;
+}
+.sidebar-nav .tab-btn.active {
+  background: rgba(35, 210, 60, 0.14) !important;
+  border: 2px solid rgba(35, 210, 60, 0.45) !important;
+  color: var(--tv-green) !important;
+}
+.sidebar-nav .tab-btn:hover, .sidebar-tool-btn:hover {
+  background: var(--tv-list) !important;
+  color: var(--tv-text) !important;
+}
+
+.topbar {
+  background: var(--tv-bg) !important;
+  border-bottom: 2px solid var(--tv-border) !important;
+  box-shadow: none !important;
+}
+.topbar-new-demand-btn, .btn-action.primary {
+  background: var(--tv-green) !important;
+  color: #0b1410 !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  font-size: 14.5px !important;
+}
+.btn-action, .btn-clear-filters, .filter-more-toggle, .sort-toggle-btn, .bi-clear-btn, .btn-copy-clean, .btn-stamp {
+  background: var(--tv-list) !important;
+  border: 2px solid var(--tv-border) !important;
+  color: var(--tv-text) !important;
+  border-radius: 14px !important;
+  font-size: 14px !important;
+}
+
+.main-wrapper {
+  background: var(--tv-bg) !important;
+  padding: clamp(14px, 1.8vw, 28px) clamp(14px, 2vw, 32px) 84px !important;
+}
+
+.bi-eyebrow {
+  font-size: clamp(14px, 1vw, 15px) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.18em !important;
+  color: var(--tv-green) !important;
+}
+.bi-page-heading h1 {
+  font-size: clamp(26px, 3vw, 44px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  color: var(--tv-text) !important;
+}
+.bi-section-heading h2, .bi-projection-grid h3, .table-card-header h3 {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  font-size: clamp(18px, 1.8vw, 26px) !important;
+  font-weight: 700 !important;
+  color: var(--tv-text) !important;
+}
+.bi-section-heading h2::before, .table-card-header h3::before, .product-column-head::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 44px !important;
+  height: 6px !important;
+  border-radius: 6px !important;
+  background: var(--tv-green) !important;
+  flex-shrink: 0;
+}
+
+.filter-panel, .product-column, .table-card, .records-filter-bar, .bi-filter-bar-premium,
+.bi-section, .bi-product-card, .bi-group-box, .bi-projection-grid > div, .drawer-content, .modal-card {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: clamp(16px, 2vw, 28px) clamp(18px, 2.4vw, 32px) !important;
+  overflow: hidden;
+}
+
+.kpi-box {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: clamp(16px, 1.8vw, 28px) clamp(18px, 2.2vw, 32px) !important;
+  min-height: 120px !important;
+}
+.kpi-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: clamp(15px, 1.25vw, 19px) !important;
+  font-weight: 600 !important;
+  color: var(--tv-muted) !important;
+  text-transform: none !important;
+}
+.kpi-title::before {
+  content: "" !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  background: var(--tv-green) !important;
+  flex-shrink: 0;
+}
+#kpiOverdueBox .kpi-title::before { background: var(--tv-danger) !important; }
+#kpiDueTodayBox .kpi-title::before { background: var(--tv-warn) !important; }
+.kpi-value {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: clamp(36px, 4.6vw, 68px) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1.0 !important;
+}
+.kpi-val-red { color: var(--tv-danger) !important; }
+.kpi-val-warn-v60 { color: var(--tv-warn) !important; }
+
+.product-column-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  font-size: clamp(18px, 1.8vw, 26px) !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  color: var(--tv-text) !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--tv-border) !important;
+  padding: 0 0 14px 0 !important;
+}
+.product-column-head .col-count-badge {
+  position: static !important;
+  transform: none !important;
+  margin-left: auto !important;
+  background: var(--tv-list) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  padding: 4px 12px !important;
+  color: var(--tv-muted) !important;
+}
+
+.progress-card.card-readable {
+  background: var(--tv-list) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-left: 4px solid var(--tv-green) !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+}
+.progress-card.card-readable.has-alert-state {
+  border-color: var(--tv-danger) !important;
+  background: linear-gradient(180deg, rgba(255, 90, 95, 0.18) 0%, #162029 100%) !important;
+}
+.card-agent-pill, .badge-product, .card-third-badge, .bi-partner-tag, .bi-type-badge {
+  background: var(--tv-list) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 999px !important;
+  font-size: 14.5px !important;
+  padding: 3px 12px !important;
+  color: var(--tv-muted) !important;
+}
+
+.empty-column-state {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 24px 16px !important;
+  border: 2px dashed var(--tv-border) !important;
+  border-radius: 20px !important;
+  color: var(--tv-muted) !important;
+  font-size: 15px !important;
+}
+.empty-column-state::before {
+  content: "—";
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--tv-list);
+  border: 2px solid var(--tv-border);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--tv-muted);
+}
+
+.input-compact, .field-input, .field-select, .field-textarea, .edit-input, .edit-select, .edit-textarea,
+.bi-filter-bar-premium select, .bi-date-filter input, .v66-chat-quickbar input {
+  background: var(--tv-list) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 14px !important;
+  color: var(--tv-text) !important;
+  font-size: 14.5px !important;
+  color-scheme: dark !important;
+}
+
+table.dense-table th, .bi-data-table th {
+  background: var(--tv-card) !important;
+  color: var(--tv-muted) !important;
+  font-size: 14.5px !important;
+  border-bottom: 2px solid var(--tv-border) !important;
+}
+table.dense-table td, .bi-data-table td {
+  background: var(--tv-list) !important;
+  border-bottom: 8px solid var(--tv-card) !important;
+  font-size: 15px !important;
+  color: var(--tv-text) !important;
+}
+
+/* Ícones SVG sempre em contorno 2.5px arredondado */
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) path,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) circle,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) rect,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) polyline,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
+  stroke-width: 2.5px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Pílula topográfica ancorada no canto inferior direito */
+.tv-topo-footer-pill {
+  display: block !important;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: min(330px, 90vw);
+  height: 56px;
+  background: #162029;
+  border-top-left-radius: 28px;
+  border-top: 2px solid #26333f;
+  border-left: 2px solid #26333f;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 95;
+}
+
+.drawer-header, .modal-head, .drawer-footer-actions-v60 { background: var(--tv-card) !important; border-color: var(--tv-border) !important; }
+.drawer-body, .modal-form { background: var(--tv-bg) !important; }
+.v66-chat-bubble { background: var(--tv-list) !important; border: 2px solid var(--tv-border) !important; border-radius: 16px !important; }
+.v66-chat-bubble.is-success { background: rgba(35, 210, 60, 0.16) !important; border-color: rgba(35, 210, 60, 0.45) !important; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
@@ -5243,7 +5518,7 @@ table.dense-table tbody tr.row-progress td {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V73-TV</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V74-TV</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -14431,6 +14706,32 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   var lbl = document.getElementById("tvDesignToggleText");
   if (lbl) lbl.textContent = "Design TV: Ativo";
   if (typeof renderAll === "function") renderAll();
+})();
+</script>
+
+
+<script id="v74ZoomGuard">
+(function() {
+  function applyZoomSafeScale() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = window.innerWidth || 1280;
+    var ratio = 1;
+    if (w < 1100 || dpr > 1.35) {
+      ratio = Math.max(0.82, Math.min(1, w / 1280));
+    }
+    document.documentElement.style.setProperty("--tv-zoom-scale", ratio.toFixed(2));
+    document.querySelectorAll("#openColumnsGrid .progress-card").forEach(function(c) {
+      var txt = (c.textContent || "").toLowerCase();
+      if (txt.indexOf("atrasado") !== -1 || txt.indexOf("vence hoje") !== -1) {
+        c.classList.add("has-alert-state");
+      } else {
+        c.classList.remove("has-alert-state");
+      }
+    });
+  }
+  window.addEventListener("resize", applyZoomSafeScale);
+  document.addEventListener("DOMContentLoaded", applyZoomSafeScale);
+  setTimeout(applyZoomSafeScale, 400);
 })();
 </script>
 
