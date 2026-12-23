@@ -13025,5 +13025,648 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       renderAll();
     })();
   </script>
+  <style id="v70AdjustmentsStyles">
+  /* 1) Remove qualquer pílula de status no topo do card lateral */
+  #drawerOverlay .v62-approval-pill {
+    display: none !important;
+  }
+
+  /* 2) Parceiro mais leve e discreto no topo e no Resumo do card lateral */
+  .v70-partner-subtle {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary) !important;
+    background: var(--bg-input) !important;
+    border: 1px solid var(--border-subtle) !important;
+  }
+  #drawerThirdVal {
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+  }
+
+  /* 3) Barra limpa para o botão "Retorno cliente" direto no Resumo do card */
+  .v70-resumo-actions-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 3px;
+  }
+  .v70-resumo-actions-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* 4) Central de Notificações enxuta (sem abas/colunas) */
+  #v64NotifTabs {
+    display: none !important;
+  }
+  .v70-notif-occurrence {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background 0.12s;
+  }
+  .v70-notif-occurrence:hover {
+    background: var(--bg-card-hover);
+  }
+  .v70-notif-occurrence:last-child {
+    border-bottom: none;
+  }
+  .v70-notif-occurrence.is-pending {
+    border-left: 3px solid #F97316;
+  }
+  .v70-notif-occurrence.is-autodone {
+    border-left: 3px solid var(--tp-green);
+  }
+  .v70-notif-msg {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.4;
+  }
+  .v70-notif-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+</style>
+
+<script id="v70AdjustmentsPatch">
+(function() {
+  // Atualiza indicador de versão no topo para V70
+  var brandVer = document.querySelector(".brand-logo-text span");
+  if (brandVer) brandVer.textContent = "V70";
+
+  function getLoggedOperatorClean() {
+    var raw = typeof getActiveOperator === "function" ? getActiveOperator() : "Leandro";
+    return typeof window.v61CleanOperatorName === "function"
+      ? window.v61CleanOperatorName(raw)
+      : String(raw || "Leandro").trim();
+  }
+
+  function renderSubtlePartnerHtml(partnerName) {
+    var p = String(partnerName || "-").trim() || "-";
+    return '<span class="v70-partner-subtle">' + escapeHtml(p) + '</span>';
+  }
+
+  // =========================================================================
+  // 1) QUALQUER AÇÃO / AJUSTE SAI SEMPRE NO NOME DO OPERADOR LOGADO NO PAINEL
+  //    (Ex.: card aberto por Mirian, mas painel em Leandro -> sai Leandro)
+  // =========================================================================
+  var _origFetchV70 = window.fetch;
+  window.fetch = function(url, opts) {
+    try {
+      if (opts && typeof opts.body === "string" && opts.body.indexOf('"ticket"') !== -1) {
+        var parsed = JSON.parse(opts.body);
+        if (parsed && typeof parsed === "object") {
+          var isCreation = (parsed.action === "create");
+          var activeOp = getLoggedOperatorClean();
+          var tk = parsed.ticket || {};
+          // Em qualquer ajuste/retorno/conclusão posterior à criação, usa o operador ativo na Topbar
+          var actingOp = isCreation
+            ? (typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(tk.operator || activeOp) : (tk.operator || activeOp))
+            : activeOp;
+          var opStyle = typeof window.v61GetOperatorStyle === "function"
+            ? window.v61GetOperatorStyle(actingOp)
+            : { color: "#10B981", bg: "rgba(16,185,129,0.14)" };
+
+          parsed.actingOperator = actingOp;
+          parsed.operatorName = actingOp;
+          parsed.operatorLabel = actingOp;
+          parsed.operatorColor = opStyle.color;
+          parsed.operatorBadgeBg = opStyle.bg;
+          parsed.senderName = "TruckPag • " + actingOp;
+
+          // Se houver disparo de e-mail neste update, grava emailSentBy como o operador ativo
+          if (!isCreation && (parsed.sendPartnerReturn || parsed.sendClientEmail || parsed.sendClientFinalEmail || parsed.sendFinanceExemptionEmail)) {
+            tk.emailSentBy = actingOp;
+          }
+          parsed.ticket = tk;
+          opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
+        }
+      }
+    } catch (e) {}
+    return _origFetchV70.call(this, url, opts);
+  };
+
+  // Garante que a finalização manual (Padronizada e Isenção) saia no nome de quem clicou
+  var _origBuildClientFinalizedEmail = window.v55BuildClientFinalizedEmail;
+  window.v55BuildClientFinalizedEmail = function(t) {
+    var activeOp = getLoggedOperatorClean();
+    var clone = Object.assign({}, t || {}, { operator: activeOp });
+    return typeof _origBuildClientFinalizedEmail === "function"
+      ? _origBuildClientFinalizedEmail(clone)
+      : "";
+  };
+
+  var _origV55CompleteExemption = window.v55CompleteExemption;
+  if (typeof _origV55CompleteExemption === "function") {
+    window.v55CompleteExemption = function() {
+      if (!window.activeSelectedTicket) return;
+      var activeOp = getLoggedOperatorClean();
+      var origCreator = activeSelectedTicket.operator;
+      activeSelectedTicket.operator = activeOp;
+      try {
+        _origV55CompleteExemption();
+      } finally {
+        // Preserva quem abriu o card, mas mantém emailSentBy e log no nome de quem finalizou
+        if (window.activeSelectedTicket) {
+          activeSelectedTicket.operator = origCreator;
+          activeSelectedTicket.emailSentBy = activeOp;
+          allTickets = allTickets.map(function(x) {
+            return x.id === activeSelectedTicket.id ? activeSelectedTicket : x;
+          });
+          if (typeof saveStoredTickets === "function") saveStoredTickets();
+          window.openDrawer(activeSelectedTicket, true);
+        }
+      }
+    };
+  }
+
+  var _origConfirmCompleteV70 = window.confirmCompleteTicket;
+  if (typeof _origConfirmCompleteV70 === "function") {
+    window.confirmCompleteTicket = function(e) {
+      if (window.activeSelectedTicket) {
+        var activeOp = getLoggedOperatorClean();
+        var now = new Date();
+        var stamp = String(now.getDate()).padStart(2, "0") + "/" +
+                    String(now.getMonth() + 1).padStart(2, "0") + "/" +
+                    now.getFullYear() + " " +
+                    String(now.getHours()).padStart(2, "0") + ":" +
+                    String(now.getMinutes()).padStart(2, "0");
+        var resMsgVal = (document.getElementById("completeResolutionMsg")?.value || "").trim();
+        var noteLine = "[" + stamp + " - " + activeOp + " • Card finalizado]: " + (resMsgVal || "Demanda concluída.");
+        var curDesc = String(activeSelectedTicket.description || "").trim();
+        activeSelectedTicket.description = curDesc ? (noteLine + "\n\n" + curDesc) : noteLine;
+        activeSelectedTicket.emailSentBy = activeOp;
+      }
+      return _origConfirmCompleteV70(e);
+    };
+  }
+
+  // Registro automático no nome do operador logado ao salvar Edição do card
+  var _origHandleSaveEditV70 = window.handleSaveDrawerEdit;
+  if (typeof _origHandleSaveEditV70 === "function") {
+    window.handleSaveDrawerEdit = function(e) {
+      var activeOp = getLoggedOperatorClean();
+      var prevTicket = window.activeSelectedTicket ? Object.assign({}, window.activeSelectedTicket) : null;
+      _origHandleSaveEditV70(e);
+      if (prevTicket && window.activeSelectedTicket && window.activeSelectedTicket.id === prevTicket.id) {
+        var changedFields = [];
+        if (prevTicket.client !== activeSelectedTicket.client) changedFields.push("Cliente");
+        if (prevTicket.product !== activeSelectedTicket.product) changedFields.push("Produto");
+        if (prevTicket.solicitacao !== activeSelectedTicket.solicitacao) changedFields.push("Solicitação");
+        if (prevTicket.terceiro !== activeSelectedTicket.terceiro) changedFields.push("Parceiro");
+        if (prevTicket.returnDate !== activeSelectedTicket.returnDate) changedFields.push("Data prevista");
+        if (prevTicket.clientEmail !== activeSelectedTicket.clientEmail) changedFields.push("E-mail");
+        if (prevTicket.contact !== activeSelectedTicket.contact) changedFields.push("Telefone");
+
+        // Se houve ajuste de campos e o operador não inseriu carimbo manual novo na descrição
+        if (changedFields.length > 0 && prevTicket.description === activeSelectedTicket.description) {
+          var now = new Date();
+          var stamp = String(now.getDate()).padStart(2, "0") + "/" +
+                      String(now.getMonth() + 1).padStart(2, "0") + "/" +
+                      now.getFullYear() + " " +
+                      String(now.getHours()).padStart(2, "0") + ":" +
+                      String(now.getMinutes()).padStart(2, "0");
+          var logLine = "[" + stamp + " - " + activeOp + "]: Ajuste realizado no card (" + changedFields.join(", ") + ").";
+          var cur = String(activeSelectedTicket.description || "").trim();
+          activeSelectedTicket.description = cur ? (logLine + "\n\n" + cur) : logLine;
+          allTickets = allTickets.map(function(x) {
+            return x.id === activeSelectedTicket.id ? activeSelectedTicket : x;
+          });
+          if (typeof saveStoredTickets === "function") saveStoredTickets();
+          if (typeof sendMutationToSheet === "function") sendMutationToSheet("update", activeSelectedTicket, false);
+          window.openDrawer(activeSelectedTicket, true);
+        }
+      }
+    };
+    handleSaveDrawerEdit = window.handleSaveDrawerEdit;
+  }
+
+  // =========================================================================
+  // 2) BOTÃO "RETORNO CLIENTE" COM TIPOS DE RETORNO PADRONIZADOS
+  // =========================================================================
+  var RETURN_TYPES_HTML_V70 =
+    '<option value="cobranca_retorno">Cobrança de retorno (Em análise no parceiro)</option>' +
+    '<option value="pendencia_dados">Solicitação de dados / comprovante</option>' +
+    '<option value="isencao_programada">Isenção programada (Financeiro)</option>' +
+    '<option value="atualizacao_vpo">Posicionamento Exceção VPO</option>' +
+    '<option value="rastreamento">Código de rastreio / envio</option>' +
+    '<option value="livre">Texto personalizado</option>';
+
+  function buildStandardReturnMessageV70(ticket, mode) {
+    var t = ticket || {};
+    if (mode === "cobranca_retorno") {
+      return [
+        "Informamos que a solicitação está em análise junto ao parceiro.",
+        "",
+        "Assim que recebermos um retorno, entraremos em contato para mantê-los atualizados.",
+        "",
+        "Agradecemos pela compreensão e permanecemos à disposição para quaisquer esclarecimentos."
+      ].join("\n");
+    }
+    if (mode === "pendencia_dados") {
+      return [
+        "Recebemos um posicionamento referente à sua solicitação e, para darmos sequência junto ao parceiro, precisamos confirmar algumas informações complementares.",
+        "",
+        "Por gentileza, responda a este e-mail com os dados/comprovantes solicitados.",
+        "",
+        "Agradecemos pela compreensão e permanecemos à disposição para quaisquer esclarecimentos."
+      ].join("\n");
+    }
+    if (mode === "isencao_programada") {
+      var dt = formatOnlyDateBR(t.titleEmissionDate || t.returnDate || t.titleDueDate || "") || "próximo fechamento";
+      return [
+        "Informamos que sua solicitação de isenção já está registrada e programada junto ao setor Financeiro para aplicação na emissão da fatura (" + dt + ").",
+        "",
+        "Assim que o processamento for concluído, entraremos em contato com a confirmação.",
+        "",
+        "Agradecemos pela compreensão e permanecemos à disposição para quaisquer esclarecimentos."
+      ].join("\n");
+    }
+    if (mode === "atualizacao_vpo") {
+      return [
+        "Recebemos um posicionamento da operadora referente à solicitação de Exceção de VPO" + (t.vpoCnpj ? (" (CNPJ " + t.vpoCnpj + ")") : "") + ":",
+        "",
+        "[INSERIR OBSERVAÇÃO / POSICIONAMENTO]",
+        "",
+        "Permanecemos à disposição para quaisquer esclarecimentos."
+      ].join("\n");
+    }
+    if (mode === "rastreamento") {
+      return [
+        "Informamos a atualização logística referente à sua solicitação:",
+        "",
+        "Código / Previsão de entrega: [INSERIR CÓDIGO OU PREVISÃO]",
+        "",
+        "Permanecemos à disposição para quaisquer esclarecimentos."
+      ].join("\n");
+    }
+    return "";
+  }
+
+  window.openPartnerReturnModal = function() {
+    if (!window.activeSelectedTicket) return;
+    var t = activeSelectedTicket;
+    var emailEl = document.getElementById("partnerReturnClientEmail");
+    if (emailEl) {
+      emailEl.type = "text";
+      emailEl.placeholder = "cliente@empresa.com.br, outro@empresa.com.br";
+      emailEl.value = t.clientEmail || "";
+    }
+    var selEl = document.getElementById("partnerReturnMacroSelect");
+    var lblMacro = selEl ? selEl.previousElementSibling : null;
+    if (lblMacro && lblMacro.tagName === "LABEL") {
+      lblMacro.textContent = "Tipo de Retorno Padronizado";
+    }
+    if (selEl) {
+      selEl.innerHTML = RETURN_TYPES_HTML_V70;
+      selEl.value = "cobranca_retorno";
+    }
+    var noteChk = document.getElementById("partnerReturnSaveNoteCheck");
+    if (noteChk) noteChk.checked = true;
+
+    window.applyPartnerReturnMacro();
+    var ov = document.getElementById("partnerReturnModalOverlay");
+    if (ov) ov.style.display = "flex";
+  };
+  openPartnerReturnModal = window.openPartnerReturnModal;
+
+  window.applyPartnerReturnMacro = function() {
+    if (!window.activeSelectedTicket) return;
+    var sel = document.getElementById("partnerReturnMacroSelect");
+    var ta = document.getElementById("partnerReturnMsgInput");
+    if (!ta) return;
+    var mode = sel ? (sel.value || "cobranca_retorno") : "cobranca_retorno";
+    ta.value = buildStandardReturnMessageV70(activeSelectedTicket, mode);
+  };
+  applyPartnerReturnMacro = window.applyPartnerReturnMacro;
+
+  // =========================================================================
+  // 3) AJUSTES DO CARD LATERAL (TOPO SEM STATUS + PARCEIRO LEVE + SEM BLOCO
+  //    LEITURA VPO + BOTÃO "RETORNO CLIENTE" DIRETO NO RESUMO)
+  // =========================================================================
+  var _origOpenDrawerV70 = window.openDrawer;
+  window.openDrawer = function(ticket, keepViewMode) {
+    _origOpenDrawerV70(ticket, keepViewMode);
+    var t = window.activeSelectedTicket;
+    if (!t) return;
+
+    // 3.1) Remove qualquer pílula de status (✓ Exceção VPO concluída, etc.) do topo
+    document.querySelectorAll("#drawerOverlay .v62-approval-pill").forEach(function(el) {
+      el.remove();
+    });
+
+    // 3.2) Deixa o Parceiro leve e discreto no topo e nas grades de Resumo
+    var topPartner = document.getElementById("drawerHeaderPartnerBadge");
+    if (topPartner) {
+      topPartner.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
+    }
+    var gridThird = document.getElementById("drawerThirdVal");
+    if (gridThird) {
+      gridThird.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
+    }
+
+    var exPanel = document.getElementById("v55DrawerExemptionPanel");
+    if (exPanel) {
+      // Suaviza célula "Parceiro" dentro de Exceção VPO
+      exPanel.querySelectorAll(".detail-cell").forEach(function(cell) {
+        var lbl = cell.querySelector(".detail-cell-label");
+        var val = cell.querySelector(".detail-cell-val");
+        if (lbl && val && lbl.textContent.trim().toLowerCase() === "parceiro") {
+          val.innerHTML = renderSubtlePartnerHtml(getTicketThird(t));
+        }
+      });
+
+      // 3.3) Remove o bloco "Leitura Automática • Exceção VPO (MoveMais)"
+      if (t.solicitacao === "Exceção VPO") {
+        exPanel.querySelectorAll(".v64-pipeline-card").forEach(function(pCard) {
+          pCard.remove();
+        });
+      }
+    }
+
+    // 3.4) Inclui botão "Retorno cliente" acessível direto na aba Resumo
+    var resumoPane = document.getElementById("drawerTabPaneResumo");
+    var obsContainer = document.getElementById("v61ResumoObsContainer");
+    var retBar = document.getElementById("v70ResumoClientReturnBar");
+    if (resumoPane && !retBar) {
+      retBar = document.createElement("div");
+      retBar.id = "v70ResumoClientReturnBar";
+      retBar.className = "v70-resumo-actions-bar";
+      retBar.innerHTML =
+        '<span class="v70-resumo-actions-hint">Enviar posicionamento ou mensagem padronizada na conversa do cliente</span>' +
+        '<button type="button" class="btn-action primary" style="padding:6px 13px;font-size:11.5px;white-space:nowrap;" onclick="window.openPartnerReturnModal()">✉ Retorno cliente</button>';
+      resumoPane.appendChild(retBar);
+    }
+    if (retBar && resumoPane) {
+      var isEditing = document.getElementById("drawerEditForm")?.style.display === "flex";
+      retBar.style.display = (!isEditing && t.status === "Em andamento") ? "flex" : "none";
+      if (obsContainer && obsContainer.parentElement === resumoPane) {
+        resumoPane.insertBefore(retBar, obsContainer);
+      }
+    }
+  };
+  openDrawer = window.openDrawer;
+
+  var _origToggleEditV70 = window.toggleEditDrawerForm;
+  if (typeof _origToggleEditV70 === "function") {
+    window.toggleEditDrawerForm = function() {
+      _origToggleEditV70();
+      var isEditing = document.getElementById("drawerEditForm")?.style.display === "flex";
+      var retBar = document.getElementById("v70ResumoClientReturnBar");
+      if (retBar) {
+        var isOpen = window.activeSelectedTicket && window.activeSelectedTicket.status === "Em andamento";
+        retBar.style.display = (!isEditing && isOpen) ? "flex" : "none";
+      }
+    };
+    toggleEditDrawerForm = window.toggleEditDrawerForm;
+  }
+
+  // =========================================================================
+  // 4) ÍCONE DE NOTIFICAÇÕES: COMEÇA ZERADO, SEM COLUNAS/ABAS E NOTIFICA
+  //    APENAS NOVAS OCORRÊNCIAS (PENDENTE OPERADOR OU FINALIZADO AUTO)
+  // =========================================================================
+  var V70_NOTIF_FEED_KEY = "truckpag_v70_live_occurrences";
+  var baselineInitialized = false;
+  var ticketStateBaseline = {};
+
+  function getStoredOccurrencesV70() {
+    try {
+      var raw = localStorage.getItem(V70_NOTIF_FEED_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function saveStoredOccurrencesV70(list) {
+    try {
+      localStorage.setItem(V70_NOTIF_FEED_KEY, JSON.stringify((list || []).slice(0, 40)));
+    } catch (e) {}
+  }
+
+  function buildTicketWatchState(t) {
+    if (!t) return "";
+    return [
+      String(t.status || ""),
+      String(t.approvalStatus || "").toUpperCase(),
+      String(t.vpoStatus || "").toUpperCase()
+    ].join("|");
+  }
+
+  function seedBaselineZeroed() {
+    var list = window.allTickets || [];
+    list.forEach(function(t) {
+      if (t && t.id) {
+        ticketStateBaseline[t.id] = buildTicketWatchState(t);
+      }
+    });
+    if (typeof hasLoadedFromSheet !== "undefined" && hasLoadedFromSheet) {
+      baselineInitialized = true;
+    }
+  }
+
+  function formatShortNowV70() {
+    var d = new Date();
+    return String(d.getDate()).padStart(2, "0") + "/" +
+           String(d.getMonth() + 1).padStart(2, "0") + " " +
+           String(d.getHours()).padStart(2, "0") + ":" +
+           String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function detectNewOccurrencesV70() {
+    var list = window.allTickets || [];
+
+    // Enquanto a primeira carga da planilha não terminou, apenas fotografa o estado atual para manter zerado
+    if (!baselineInitialized) {
+      list.forEach(function(t) {
+        if (t && t.id) ticketStateBaseline[t.id] = buildTicketWatchState(t);
+      });
+      if ((typeof hasLoadedFromSheet !== "undefined" && hasLoadedFromSheet) || list.length > 0) {
+        baselineInitialized = true;
+      }
+      return;
+    }
+
+    var feed = getStoredOccurrencesV70();
+    var feedChanged = false;
+
+    function pushOccurrence(t, kind, textMsg) {
+      var occId = t.id + "|" + kind + "|" + buildTicketWatchState(t);
+      if (feed.some(function(x) { return x.occId === occId; })) return;
+      feed.unshift({
+        occId: occId,
+        ticketId: t.id,
+        client: t.client || "Cliente",
+        protocol: t.ipProtocol || "",
+        kind: kind, // "pending" | "autodone"
+        message: textMsg,
+        at: formatShortNowV70(),
+        seen: false
+      });
+      feedChanged = true;
+    }
+
+    list.forEach(function(t) {
+      if (!t || !t.id) return;
+      var curState = buildTicketWatchState(t);
+      var prevState = ticketStateBaseline[t.id];
+
+      // Se é um card que acabou de surgir já em estado especial ou mudou de estado após a abertura do painel
+      if (prevState !== undefined && prevState !== curState) {
+        var prevParts = prevState.split("|");
+        var prevStatus = prevParts[0];
+        var prevAppr   = prevParts[1];
+        var prevVpo    = prevParts[2];
+
+        var curAppr = String(t.approvalStatus || "").toUpperCase();
+        var curVpo  = String(t.vpoStatus || "").toUpperCase();
+        var cardName = String(t.client || t.ipProtocol || t.id).trim();
+
+        // Caso 1: Finalizado automaticamente (Isenção ou Exceção VPO)
+        var autoFinishedNow =
+          t.status === "Concluído" &&
+          prevStatus !== "Concluído" &&
+          (curAppr === "COMPLETED" || curVpo === "COMPLETED" || /automaticamente/i.test(String(t.description || "")));
+
+        if (autoFinishedNow) {
+          pushOccurrence(t, "autodone", "Atualização no card " + cardName + ", finalizado automaticamente.");
+        }
+        // Caso 2: Observação / recusa no e-mail -> pendente retorno operador
+        else if (t.status === "Em andamento" && curVpo === "NEEDS_OPERATOR_ACTION" && prevVpo !== "NEEDS_OPERATOR_ACTION") {
+          pushOccurrence(t, "pending", "Atualização no card " + cardName + ", pendente retorno operador.");
+        }
+        else if (t.status === "Em andamento" && curAppr === "REJECTED" && prevAppr !== "REJECTED") {
+          pushOccurrence(t, "pending", "Atualização no card " + cardName + ", pendente retorno operador.");
+        }
+      }
+
+      ticketStateBaseline[t.id] = curState;
+    });
+
+    if (feedChanged) {
+      saveStoredOccurrencesV70(feed);
+    }
+  }
+
+  function renderCleanNotificationsUI() {
+    var badgeEl = document.getElementById("v64NotifBadge");
+    var pulseEl = document.getElementById("v64NotifPulse");
+    var subEl   = document.getElementById("v64NotifSubSummary");
+    var listEl  = document.getElementById("v64NotifList");
+    var tabsEl  = document.getElementById("v64NotifTabs");
+    if (tabsEl) tabsEl.style.display = "none";
+    if (!badgeEl || !listEl) return;
+
+    var feed = getStoredOccurrencesV70();
+    var unseen = feed.filter(function(x) { return !x.seen; });
+
+    if (unseen.length > 0) {
+      badgeEl.style.display = "inline-flex";
+      badgeEl.textContent = unseen.length > 99 ? "99+" : String(unseen.length);
+      var hasPending = unseen.some(function(x) { return x.kind === "pending"; });
+      badgeEl.classList.toggle("is-urgent", hasPending);
+      badgeEl.classList.toggle("is-success-badge", !hasPending);
+      if (pulseEl) pulseEl.style.display = "block";
+    } else {
+      badgeEl.style.display = "none";
+      if (pulseEl) pulseEl.style.display = "none";
+    }
+
+    if (subEl) {
+      subEl.textContent = unseen.length > 0
+        ? (unseen.length + " nova(s) ocorrência(s)")
+        : "Nenhuma nova ocorrência";
+    }
+
+    if (!feed.length) {
+      listEl.innerHTML = '<div class="v64-notif-empty">Nenhuma nova ocorrência no momento.</div>';
+      return;
+    }
+
+    listEl.innerHTML = feed.map(function(item) {
+      var cls = "v70-notif-occurrence " + (item.kind === "pending" ? "is-pending" : "is-autodone");
+      var protoInfo = item.protocol ? ("Protocolo " + escapeHtml(item.protocol)) : escapeHtml(item.ticketId);
+      var unreadDot = !item.seen ? '<span style="color:var(--tp-green);font-weight:800;">● Nova</span>' : '<span>Vista</span>';
+      return (
+        '<div class="' + cls + '" onclick="window.v70OpenOccurrence(\'' + escapeHtml(item.occId) + '\', \'' + escapeHtml(item.ticketId) + '\')">' +
+          '<div class="v70-notif-msg">' + escapeHtml(item.message) + '</div>' +
+          '<div class="v70-notif-meta">' +
+            '<span>' + protoInfo + ' • ' + unreadDot + '</span>' +
+            '<span>' + escapeHtml(item.at || "") + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  window.v70OpenOccurrence = function(occId, ticketId) {
+    var feed = getStoredOccurrencesV70().map(function(item) {
+      if (item.occId === occId) item.seen = true;
+      return item;
+    });
+    saveStoredOccurrencesV70(feed);
+
+    var dd = document.getElementById("v64NotifDropdown");
+    var btn = document.getElementById("v64NotifBtn");
+    if (dd) dd.style.display = "none";
+    if (btn) btn.classList.remove("is-open");
+
+    var found = (window.allTickets || []).find(function(x) { return String(x.id).trim() === String(ticketId).trim(); });
+    if (found) window.openDrawer(found, false);
+    renderCleanNotificationsUI();
+  };
+
+  // Botão "✓ Vistas" zera/limpa todas as ocorrências atuais
+  window.v68MarkAllAutoDoneSeen = function() {
+    saveStoredOccurrencesV70([]);
+    renderCleanNotificationsUI();
+    showToast("Notificações limpas.");
+  };
+
+  window.v64ToggleNotifDropdown = function(ev) {
+    if (ev) ev.stopPropagation();
+    var dd = document.getElementById("v64NotifDropdown");
+    var btn = document.getElementById("v64NotifBtn");
+    if (!dd) return;
+    var willOpen = (dd.style.display !== "flex");
+    dd.style.display = willOpen ? "flex" : "none";
+    if (btn) btn.classList.toggle("is-open", willOpen);
+    if (willOpen) renderCleanNotificationsUI();
+  };
+
+  // Zera qualquer histórico residual na primeira vez que o V70 carrega
+  if (!localStorage.getItem("truckpag_v70_zeroed_once")) {
+    saveStoredOccurrencesV70([]);
+    localStorage.setItem("truckpag_v70_zeroed_once", "1");
+  }
+  seedBaselineZeroed();
+
+  var _origRenderAllV70 = window.renderAll;
+  window.renderAll = function() {
+    _origRenderAllV70();
+    detectNewOccurrencesV70();
+    renderCleanNotificationsUI();
+  };
+  renderAll = window.renderAll;
+
+  window.renderAll();
+})();
+</script>
 </body>
 </html>
