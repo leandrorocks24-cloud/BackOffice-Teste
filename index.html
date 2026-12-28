@@ -15735,5 +15735,58 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
+
+<script id="v99CardActionSyncPatch">
+(function() {
+  function parseBool(v) {
+    return v === true || String(v || "").trim().toLowerCase() === "true";
+  }
+
+  function applyEmailActionStateToTicket(ticket) {
+    if (!ticket) return ticket;
+    var rawStatus = String(ticket.status || "").trim();
+    var desc = String(ticket.description || "");
+    var isDone = parseBool(ticket.exemptionDone) || /isen[cç][aã]o\s*realizad/i.test(desc) || rawStatus === "Isenção realizada";
+    var isApproved = parseBool(ticket.exemptionApproved) || /aprovad[ao],\s*de\s*acordo|aprovada\/no\s*financeiro/i.test(desc) || rawStatus === "Aprovada/No financeiro";
+
+    if (isDone && rawStatus !== "Concluído") {
+      ticket.emailReplyStatus = "Isenção realizada";
+    } else if (isApproved && rawStatus !== "Concluído") {
+      ticket.emailReplyStatus = "Aprovada/No financeiro";
+    }
+    return ticket;
+  }
+
+  var origMap = window.mapSheetRowToTicket;
+  if (typeof origMap === "function") {
+    window.mapSheetRowToTicket = function(row) {
+      var t = origMap.apply(this, arguments);
+      t.exemptionApproved = parseBool(row.exemptionApproved || row["exemptionApproved"]);
+      t.exemptionDone = parseBool(row.exemptionDone || row["exemptionDone"]);
+      t.emailReplyStatus = String(row.emailReplyStatus || "").trim();
+      return applyEmailActionStateToTicket(t);
+    };
+  }
+
+  var origOpen = window.openDrawer;
+  if (typeof origOpen === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      var res = origOpen.apply(this, arguments);
+      var cur = window.activeSelectedTicket || ticket;
+      if (cur) {
+        applyEmailActionStateToTicket(cur);
+        var btn = document.getElementById("btnDrawerTabResumo");
+        if (btn && cur.emailReplyStatus) btn.textContent = cur.emailReplyStatus;
+        var descEl = document.getElementById("drawerDescVal");
+        if (descEl && cur.description) descEl.innerText = String(cur.description);
+        var statusEl = document.getElementById("drawerStatusVal");
+        if (statusEl && cur.emailReplyStatus) statusEl.innerText = cur.emailReplyStatus;
+      }
+      return res;
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
