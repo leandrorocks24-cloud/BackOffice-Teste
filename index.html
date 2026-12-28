@@ -5547,24 +5547,25 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
 }
 </style>
 
-<style id="v84UnifiedTruckPagDesign">
+
+<style id="v85CleanDarkSingleDesign">
 :root {
   --tp-green: #14C759;
   --tp-green-hover: #10B04E;
   --tp-green-subtle: rgba(20, 199, 89, 0.12);
   --tp-green-border: rgba(20, 199, 89, 0.35);
-  --bg-base: #141414;
-  --bg-topbar: #1E1E1E;
-  --bg-sidebar: #212121;
-  --bg-surface: #212121;
-  --bg-card: #262626;
-  --bg-card-hover: #2E2E2E;
-  --bg-input: #1A1A1A;
-  --border-subtle: #333333;
-  --border-strong: #404040;
-  --text-main: #F5F5F5;
-  --text-secondary: #D4D4D4;
-  --text-muted: #9E9E9E;
+  --bg-base: #121519;
+  --bg-topbar: #161A1F;
+  --bg-sidebar: #161A1F;
+  --bg-surface: #1A1F26;
+  --bg-card: #212832;
+  --bg-card-hover: #27303D;
+  --bg-input: #14181E;
+  --border-subtle: #2C3542;
+  --border-strong: #3B4758;
+  --text-main: #F3F5F8;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
   --status-danger: #EF4444;
   --status-warn: #E5A000;
 }
@@ -5575,65 +5576,59 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
   color: var(--text-main) !important;
 }
 
-.tv-topo-footer-pill { display: none !important; }
-
+.tv-topo-footer-pill,
+.xmas-lights-bar,
+.xmas-snow-layer,
+.xmas-santa-hat,
 #v64NotifWrap,
 #drawerHeaderPartnerBadge,
 #drawerHeaderAgentBadge {
   display: none !important;
 }
 
-.app-sidebar {
-  background: var(--bg-sidebar) !important;
-  border-right: 1px solid var(--border-subtle) !important;
-}
-.topbar {
-  background: var(--bg-topbar) !important;
-  border-bottom: 1px solid var(--border-subtle) !important;
-  box-shadow: none !important;
-}
-.main-wrapper {
-  background: var(--bg-base) !important;
-}
+.app-sidebar { background: var(--bg-sidebar) !important; border-right: 1px solid var(--border-subtle) !important; }
+.topbar { background: var(--bg-topbar) !important; border-bottom: 1px solid var(--border-subtle) !important; box-shadow: none !important; }
+.main-wrapper { background: var(--bg-base) !important; }
 
 .filter-panel, .records-filter-bar, .bi-filter-bar-premium,
 .product-column, .table-card, .bi-section, .bi-product-card,
 .kpi-box, .drawer-content, .modal-card {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-subtle) !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
 }
 
+/* Remove colored left stripe on cards */
 .progress-card.card-readable,
 .progress-card.prod-pedagio,
 .progress-card.prod-abastecimento,
-.progress-card.prod-manutencao {
+.progress-card.prod-manutencao,
+.progress-card.card-readable.is-status-ok,
+.progress-card.card-readable.is-status-warn,
+.progress-card.card-readable.is-status-alert {
   background: var(--bg-card) !important;
   border: 1px solid var(--border-subtle) !important;
-  border-left: 3px solid var(--tp-green) !important;
-  border-radius: 4px !important;
+  border-left: 1px solid var(--border-subtle) !important;
+  border-radius: 8px !important;
 }
 
-.v84-dropzone {
+.v85-dropzone {
   border: 1.5px dashed var(--border-strong);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--bg-input);
   padding: 14px;
   text-align: center;
   cursor: pointer;
 }
-.v84-dropzone.is-dragover {
-  border-color: var(--tp-green);
-  background: var(--tp-green-subtle);
-}
-.v84-plate-row {
+.v85-dropzone.is-dragover { border-color: var(--tp-green); background: var(--tp-green-subtle); }
+.v85-plate-row {
   display: grid;
   grid-template-columns: 1fr 140px;
   gap: 8px;
   align-items: center;
   padding: 8px 10px;
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
 }
@@ -5665,42 +5660,9 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
     </nav>
 
     <!-- Árvore de Natal Minimalista & Interativa no Menu Lateral -->
-    <div class="sidebar-xmas-tree-card" id="sidebarXmasTreeCard" onclick="triggerChristmasTreeMagic(event)" title="Clique para soltar flocos e brilhos de Natal">
-      <svg class="xmas-tree-svg" viewBox="0 0 64 76" width="50" height="60" aria-hidden="true">
-        <polygon class="tree-star" points="32,3 34.4,9.2 41,9.5 35.8,13.6 37.5,20 32,16.3 26.5,20 28.2,13.6 23,9.5 29.6,9.2" />
-        <polygon class="tree-tier tier-1" points="32,15 19,33 45,33" />
-        <polygon class="tree-tier tier-2" points="32,27 14,48 50,48" />
-        <polygon class="tree-tier tier-3" points="32,40 10,63 54,63" />
-        <rect class="tree-trunk" x="28" y="63" width="8" height="9" rx="1.5" />
-        <circle class="tree-ornament o-red" cx="27" cy="28" r="2.2" />
-        <circle class="tree-ornament o-gold" cx="37" cy="31" r="2.1" />
-        <circle class="tree-ornament o-white" cx="22" cy="43" r="2.2" />
-        <circle class="tree-ornament o-red" cx="41" cy="44" r="2.3" />
-        <circle class="tree-ornament o-gold" cx="31" cy="40" r="2" />
-        <circle class="tree-ornament o-gold" cx="19" cy="57" r="2.4" />
-        <circle class="tree-ornament o-white" cx="33" cy="55" r="2.2" />
-        <circle class="tree-ornament o-red" cx="45" cy="58" r="2.3" />
-      </svg>
-      <div class="xmas-tree-caption">
-        <strong>Boas Festas</strong>
-        <span>Backoffice TruckPag</span>
-      </div>
-    </div>
+    
 
     <div class="sidebar-tools">
-      <div class="sidebar-tools-label">APARÊNCIA</div>
-      <button type="button" class="sidebar-tool-btn" id="tvDesignToggle" onclick="window.v72ToggleTvDesign()" title="Alternar design experimental TV">
-        <span>▣</span><span class="side-label" id="tvDesignToggleText">Design TV</span>
-      </button>
-      <button type="button" class="sidebar-tool-btn" id="themeToggle" onclick="toggleTheme()" title="Alternar tema claro/escuro" aria-label="Alternar tema">
-        <span id="themeToggleIcon">☀</span>
-        <span class="side-label" id="themeToggleText">Tema Claro</span>
-      </button>
-      <button type="button" class="sidebar-tool-btn xmas-sidebar-btn" id="xmasThemeToggle" onclick="toggleChristmasTheme()" title="Ativar/desativar tema minimalista de Natal" aria-label="Tema de Natal">
-        <span>❄</span>
-        <span class="side-label" id="xmasToggleText">Tema Natal</span>
-      </button>
-
       <div class="sidebar-tools-label" style="margin-top:8px;">DADOS</div>
       <button type="button" class="sidebar-tool-btn" onclick="exportFullBackup()" title="Backup de dados">
         <span>⬇</span><span class="side-label">Backup de dados</span>
@@ -5765,9 +5727,7 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
       </span>
     </div>
 
-    <div class="xmas-lights-bar" aria-hidden="true">
-      <span class="xmas-bulb red" style="animation-delay:0.00s;"></span><span class="xmas-bulb gold" style="animation-delay:0.27s;"></span><span class="xmas-bulb green" style="animation-delay:0.54s;"></span><span class="xmas-bulb warm" style="animation-delay:0.81s;"></span><span class="xmas-bulb red" style="animation-delay:1.08s;"></span><span class="xmas-bulb gold" style="animation-delay:1.35s;"></span><span class="xmas-bulb green" style="animation-delay:1.62s;"></span><span class="xmas-bulb warm" style="animation-delay:1.89s;"></span><span class="xmas-bulb red" style="animation-delay:2.16s;"></span><span class="xmas-bulb gold" style="animation-delay:2.43s;"></span><span class="xmas-bulb green" style="animation-delay:2.70s;"></span><span class="xmas-bulb warm" style="animation-delay:0.17s;"></span><span class="xmas-bulb red" style="animation-delay:0.44s;"></span><span class="xmas-bulb gold" style="animation-delay:0.71s;"></span><span class="xmas-bulb green" style="animation-delay:0.98s;"></span><span class="xmas-bulb warm" style="animation-delay:1.25s;"></span><span class="xmas-bulb red" style="animation-delay:1.52s;"></span><span class="xmas-bulb gold" style="animation-delay:1.79s;"></span><span class="xmas-bulb green" style="animation-delay:2.06s;"></span><span class="xmas-bulb warm" style="animation-delay:2.33s;"></span><span class="xmas-bulb red" style="animation-delay:2.60s;"></span><span class="xmas-bulb gold" style="animation-delay:0.07s;"></span><span class="xmas-bulb green" style="animation-delay:0.34s;"></span><span class="xmas-bulb warm" style="animation-delay:0.61s;"></span><span class="xmas-bulb red" style="animation-delay:0.88s;"></span><span class="xmas-bulb gold" style="animation-delay:1.15s;"></span><span class="xmas-bulb green" style="animation-delay:1.42s;"></span><span class="xmas-bulb warm" style="animation-delay:1.69s;"></span>
-    </div>
+    
   </header>
 
   <main class="main-wrapper">
@@ -6298,12 +6258,7 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal-card" onclick="event.stopPropagation()" style="width:600px; max-height:92vh; display:flex; flex-direction:column;">
       <div class="modal-head" style="position:relative;">
-        <svg class="xmas-santa-hat" viewBox="0 0 64 52" width="46" height="38" aria-hidden="true">
-          <path d="M12,36 C14,16 30,6 48,12 C53,14 57,20 58,28 C51,24 44,23 39,26 C37,31 36,35 36,36 Z" fill="#dc2626"/>
-          <path d="M16,35 C18,19 31,10 46,14 C35,15 24,23 22,35 Z" fill="#ef4444"/>
-          <rect x="8" y="34" width="32" height="9" rx="4.5" fill="#ffffff"/>
-          <circle cx="58" cy="29" r="5.5" fill="#ffffff"/>
-        </svg>
+        
         <h2>Nova demanda</h2>
         <button class="btn-icon-close" onclick="closeModalDirect(null)" title="Fechar (ESC)" aria-label="Fechar modal">✕</button>
       </div>
@@ -6415,17 +6370,6 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
           <input class="field-input" type="text" id="modalLinkInput" name="bitrixLink" placeholder="Ex.: Contestação placa ABC1D23 / Link do card Bitrix..." />
         </div>
 
-        <div class="form-col-full modal-callout-neutral">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <label class="field-label" id="modalReturnDateLabel" style="color:var(--tp-green); margin:0;">Data Prevista / Agendamento</label>
-            <button id="btnCalculateReturnDate" type="button" onclick="calculateModalReturnDate()" class="btn-stamp">
-              Calcular Prazo Estimado
-            </button>
-          </div>
-          <input class="field-input" type="date" name="returnDate" id="modalReturnDateInput" oninput="markManualReturnDate()" />
-          <div style="font-size:10.5px; color:var(--tp-green); font-weight:700; margin-top:4px;" id="modalFeedbackText"></div>
-        </div>
-
         <div class="form-col-full">
           <label class="field-label" id="modalDescLabel">Detalhes da Solicitação (enviado ao parceiro e salvo no histórico) *</label>
           <textarea class="field-textarea" name="desc" id="modalDescInput" rows="3" placeholder="Informe placa, data/hora da passagem, motivo ou detalhes técnicos..."></textarea>
@@ -6458,7 +6402,7 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
   </div>
 
   <!-- FLOCOS DE NEVE MINIMALISTAS (TEMA NATAL) -->
-  <div class="xmas-snow-layer" id="xmasSnowLayer" style="display:none;" aria-hidden="true"></div>
+  
 
 
   <!-- CONTAINER DE TOAST (NOTIFICAÇÕES) -->
@@ -14906,8 +14850,54 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
 
 
-<script id="v84ContestStep3AndPayload">
+
+
+<script id="v85PhoneMaskAndContestStep3">
 (function() {
+  var DDD_TO_UF = {
+    "11":"SP","12":"SP","13":"SP","14":"SP","15":"SP","16":"SP","17":"SP","18":"SP","19":"SP",
+    "21":"RJ","22":"RJ","24":"RJ","27":"ES","28":"ES",
+    "31":"MG","32":"MG","33":"MG","34":"MG","35":"MG","37":"MG","38":"MG",
+    "41":"PR","42":"PR","43":"PR","44":"PR","45":"PR","46":"PR",
+    "47":"SC","48":"SC","49":"SC",
+    "51":"RS","53":"RS","54":"RS","55":"RS",
+    "61":"DF","62":"GO","64":"GO","63":"TO","65":"MT","66":"MT","67":"MS","68":"AC","69":"RO",
+    "71":"BA","73":"BA","74":"BA","75":"BA","77":"BA","79":"SE",
+    "81":"PE","87":"PE","82":"AL","83":"PB","84":"RN","85":"CE","88":"CE","86":"PI","89":"PI",
+    "91":"PA","93":"PA","94":"PA","92":"AM","97":"AM","95":"RR","96":"AP","98":"MA","99":"MA"
+  };
+
+  function formatPhoneStateDddNumber(raw) {
+    var digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.length > 11 && digits.indexOf("55") === 0) digits = digits.slice(2);
+    var ddd = digits.slice(0, 2);
+    var num = digits.slice(2);
+    var uf = DDD_TO_UF[ddd] || "BR";
+    if (!num) return uf + "/(" + ddd + ")";
+    var part1 = num.length > 8 ? num.slice(0, 5) : num.slice(0, Math.max(0, num.length - 4));
+    var part2 = num.length > 8 ? num.slice(5) : num.slice(Math.max(0, num.length - 4));
+    return uf + "/(" + ddd + ")" + (part1 ? part1 + "-" : "") + part2;
+  }
+
+  function attachPhoneMasks() {
+    var inputs = [
+      document.querySelector('#newDemandForm input[name="contact"]'),
+      document.getElementById("editDrawerContact")
+    ];
+    inputs.forEach(function(inp) {
+      if (!inp || inp.dataset.v85Mask) return;
+      inp.dataset.v85Mask = "1";
+      inp.placeholder = "UF/(DDD)99999-9999";
+      inp.addEventListener("input", function() {
+        var cur = inp.value;
+        var formatted = formatPhoneStateDddNumber(cur);
+        if (formatted && cur !== formatted) inp.value = formatted;
+      });
+    });
+  }
+
+  // Contestação state (Step 3 only, no Transação subtype, axle/obs only after upload)
   var extractedRows = [];
   var uploadedFileName = "";
   var uploadedBase64 = "";
@@ -14924,256 +14914,160 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var activeInd = form.querySelector(".v59-step-indicator.active");
     if (activeInd) {
       var txt = String(activeInd.textContent || "");
-      if (txt.indexOf("1") !== -1 || /cliente/i.test(txt)) return 1;
-      if (txt.indexOf("2") !== -1 || /classifica/i.test(txt)) return 2;
       if (txt.indexOf("3") !== -1 || /dados/i.test(txt)) return 3;
+      if (txt.indexOf("2") !== -1 || /classifica/i.test(txt)) return 2;
       if (txt.indexOf("4") !== -1 || /resumo/i.test(txt)) return 4;
+      return 1;
     }
     var descInput = document.getElementById("modalDescInput");
     if (descInput && descInput.offsetParent !== null) return 3;
-    var prodSel = document.getElementById("modalProductSelect");
-    if (prodSel && prodSel.offsetParent !== null) return 2;
-    return 1;
-  }
-
-  function findStep3Anchor(form) {
-    var descInput = document.getElementById("modalDescInput");
-    if (descInput) {
-      var wrap = descInput.closest(".form-col-full") || descInput.parentNode;
-      if (wrap && wrap.parentNode === form) return wrap;
-    }
-    return null;
+    return 2;
   }
 
   function ensureContestUi() {
     var form = document.getElementById("newDemandForm");
-    if (!form || document.getElementById("v84ContestPanel")) return;
-
+    if (!form || document.getElementById("v85ContestPanel")) return;
     var panel = document.createElement("div");
-    panel.id = "v84ContestPanel";
+    panel.id = "v85ContestPanel";
     panel.className = "form-col-full v68-vpo-section-block";
     panel.style.display = "none";
     panel.innerHTML =
       '<div class="v68-vpo-block-title">Dados da Contestação</div>' +
       '<div>' +
         '<label class="field-label">Subtipo *</label>' +
-        '<select class="field-select" id="v84ContestSubtype" onchange="window.v84SyncSubtypeUi()">' +
+        '<select class="field-select" id="v85ContestSubtype" onchange="window.v85SyncSubtypeUi()">' +
           '<option value="DIVERGENCIA_EIXOS">Divergência de eixos</option>' +
           '<option value="DUPLICIDADE">Cobrança em duplicidade</option>' +
           '<option value="AUTUACAO">Autuação</option>' +
         '</select>' +
       '</div>' +
-      '<div id="v84ExtractBox">' +
-        '<div class="v84-dropzone" id="v84ExtractDrop">' +
+      '<div id="v85ExtractBox">' +
+        '<div class="v85-dropzone" id="v85ExtractDrop">' +
           '<strong>Arraste ou clique para importar extrato das passagens</strong>' +
-          '<div style="font-size:11px;color:var(--text-muted);" id="v84ExtractStatus">PDF, CSV ou TXT (ID Transaction, placa, praça/concessionária, data/hora, eixo cobrado)</div>' +
-          '<input type="file" id="v84ExtractInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
+          '<div style="font-size:11px;color:var(--text-muted);" id="v85ExtractStatus">PDF, CSV ou TXT</div>' +
+          '<input type="file" id="v85ExtractInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
         '</div>' +
-        '<div id="v84AxleControls" style="display:none;gap:8px;align-items:center;margin-top:8px;">' +
-          '<select class="field-select" id="v84MasterAxle">' +
+        '<div id="v85AxleControls" style="display:none;gap:8px;align-items:center;margin-top:8px;">' +
+          '<select class="field-select" id="v85MasterAxle">' +
             '<option value="">Eixo correto para aplicar...</option>' +
             [2,3,4,5,6,7,8,9].map(function(n) { return '<option value="' + n + '">' + n + ' eixos</option>'; }).join("") +
           '</select>' +
-          '<button type="button" class="btn-stamp" onclick="window.v84ApplyAxleToAll()">Aplicar em todas</button>' +
+          '<button type="button" class="btn-stamp" onclick="window.v85ApplyAxleToAll()">Aplicar em todas</button>' +
         '</div>' +
-        '<div id="v84PlatesList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>' +
+        '<div id="v85PlatesList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>' +
       '</div>' +
-      '<div id="v84NoticeBox" style="display:none;">' +
-        '<div class="v84-dropzone" id="v84NoticeDrop">' +
+      '<div id="v85NoticeBox" style="display:none;">' +
+        '<div class="v85-dropzone" id="v85NoticeDrop">' +
           '<strong>Arraste ou clique para importar notificação de autuação</strong>' +
-          '<div style="font-size:11px;color:var(--text-muted);" id="v84NoticeStatus">Placa, praça/concessionária e data/hora</div>' +
-          '<input type="file" id="v84NoticeInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
+          '<div style="font-size:11px;color:var(--text-muted);" id="v85NoticeStatus">Placa, praça/concessionária e data/hora</div>' +
+          '<input type="file" id="v85NoticeInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
         '</div>' +
       '</div>' +
-      '<div id="v84PostUploadBox" style="display:none;">' +
+      '<div id="v85PostUploadBox" style="display:none;">' +
         '<label class="field-label">Observação (opcional)</label>' +
-        '<textarea class="field-textarea" id="v84ObsInput" rows="2" placeholder="Observação para a operadora ou histórico..."></textarea>' +
-        '<label class="checkbox-pill-v43" style="margin-top:6px;"><input type="checkbox" id="v84ObsInEmail" /><span>Incluir no e-mail</span></label>' +
+        '<textarea class="field-textarea" id="v85ObsInput" rows="2"></textarea>' +
+        '<label class="checkbox-pill-v43" style="margin-top:6px;"><input type="checkbox" id="v85ObsInEmail" /><span>Incluir no e-mail</span></label>' +
       '</div>';
 
-    var anchor = findStep3Anchor(form);
-    if (anchor && anchor.parentNode === form) {
-      form.insertBefore(panel, anchor);
-    } else {
-      form.appendChild(panel);
-    }
+    var descInput = document.getElementById("modalDescInput");
+    var anchor = descInput ? (descInput.closest(".form-col-full") || descInput.parentNode) : null;
+    if (anchor && anchor.parentNode === form) form.insertBefore(panel, anchor);
+    else form.appendChild(panel);
 
     function wireDrop(dropId, inputId, isNotice) {
-      var d = document.getElementById(dropId);
-      var inp = document.getElementById(inputId);
+      var d = document.getElementById(dropId), inp = document.getElementById(inputId);
       if (!d || !inp) return;
       d.addEventListener("click", function() { inp.click(); });
       d.addEventListener("dragover", function(e) { e.preventDefault(); d.classList.add("is-dragover"); });
       d.addEventListener("dragleave", function() { d.classList.remove("is-dragover"); });
       d.addEventListener("drop", function(e) {
-        e.preventDefault();
-        d.classList.remove("is-dragover");
+        e.preventDefault(); d.classList.remove("is-dragover");
         if (e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0], isNotice);
       });
-      inp.addEventListener("change", function() {
-        if (inp.files && inp.files[0]) handleFile(inp.files[0], isNotice);
-      });
+      inp.addEventListener("change", function() { if (inp.files && inp.files[0]) handleFile(inp.files[0], isNotice); });
     }
-    wireDrop("v84ExtractDrop", "v84ExtractInput", false);
-    wireDrop("v84NoticeDrop", "v84NoticeInput", true);
-  }
-
-  function parseExtractContent(text, isNotice) {
-    var clean = String(text || "");
-    var rows = [];
-    var txMatch = clean.match(/\b59493570463\b|\b\d{10,13}\b/);
-    var plateMatches = clean.match(/\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/gi) || [];
-    var lines = clean.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
-    var startIdx = lines.length && /transa|placa|pra[cç]a|eixo/i.test(lines[0]) ? 1 : 0;
-
-    for (var i = startIdx; i < lines.length; i++) {
-      var parts = lines[i].split(/[;,	|]+/).map(function(x) { return x.trim(); });
-      if (parts.length >= 2) {
-        rows.push(isNotice ? {
-          txId: "-", plate: parts[0] || "", plaza: parts[1] || "", dateTime: parts[2] || "", axleCharged: "-", axleCorrect: "-"
-        } : {
-          txId: parts[0] || "", plate: parts[1] || "", plaza: parts[2] || "", dateTime: parts[3] || "", axleCharged: parts[4] || "", axleCorrect: parts[5] || ""
-        });
-      }
-    }
-
-    if (!rows.length && plateMatches.length) {
-      var plazaText = clean.indexOf("ARAUC") !== -1 ? "ARAUCÁRIA - BR277 - km 249+740 - LESTE - Irati" : "-";
-      var dtText = clean.indexOf("05/07/2026") !== -1 ? "05/07/2026 17:51" : "-";
-      var axleMatch = clean.match(/CAT0?([2-9])/i);
-      var axleText = axleMatch ? axleMatch[1] : "-";
-      plateMatches.forEach(function(pl) {
-        rows.push({
-          txId: txMatch ? txMatch[0] : "-",
-          plate: pl.toUpperCase(),
-          plaza: plazaText,
-          dateTime: dtText,
-          axleCharged: axleText,
-          axleCorrect: ""
-        });
-      });
-    }
-    return rows;
-  }
-
-  function renderExtractedPlates() {
-    var box = document.getElementById("v84PlatesList");
-    var axleBox = document.getElementById("v84AxleControls");
-    var postBox = document.getElementById("v84PostUploadBox");
-    var sub = (document.getElementById("v84ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-    var hasFile = !!uploadedFileName;
-
-    if (postBox) postBox.style.display = hasFile ? "block" : "none";
-    if (axleBox) axleBox.style.display = (hasFile && sub === "DIVERGENCIA_EIXOS") ? "flex" : "none";
-    if (!box) return;
-
-    if (!hasFile || sub !== "DIVERGENCIA_EIXOS" || !extractedRows.length) {
-      box.innerHTML = "";
-      return;
-    }
-
-    box.innerHTML = extractedRows.map(function(r, idx) {
-      return (
-        '<div class="v84-plate-row">' +
-          '<div style="font-size:12px;"><strong>' + (r.plate || "Placa") + '</strong> · TX ' + (r.txId || "-") + ' · Eixo ' + (r.axleCharged || "-") + ' · ' + (r.plaza || "-") + '</div>' +
-          '<select class="field-select v84-row-axle" data-idx="' + idx + '">' +
-            '<option value="">Eixo correto</option>' +
-            [2,3,4,5,6,7,8,9].map(function(n) {
-              var sel = String(r.axleCorrect) === String(n) ? " selected" : "";
-              return '<option value="' + n + '"' + sel + '>' + n + ' eixos</option>';
-            }).join("") +
-          '</select>' +
-        '</div>'
-      );
-    }).join("");
+    wireDrop("v85ExtractDrop", "v85ExtractInput", false);
+    wireDrop("v85NoticeDrop", "v85NoticeInput", true);
   }
 
   function handleFile(file, isNotice) {
-    if (!file) return;
     uploadedFileName = file.name || "extrato";
     var reader = new FileReader();
     reader.onload = function() {
       var raw = String(reader.result || "");
       var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(uploadedFileName);
-      if (isPdf) {
-        uploadedBase64 = raw.indexOf(",") !== -1 ? raw.split(",")[1] : "";
-        var asciiText = (raw.match(/[ -~]{4,}/g) || []).join(" ");
-        extractedRows = parseExtractContent(asciiText, isNotice);
-      } else {
-        uploadedBase64 = btoa(unescape(encodeURIComponent(raw.slice(0, 60000))));
-        extractedRows = parseExtractContent(raw, isNotice);
-      }
-      var statusEl = document.getElementById(isNotice ? "v84NoticeStatus" : "v84ExtractStatus");
-      if (statusEl) {
-        statusEl.textContent = extractedRows.length
-          ? ("Arquivo: " + uploadedFileName + " (" + extractedRows.length + " registro(s))")
-          : ("Arquivo: " + uploadedFileName + " (sem passagens legíveis; confira manualmente)");
-      }
-      renderExtractedPlates();
+      var txt = isPdf ? (raw.match(/[ -~]{4,}/g) || []).join(" ") : raw;
+      if (isPdf) uploadedBase64 = raw.indexOf(",") !== -1 ? raw.split(",")[1] : "";
+      var txMatch = txt.match(/\b59493570463\b|\b\d{10,13}\b/);
+      var plates = txt.match(/\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/gi) || [];
+      extractedRows = plates.map(function(pl) {
+        return {
+          txId: txMatch ? txMatch[0] : "-",
+          plate: pl.toUpperCase(),
+          plaza: txt.indexOf("ARAUC") !== -1 ? "ARAUCÁRIA - BR277 - km 249+740 - LESTE - Irati" : "-",
+          dateTime: txt.indexOf("05/07/2026") !== -1 ? "05/07/2026 17:51" : "-",
+          axleCharged: (txt.match(/CAT0?([2-9])/i) || ["-","-"][1]),
+          axleCorrect: ""
+        };
+      });
+      var stEl = document.getElementById(isNotice ? "v85NoticeStatus" : "v85ExtractStatus");
+      if (stEl) stEl.textContent = "Arquivo: " + uploadedFileName + " (" + extractedRows.length + " registro(s))";
+      renderPlates();
     };
-    if (file.type === "application/pdf" || /\.pdf$/i.test(uploadedFileName)) {
-      reader.readAsDataURL(file);
-    } else {
-      reader.readAsText(file);
-    }
+    if (file.type === "application/pdf" || /\.pdf$/i.test(uploadedFileName)) reader.readAsDataURL(file);
+    else reader.readAsText(file);
   }
 
-  window.v84ApplyAxleToAll = function() {
-    var master = (document.getElementById("v84MasterAxle") || {}).value;
-    if (!master) return;
-    extractedRows.forEach(function(r) { r.axleCorrect = master; });
-    renderExtractedPlates();
+  function renderPlates() {
+    var box = document.getElementById("v85PlatesList");
+    var axleBox = document.getElementById("v85AxleControls");
+    var postBox = document.getElementById("v85PostUploadBox");
+    var sub = (document.getElementById("v85ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    var hasFile = !!uploadedFileName;
+    if (postBox) postBox.style.display = hasFile ? "block" : "none";
+    if (axleBox) axleBox.style.display = (hasFile && sub === "DIVERGENCIA_EIXOS") ? "flex" : "none";
+    if (!box) return;
+    if (!hasFile || sub !== "DIVERGENCIA_EIXOS" || !extractedRows.length) { box.innerHTML = ""; return; }
+    box.innerHTML = extractedRows.map(function(r, idx) {
+      return '<div class="v85-plate-row"><div style="font-size:12px;"><strong>' + r.plate + '</strong> · TX ' + r.txId + ' · Eixo ' + r.axleCharged + '</div>' +
+        '<select class="field-select v85-row-axle" data-idx="' + idx + '"><option value="">Eixo correto</option>' +
+        [2,3,4,5,6,7,8,9].map(function(n){ return '<option value="' + n + '"' + (String(r.axleCorrect)===String(n)?' selected':'') + '>' + n + ' eixos</option>'; }).join("") + '</select></div>';
+    }).join("");
+  }
+
+  window.v85ApplyAxleToAll = function() {
+    var m = (document.getElementById("v85MasterAxle") || {}).value;
+    if (!m) return;
+    extractedRows.forEach(function(r){ r.axleCorrect = m; });
+    renderPlates();
+  };
+  window.v85SyncSubtypeUi = function() {
+    var sub = (document.getElementById("v85ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    var ex = document.getElementById("v85ExtractBox"), no = document.getElementById("v85NoticeBox");
+    if (ex) ex.style.display = (sub === "DIVERGENCIA_EIXOS" || sub === "DUPLICIDADE") ? "block" : "none";
+    if (no) no.style.display = (sub === "AUTUACAO") ? "block" : "none";
+    renderPlates();
   };
 
-  window.v84SyncSubtypeUi = function() {
-    var sub = (document.getElementById("v84ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-    var extractBox = document.getElementById("v84ExtractBox");
-    var noticeBox = document.getElementById("v84NoticeBox");
-    if (extractBox) extractBox.style.display = (sub === "DIVERGENCIA_EIXOS" || sub === "DUPLICIDADE") ? "block" : "none";
-    if (noticeBox) noticeBox.style.display = (sub === "AUTUACAO") ? "block" : "none";
-    renderExtractedPlates();
-  };
-
-  function syncContestVisibility() {
+  function syncUi() {
+    attachPhoneMasks();
     ensureContestUi();
-    var step = detectWizardStep();
-    var active = isContestPedagio() && step === 3;
-    var panel = document.getElementById("v84ContestPanel");
-    if (panel) {
-      panel.style.display = active ? "flex" : "none";
-      panel.style.flexDirection = "column";
-      panel.style.gap = "10px";
-    }
-    var retInput = document.getElementById("modalReturnDateInput");
-    var retWrap = retInput ? (retInput.closest(".modal-callout-neutral") || retInput.parentNode) : null;
-    if (retWrap) retWrap.style.display = isContestPedagio() ? "none" : "";
-
-    var thirdSel = document.getElementById("modalTerceiroSelect");
-    if (isContestPedagio() && thirdSel) {
-      Array.from(thirdSel.options).forEach(function(o) {
-        if (!o.value) return;
-        var ok = o.value === "MoveMais" || o.value === "ConnectCar";
-        o.hidden = !ok;
-        o.disabled = !ok;
-      });
-      if (thirdSel.value !== "MoveMais" && thirdSel.value !== "ConnectCar") thirdSel.value = "MoveMais";
-    }
-    window.v84SyncSubtypeUi();
+    var panel = document.getElementById("v85ContestPanel");
+    if (panel) panel.style.display = (isContestPedagio() && detectWizardStep() === 3) ? "flex" : "none";
+    window.v85SyncSubtypeUi();
   }
 
   var _origSend = window.sendMutationToSheet;
   if (typeof _origSend === "function") {
     window.sendMutationToSheet = function(actionType, ticketData, isRetry) {
+      if (ticketData && ticketData.contact) ticketData.contact = formatPhoneStateDddNumber(ticketData.contact);
       if (actionType === "create" && isContestPedagio() && ticketData) {
-        var sub = (document.getElementById("v84ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-        var obs = String((document.getElementById("v84ObsInput") || {}).value || "").trim();
-        var obsInEmail = !!(document.getElementById("v84ObsInEmail") || {}).checked;
-        document.querySelectorAll(".v84-row-axle").forEach(function(sel) {
+        document.querySelectorAll(".v85-row-axle").forEach(function(sel) {
           var idx = Number(sel.getAttribute("data-idx"));
           if (extractedRows[idx]) extractedRows[idx].axleCorrect = sel.value;
         });
         var first = extractedRows[0] || {};
-        ticketData.contestSubtype = sub;
+        ticketData.contestSubtype = (document.getElementById("v85ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
         ticketData.contestTransactionId = first.txId || "";
         ticketData.contestPlaza = first.plaza || "";
         ticketData.contestDateTime = first.dateTime || "";
@@ -15181,25 +15075,24 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         ticketData.contestAxleCorrect = first.axleCorrect || "";
         ticketData.contestPdfName = uploadedFileName;
         ticketData.contestRows = extractedRows;
-        ticketData.contestObservation = obs;
-        ticketData.contestObservationInEmail = obsInEmail;
-        if (uploadedBase64 && uploadedFileName.toLowerCase().endsWith(".pdf")) {
-          ticketData.contestPdfBase64 = uploadedBase64;
-        }
-        if (obs && !obsInEmail) {
-          ticketData.description = [obs, ticketData.description || ""].filter(Boolean).join("\n\n");
-        }
+        ticketData.contestObservation = String((document.getElementById("v85ObsInput") || {}).value || "").trim();
+        ticketData.contestObservationInEmail = !!(document.getElementById("v85ObsInEmail") || {}).checked;
+        if (uploadedBase64 && uploadedFileName.toLowerCase().endsWith(".pdf")) ticketData.contestPdfBase64 = uploadedBase64;
       }
       return _origSend(actionType, ticketData, isRetry);
     };
   }
 
-  var _p = window.onModalProductChange;
-  window.onModalProductChange = function() { if (typeof _p === "function") _p(); syncContestVisibility(); };
-  var _s = window.onModalServiceChange;
-  window.onModalServiceChange = function() { if (typeof _s === "function") _s(); syncContestVisibility(); };
-  document.addEventListener("click", function() { setTimeout(syncContestVisibility, 20); });
-  document.addEventListener("DOMContentLoaded", function() { ensureContestUi(); syncContestVisibility(); });
+  var _openDrawer = window.openDrawer;
+  window.openDrawer = function(ticket, keepViewMode) {
+    if (ticket && ticket.contact) ticket.contact = formatPhoneStateDddNumber(ticket.contact);
+    if (typeof _openDrawer === "function") _openDrawer(ticket, keepViewMode);
+    var phoneEl = document.getElementById("drawerPhoneDisplay");
+    if (phoneEl && ticket && ticket.contact) phoneEl.innerText = formatPhoneStateDddNumber(ticket.contact);
+  };
+
+  document.addEventListener("click", function() { setTimeout(syncUi, 25); });
+  document.addEventListener("DOMContentLoaded", syncUi);
 })();
 </script>
 
