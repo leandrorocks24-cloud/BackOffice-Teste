@@ -15298,6 +15298,102 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   setTimeout(updateBellAndList, 500);
 })();
 </script>
+<script id="v76EmailHistoryAlertSync">
+(function() {
+  var SEEN_KEY = "truckpag_v76_seen_email_alerts";
+  function getSeen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch(e) { return {}; } }
+  function saveSeen(m) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch(e) {} }
 
+  function extractEmailEvents(ticket) {
+    if (!ticket || !ticket.id) return [];
+    var desc = String(ticket.description || "");
+    var events = [];
+    desc.split(/\n\n|\n/).forEach(function(line, idx) {
+      var ln = String(line || "").trim();
+      if (!ln || !/e-mail|aprovacao|aprovado|retorno|parecer|baixa|conclu/i.test(ln)) return;
+      var isApproval = /aprovad|de acordo|autoriz|liberad/i.test(ln);
+      var isDone = /concluid|baixad|isentad|aplicad/i.test(ln);
+      events.push({
+        key: String(ticket.id) + ":EVT:" + idx + ":" + ln.slice(0, 60),
+        id: ticket.id,
+        client: ticket.client || "Cliente",
+        type: isApproval ? "APROVADO" : (isDone ? "FINALIZADA" : "RETORNO"),
+        summary: ln.slice(0, 160),
+        time: ticket.approvedAt || ticket.endDate || ticket.updatedAt || "",
+        isApproval: isApproval,
+        isDone: isDone
+      });
+    });
+    var apprSt = String(ticket.approvalStatus || "").toUpperCase();
+    if ((apprSt === "APPROVED" || apprSt === "COMPLETED" || apprSt === "REJECTED") && events.length === 0) {
+      events.push({
+        key: String(ticket.id) + ":STATUS:" + apprSt + ":" + String(ticket.approvedAt || ticket.updatedAt || ""),
+        id: ticket.id,
+        client: ticket.client || "Cliente",
+        type: apprSt === "REJECTED" ? "RECUSADO" : "APROVADO",
+        summary: (ticket.approvedBy ? (ticket.approvedBy + ": ") : "") + apprSt,
+        time: ticket.approvedAt || ticket.updatedAt || "",
+        isApproval: apprSt !== "REJECTED",
+        isDone: apprSt === "COMPLETED"
+      });
+    }
+    return events;
+  }
+
+  function refreshEmailBell() {
+    var tickets = Array.isArray(window.allTickets) ? window.allTickets : [];
+    var seen = getSeen();
+    var allEvents = [];
+    tickets.forEach(function(t) {
+      extractEmailEvents(t).forEach(function(ev) {
+        ev.isNew = !seen[ev.key];
+        allEvents.push(ev);
+      });
+    });
+    if (!allEvents.length) return;
+    var unseen = allEvents.filter(function(e) { return e.isNew; });
+    var btn = document.getElementById("v64NotifBtn");
+    var badge = document.getElementById("v64NotifBadge");
+    var pulse = document.getElementById("v64NotifPulse");
+    var listEl = document.getElementById("v64NotifList");
+    var subEl = document.getElementById("v64NotifSubSummary");
+    if (btn) btn.classList.toggle("has-new-alerts", unseen.length > 0);
+    if (badge) {
+      var n = unseen.length || allEvents.length;
+      badge.style.display = "inline-flex";
+      badge.textContent = String(n);
+      badge.classList.toggle("is-new-alert", unseen.length > 0);
+    }
+    if (pulse) pulse.style.display = unseen.length > 0 ? "block" : "none";
+    if (subEl) subEl.textContent = unseen.length > 0 ? (unseen.length + " nova(s) interação(ões) de e-mail") : "Interações de e-mail conferidas";
+    if (listEl) {
+      listEl.innerHTML = allEvents.slice(0, 25).map(function(ev) {
+        var cls = ev.isApproval || ev.isDone ? "is-autodone" : "is-pending";
+        var tagCls = ev.type === "RECUSADO" ? "danger" : (ev.isApproval || ev.isDone ? "ok" : "warn");
+        return '<div class="v70-notif-occurrence ' + cls + '" onclick="window.v75OpenAlertTicket(\'' + String(ev.id).replace(/'/g, "") + '\')">' +
+          '<div class="v64-notif-item-top"><span class="v64-notif-client">' + (ev.isNew ? "● " : "") + String(ev.client).replace(/</g, "&lt;") + '</span>' +
+          '<span class="v64-notif-tag ' + tagCls + '">' + ev.type + (ev.isNew ? " • NOVO" : "") + '</span></div>' +
+          '<div class="v64-notif-desc">' + String(ev.summary).replace(/</g, "&lt;") + '</div>' +
+          '<div class="v70-notif-meta"><span>ID: ' + String(ev.id).replace(/</g, "&lt;") + '</span><span>' + String(ev.time).replace(/</g, "&lt;") + '</span></div></div>';
+      }).join("");
+    }
+  }
+
+  var _origMarkAll = window.v68MarkAllAutoDoneSeen;
+  window.v68MarkAllAutoDoneSeen = function() {
+    var seen = getSeen();
+    (window.allTickets || []).forEach(function(t) { extractEmailEvents(t).forEach(function(ev) { seen[ev.key] = true; }); });
+    saveSeen(seen);
+    if (typeof _origMarkAll === "function") { try { _origMarkAll(); } catch(e) {} }
+    refreshEmailBell();
+  };
+
+  var _origRender = window.renderAll;
+  window.renderAll = function() { if (typeof _origRender === "function") _origRender(); refreshEmailBell(); };
+
+  setInterval(refreshEmailBell, 10000);
+  setTimeout(refreshEmailBell, 600);
+})();
+</script>
 </body>
 </html>
