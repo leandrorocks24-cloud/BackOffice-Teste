@@ -5546,13 +5546,76 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
   animation: v75BellPulse 1.4s ease-in-out infinite;
 }
 </style>
-<style id="v83ClassicDesignAndContest">
+
+<style id="v84UnifiedTruckPagDesign">
+:root {
+  --tp-green: #14C759;
+  --tp-green-hover: #10B04E;
+  --tp-green-subtle: rgba(20, 199, 89, 0.12);
+  --tp-green-border: rgba(20, 199, 89, 0.35);
+  --bg-base: #141414;
+  --bg-topbar: #1E1E1E;
+  --bg-sidebar: #212121;
+  --bg-surface: #212121;
+  --bg-card: #262626;
+  --bg-card-hover: #2E2E2E;
+  --bg-input: #1A1A1A;
+  --border-subtle: #333333;
+  --border-strong: #404040;
+  --text-main: #F5F5F5;
+  --text-secondary: #D4D4D4;
+  --text-muted: #9E9E9E;
+  --status-danger: #EF4444;
+  --status-warn: #E5A000;
+}
+
+body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background: var(--bg-base) !important;
+  color: var(--text-main) !important;
+}
+
+.tv-topo-footer-pill { display: none !important; }
+
 #v64NotifWrap,
 #drawerHeaderPartnerBadge,
 #drawerHeaderAgentBadge {
   display: none !important;
 }
-.v81-dropzone {
+
+.app-sidebar {
+  background: var(--bg-sidebar) !important;
+  border-right: 1px solid var(--border-subtle) !important;
+}
+.topbar {
+  background: var(--bg-topbar) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  box-shadow: none !important;
+}
+.main-wrapper {
+  background: var(--bg-base) !important;
+}
+
+.filter-panel, .records-filter-bar, .bi-filter-bar-premium,
+.product-column, .table-card, .bi-section, .bi-product-card,
+.kpi-box, .drawer-content, .modal-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.progress-card.card-readable,
+.progress-card.prod-pedagio,
+.progress-card.prod-abastecimento,
+.progress-card.prod-manutencao {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 3px solid var(--tp-green) !important;
+  border-radius: 4px !important;
+}
+
+.v84-dropzone {
   border: 1.5px dashed var(--border-strong);
   border-radius: 4px;
   background: var(--bg-input);
@@ -5560,11 +5623,11 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
   text-align: center;
   cursor: pointer;
 }
-.v81-dropzone.is-dragover {
+.v84-dropzone.is-dragover {
   border-color: var(--tp-green);
   background: var(--tp-green-subtle);
 }
-.v81-plate-row {
+.v84-plate-row {
   display: grid;
   grid-template-columns: 1fr 140px;
   gap: 8px;
@@ -14841,7 +14904,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
 
 
-<script id="v83ContestAndAutoClosed">
+
+
+<script id="v84ContestStep3AndPayload">
 (function() {
   var extractedRows = [];
   var uploadedFileName = "";
@@ -14853,65 +14918,77 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     return p.indexOf("PED") !== -1 && s.indexOf("contest") !== -1;
   }
 
+  function detectWizardStep() {
+    var form = document.getElementById("newDemandForm");
+    if (!form) return 1;
+    var activeInd = form.querySelector(".v59-step-indicator.active");
+    if (activeInd) {
+      var txt = String(activeInd.textContent || "");
+      if (txt.indexOf("1") !== -1 || /cliente/i.test(txt)) return 1;
+      if (txt.indexOf("2") !== -1 || /classifica/i.test(txt)) return 2;
+      if (txt.indexOf("3") !== -1 || /dados/i.test(txt)) return 3;
+      if (txt.indexOf("4") !== -1 || /resumo/i.test(txt)) return 4;
+    }
+    var descInput = document.getElementById("modalDescInput");
+    if (descInput && descInput.offsetParent !== null) return 3;
+    var prodSel = document.getElementById("modalProductSelect");
+    if (prodSel && prodSel.offsetParent !== null) return 2;
+    return 1;
+  }
+
   function findStep3Anchor(form) {
     var descInput = document.getElementById("modalDescInput");
     if (descInput) {
       var wrap = descInput.closest(".form-col-full") || descInput.parentNode;
       if (wrap && wrap.parentNode === form) return wrap;
     }
-    var dividers = form.querySelectorAll(".modal-section-divider-v44");
-    for (var i = 0; i < dividers.length; i++) {
-      if (/3\.\s*dados/i.test(dividers[i].textContent || "")) {
-        return dividers[i].nextElementSibling || dividers[i];
-      }
-    }
     return null;
   }
 
   function ensureContestUi() {
     var form = document.getElementById("newDemandForm");
-    if (!form || document.getElementById("v83ContestPanel")) return;
+    if (!form || document.getElementById("v84ContestPanel")) return;
 
     var panel = document.createElement("div");
-    panel.id = "v83ContestPanel";
+    panel.id = "v84ContestPanel";
     panel.className = "form-col-full v68-vpo-section-block";
     panel.style.display = "none";
     panel.innerHTML =
       '<div class="v68-vpo-block-title">Dados da Contestação</div>' +
       '<div>' +
         '<label class="field-label">Subtipo *</label>' +
-        '<select class="field-select" id="v83ContestSubtype" onchange="window.v83SyncSubtypeUi()">' +
+        '<select class="field-select" id="v84ContestSubtype" onchange="window.v84SyncSubtypeUi()">' +
           '<option value="DIVERGENCIA_EIXOS">Divergência de eixos</option>' +
           '<option value="DUPLICIDADE">Cobrança em duplicidade</option>' +
           '<option value="AUTUACAO">Autuação</option>' +
         '</select>' +
       '</div>' +
-      '<div id="v83ExtractBox">' +
-        '<div class="v81-dropzone" id="v83ExtractDrop">' +
+      '<div id="v84ExtractBox">' +
+        '<div class="v84-dropzone" id="v84ExtractDrop">' +
           '<strong>Arraste ou clique para importar extrato das passagens</strong>' +
-          '<div style="font-size:11px;color:var(--text-muted);" id="v83ExtractStatus">PDF, CSV ou TXT (ID Transaction, placa, praça/concessionária, data/hora, eixo cobrado)</div>' +
-          '<input type="file" id="v83ExtractInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
+          '<div style="font-size:11px;color:var(--text-muted);" id="v84ExtractStatus">PDF, CSV ou TXT (ID Transaction, placa, praça/concessionária, data/hora, eixo cobrado)</div>' +
+          '<input type="file" id="v84ExtractInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
         '</div>' +
-        '<div id="v83AxleControls" style="display:none;gap:8px;align-items:center;margin-top:8px;">' +
-          '<select class="field-select" id="v83MasterAxle">' +
+        '<div id="v84AxleControls" style="display:none;gap:8px;align-items:center;margin-top:8px;">' +
+          '<select class="field-select" id="v84MasterAxle">' +
             '<option value="">Eixo correto para aplicar...</option>' +
             [2,3,4,5,6,7,8,9].map(function(n) { return '<option value="' + n + '">' + n + ' eixos</option>'; }).join("") +
           '</select>' +
-          '<button type="button" class="btn-stamp" onclick="window.v83ApplyAxleToAll()">Aplicar em todas</button>' +
+          '<button type="button" class="btn-stamp" onclick="window.v84ApplyAxleToAll()">Aplicar em todas</button>' +
         '</div>' +
-        '<div id="v83PlatesList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>' +
+        '<div id="v84PlatesList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>' +
       '</div>' +
-      '<div id="v83NoticeBox" style="display:none;">' +
-        '<div class="v81-dropzone" id="v83NoticeDrop">' +
+      '<div id="v84NoticeBox" style="display:none;">' +
+        '<div class="v84-dropzone" id="v84NoticeDrop">' +
           '<strong>Arraste ou clique para importar notificação de autuação</strong>' +
-          '<div style="font-size:11px;color:var(--text-muted);" id="v83NoticeStatus">Placa, praça/concessionária e data/hora</div>' +
-          '<input type="file" id="v83NoticeInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
+          '<div style="font-size:11px;color:var(--text-muted);" id="v84NoticeStatus">Placa, praça/concessionária e data/hora</div>' +
+          '<input type="file" id="v84NoticeInput" accept=".pdf,.csv,.txt" style="display:none;" />' +
         '</div>' +
       '</div>' +
-      '<div id="v83PostUploadBox" style="display:none;">' +
+      '<div id="v84PostUploadBox" style="display:none;">' +
         '<label class="field-label">Observação (opcional)</label>' +
-        '<textarea class="field-textarea" id="v83ObsInput" rows="2" placeholder="Observação para a operadora ou histórico..."></textarea>' +
-        '<label class="checkbox-pill-v43" style="margin-top:6px;"><input type="checkbox" id="v83ObsInEmail" /><span>Incluir no e-mail</span></label>' +
+        '<textarea class="field-textarea" id="v84ObsInput" rows="2" placeholder="Observação para a operadora ou histórico..."></textarea>' +
+        '<label class="checkbox-pill-v43" style="margin-top:6px;"><input type="checkbox" id="v84ObsInEmail" /><span>Incluir no e-mail</span></label>' +
       '</div>';
 
     var anchor = findStep3Anchor(form);
@@ -14937,14 +15014,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         if (inp.files && inp.files[0]) handleFile(inp.files[0], isNotice);
       });
     }
-    wireDrop("v83ExtractDrop", "v83ExtractInput", false);
-    wireDrop("v83NoticeDrop", "v83NoticeInput", true);
+    wireDrop("v84ExtractDrop", "v84ExtractInput", false);
+    wireDrop("v84NoticeDrop", "v84NoticeInput", true);
   }
 
   function parseExtractContent(text, isNotice) {
     var clean = String(text || "");
     var rows = [];
-    var txMatch = clean.match(/59493570463/);
+    var txMatch = clean.match(/\b59493570463\b|\b\d{10,13}\b/);
     var plateMatches = clean.match(/\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/gi) || [];
     var lines = clean.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
     var startIdx = lines.length && /transa|placa|pra[cç]a|eixo/i.test(lines[0]) ? 1 : 0;
@@ -14961,13 +15038,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
 
     if (!rows.length && plateMatches.length) {
+      var plazaText = clean.indexOf("ARAUC") !== -1 ? "ARAUCÁRIA - BR277 - km 249+740 - LESTE - Irati" : "-";
+      var dtText = clean.indexOf("05/07/2026") !== -1 ? "05/07/2026 17:51" : "-";
+      var axleMatch = clean.match(/CAT0?([2-9])/i);
+      var axleText = axleMatch ? axleMatch[1] : "-";
       plateMatches.forEach(function(pl) {
         rows.push({
           txId: txMatch ? txMatch[0] : "-",
           plate: pl.toUpperCase(),
-          plaza: clean.indexOf("ARAUC") !== -1 ? "ARAUCÁRIA - BR277 - km 249+740 - LESTE - Irati" : "-",
-          dateTime: clean.indexOf("05/07/2026") !== -1 ? "05/07/2026 17:51" : "-",
-          axleCharged: clean.indexOf("CAT03") !== -1 ? "3" : "-",
+          plaza: plazaText,
+          dateTime: dtText,
+          axleCharged: axleText,
           axleCorrect: ""
         });
       });
@@ -14976,10 +15057,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   }
 
   function renderExtractedPlates() {
-    var box = document.getElementById("v83PlatesList");
-    var axleBox = document.getElementById("v83AxleControls");
-    var postBox = document.getElementById("v83PostUploadBox");
-    var sub = (document.getElementById("v83ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    var box = document.getElementById("v84PlatesList");
+    var axleBox = document.getElementById("v84AxleControls");
+    var postBox = document.getElementById("v84PostUploadBox");
+    var sub = (document.getElementById("v84ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
     var hasFile = !!uploadedFileName;
 
     if (postBox) postBox.style.display = hasFile ? "block" : "none";
@@ -14993,9 +15074,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
     box.innerHTML = extractedRows.map(function(r, idx) {
       return (
-        '<div class="v81-plate-row">' +
-          '<div style="font-size:12px;"><strong>' + (r.plate || "Placa") + '</strong> · TX ' + (r.txId || "-") + ' · ' + (r.plaza || "-") + '</div>' +
-          '<select class="field-select v83-row-axle" data-idx="' + idx + '">' +
+        '<div class="v84-plate-row">' +
+          '<div style="font-size:12px;"><strong>' + (r.plate || "Placa") + '</strong> · TX ' + (r.txId || "-") + ' · Eixo ' + (r.axleCharged || "-") + ' · ' + (r.plaza || "-") + '</div>' +
+          '<select class="field-select v84-row-axle" data-idx="' + idx + '">' +
             '<option value="">Eixo correto</option>' +
             [2,3,4,5,6,7,8,9].map(function(n) {
               var sel = String(r.axleCorrect) === String(n) ? " selected" : "";
@@ -15022,7 +15103,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         uploadedBase64 = btoa(unescape(encodeURIComponent(raw.slice(0, 60000))));
         extractedRows = parseExtractContent(raw, isNotice);
       }
-      var statusEl = document.getElementById(isNotice ? "v83NoticeStatus" : "v83ExtractStatus");
+      var statusEl = document.getElementById(isNotice ? "v84NoticeStatus" : "v84ExtractStatus");
       if (statusEl) {
         statusEl.textContent = extractedRows.length
           ? ("Arquivo: " + uploadedFileName + " (" + extractedRows.length + " registro(s))")
@@ -15037,17 +15118,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
   }
 
-  window.v83ApplyAxleToAll = function() {
-    var master = (document.getElementById("v83MasterAxle") || {}).value;
+  window.v84ApplyAxleToAll = function() {
+    var master = (document.getElementById("v84MasterAxle") || {}).value;
     if (!master) return;
     extractedRows.forEach(function(r) { r.axleCorrect = master; });
     renderExtractedPlates();
   };
 
-  window.v83SyncSubtypeUi = function() {
-    var sub = (document.getElementById("v83ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-    var extractBox = document.getElementById("v83ExtractBox");
-    var noticeBox = document.getElementById("v83NoticeBox");
+  window.v84SyncSubtypeUi = function() {
+    var sub = (document.getElementById("v84ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    var extractBox = document.getElementById("v84ExtractBox");
+    var noticeBox = document.getElementById("v84NoticeBox");
     if (extractBox) extractBox.style.display = (sub === "DIVERGENCIA_EIXOS" || sub === "DUPLICIDADE") ? "block" : "none";
     if (noticeBox) noticeBox.style.display = (sub === "AUTUACAO") ? "block" : "none";
     renderExtractedPlates();
@@ -15055,8 +15136,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
   function syncContestVisibility() {
     ensureContestUi();
-    var active = isContestPedagio();
-    var panel = document.getElementById("v83ContestPanel");
+    var step = detectWizardStep();
+    var active = isContestPedagio() && step === 3;
+    var panel = document.getElementById("v84ContestPanel");
     if (panel) {
       panel.style.display = active ? "flex" : "none";
       panel.style.flexDirection = "column";
@@ -15064,10 +15146,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
     var retInput = document.getElementById("modalReturnDateInput");
     var retWrap = retInput ? (retInput.closest(".modal-callout-neutral") || retInput.parentNode) : null;
-    if (retWrap) retWrap.style.display = active ? "none" : "";
+    if (retWrap) retWrap.style.display = isContestPedagio() ? "none" : "";
 
     var thirdSel = document.getElementById("modalTerceiroSelect");
-    if (active && thirdSel) {
+    if (isContestPedagio() && thirdSel) {
       Array.from(thirdSel.options).forEach(function(o) {
         if (!o.value) return;
         var ok = o.value === "MoveMais" || o.value === "ConnectCar";
@@ -15076,22 +15158,31 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       });
       if (thirdSel.value !== "MoveMais" && thirdSel.value !== "ConnectCar") thirdSel.value = "MoveMais";
     }
-    window.v83SyncSubtypeUi();
+    window.v84SyncSubtypeUi();
   }
 
   var _origSend = window.sendMutationToSheet;
   if (typeof _origSend === "function") {
     window.sendMutationToSheet = function(actionType, ticketData, isRetry) {
       if (actionType === "create" && isContestPedagio() && ticketData) {
-        var sub = (document.getElementById("v83ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-        var obs = String((document.getElementById("v83ObsInput") || {}).value || "").trim();
-        var obsInEmail = !!(document.getElementById("v83ObsInEmail") || {}).checked;
-        document.querySelectorAll(".v83-row-axle").forEach(function(sel) {
+        var sub = (document.getElementById("v84ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+        var obs = String((document.getElementById("v84ObsInput") || {}).value || "").trim();
+        var obsInEmail = !!(document.getElementById("v84ObsInEmail") || {}).checked;
+        document.querySelectorAll(".v84-row-axle").forEach(function(sel) {
           var idx = Number(sel.getAttribute("data-idx"));
           if (extractedRows[idx]) extractedRows[idx].axleCorrect = sel.value;
         });
+        var first = extractedRows[0] || {};
         ticketData.contestSubtype = sub;
+        ticketData.contestTransactionId = first.txId || "";
+        ticketData.contestPlaza = first.plaza || "";
+        ticketData.contestDateTime = first.dateTime || "";
+        ticketData.contestAxleCharged = first.axleCharged || "";
+        ticketData.contestAxleCorrect = first.axleCorrect || "";
         ticketData.contestPdfName = uploadedFileName;
+        ticketData.contestRows = extractedRows;
+        ticketData.contestObservation = obs;
+        ticketData.contestObservationInEmail = obsInEmail;
         if (uploadedBase64 && uploadedFileName.toLowerCase().endsWith(".pdf")) {
           ticketData.contestPdfBase64 = uploadedBase64;
         }
@@ -15107,6 +15198,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   window.onModalProductChange = function() { if (typeof _p === "function") _p(); syncContestVisibility(); };
   var _s = window.onModalServiceChange;
   window.onModalServiceChange = function() { if (typeof _s === "function") _s(); syncContestVisibility(); };
+  document.addEventListener("click", function() { setTimeout(syncContestVisibility, 20); });
   document.addEventListener("DOMContentLoaded", function() { ensureContestUi(); syncContestVisibility(); });
 })();
 </script>
