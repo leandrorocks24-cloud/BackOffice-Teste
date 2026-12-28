@@ -15679,5 +15679,61 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
+
+<script id="v93ApprovalSyncPatch">
+(function() {
+  function parseBoolFlag(v) {
+    return v === true || String(v || "").trim().toLowerCase() === "true";
+  }
+
+  function resolveStatusV93(ticket) {
+    if (!ticket) return "Em andamento";
+    if (ticket.status === "Concluído") return "Concluído";
+    if (parseBoolFlag(ticket.exemptionDone) || /isen[cç][aã]o\s*realizad/i.test(String(ticket.description || ""))) {
+      return "Isenção realizada";
+    }
+    if (parseBoolFlag(ticket.exemptionApproved) || /aprovado,\s*de\s*acordo|aprovada\/no\s*financeiro/i.test(String(ticket.description || ""))) {
+      return "Aprovada/No financeiro";
+    }
+    if (ticket.emailReplyStatus) return String(ticket.emailReplyStatus).trim();
+    return String(ticket.status || "Em andamento").trim();
+  }
+
+  function applyV93Drawer() {
+    var t = window.activeSelectedTicket || null;
+    if (!t) return;
+    var btn = document.getElementById("btnDrawerTabResumo");
+    if (btn) btn.textContent = resolveStatusV93(t);
+    var descEl = document.getElementById("drawerDescVal");
+    if (descEl && t.description) descEl.innerText = String(t.description);
+  }
+
+  var origMap = window.mapSheetRowToTicket;
+  if (typeof origMap === "function") {
+    window.mapSheetRowToTicket = function(row) {
+      var ticket = origMap.apply(this, arguments);
+      ticket.exemptionApproved = parseBoolFlag(row.exemptionApproved || row["exemptionApproved"] || row["Aprovado"]);
+      ticket.exemptionDone = parseBoolFlag(row.exemptionDone || row["exemptionDone"] || row["Isenção realizada"]);
+      ticket.emailReplyStatus = String(row.emailReplyStatus || "").trim();
+      var resolved = resolveStatusV93(ticket);
+      if (resolved === "Isenção realizada" || resolved === "Aprovada/No financeiro") {
+        ticket.emailReplyStatus = resolved;
+      }
+      return ticket;
+    };
+  }
+
+  var origOpen = window.openDrawer;
+  if (typeof origOpen === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      var res = origOpen.apply(this, arguments);
+      applyV93Drawer();
+      setTimeout(applyV93Drawer, 0);
+      return res;
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
