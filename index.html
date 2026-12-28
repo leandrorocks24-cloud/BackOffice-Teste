@@ -8808,7 +8808,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var productBadgeHtml = '<span class="badge-product card-prod-pill ' + prodMeta.badgeClass + '">' + escapeHtml(prodMeta.label) + '</span>';
           
           card.innerHTML =
-            '<div class="card-readable-head">' + riskPill + '<div class="card-client-title" title="' + escapeHtml(t.client) + '">' + escapeHtml(t.client || 'Sem cliente') + '</div><span class="card-agent-pill">' + escapeHtml(t.operator || '') + '</span></div>' +
+            '<div class="card-readable-head">' + riskPill + '<div class="card-client-title" title="' + escapeHtml(t.client) + '">' + escapeHtml(t.client || 'Sem cliente') + '</div>' + (function(){
+              var stLbl = t.emailReplyStatus || (String(t.approvalStatus||'').toUpperCase()==='WAITING_APPROVAL' ? 'Aguardando aprovação' : (String(t.approvalStatus||'').toUpperCase()==='APPROVED' ? 'Aprovada/No financeiro' : ''));
+              return stLbl ? '<span class="card-third-badge" style="margin-right:4px;">' + escapeHtml(stLbl) + '</span>' : '';
+            })() + '<span class="card-agent-pill">' + escapeHtml(t.operator || '') + '</span></div>' +
             '<div class="card-readable-service"><span class="card-service-primary">' + escapeHtml(getDisplaySolicitation(t)) + '</span><div class="card-service-meta">' + subPartnerHtml + productBadgeHtml + '</div></div>' +
             '<div class="card-metrics-grid">' +
               '<div class="card-metric"><span class="card-metric-label">Aberto em</span><strong class="card-metric-value">' + escapeHtml(openedAt || 'Não informada') + '</strong></div>' +
@@ -15846,6 +15849,25 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 </script>
 
 
+<script id="v103CardSyncPatch">
+(function() {
+  var origMap = window.mapSheetRowToTicket;
+  if (typeof origMap === "function") {
+    window.mapSheetRowToTicket = function(row) {
+      var t = origMap.apply(this, arguments);
+      if (t && row) {
+        t.approvalStatus = String(row.approvalStatus || "").trim();
+        t.emailReplyStatus = String(row.emailReplyStatus || "").trim();
+        t.exemptionApproved = String(row.exemptionApproved || "").trim();
+        t.exemptionDone = String(row.exemptionDone || "").trim();
+        t.financeThreadId = String(row.financeThreadId || "").trim();
+        t.ipProtocol = String(row.ipProtocol || t.ipProtocol || "").trim();
+      }
+      return t;
+    };
+  }
+})();
+</script>
 <script id="v102CardSyncPatch">
 (function() {
   function syncRecordState(t) {
