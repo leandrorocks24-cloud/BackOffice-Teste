@@ -15893,5 +15893,86 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
+
+<script id="v104DrawerAndHistoryFix">
+(function() {
+  function deriveStatusLabel(t) {
+    if (!t) return "";
+    if (String(t.status || "").toLowerCase() === "concluído") return "Concluído";
+    var desc = String(t.description || "");
+    if (String(t.exemptionDone || "").toLowerCase() === "true" || /isen[cç][aã]o\s*realizad/i.test(desc)) {
+      return "Isenção realizada";
+    }
+    if (String(t.exemptionApproved || "").toLowerCase() === "true" || /isen[cç][aã]o\s*aprovad|aprovad[ao],\s*de\s*acordo/i.test(desc)) {
+      return "Aprovada/No financeiro";
+    }
+    if (String(t.approvalStatus || "").toUpperCase() === "WAITING_APPROVAL" || String(t.financeSentAt || "").trim()) {
+      return "Aguardando aprovação";
+    }
+    return String(t.emailReplyStatus || "").trim();
+  }
+
+  function dedupeDescriptionLines(rawDesc) {
+    var s = String(rawDesc || "").trim();
+    if (!s) return s;
+    var blocks = s.split(/\n\s*\n/);
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i].trim();
+      if (!b) continue;
+      var norm = b.replace(/^\[[^\]]+\]\s*/, "").replace(/\s+/g, " ").toLowerCase();
+      var isClientReturn = /retorno\s*(ao\s*)?cliente|atualiza[cç][aã]o\s*enviada/i.test(norm);
+      var key = isClientReturn ? "RET_CLIENTE:" + norm.slice(0, 60) : norm;
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push(b);
+    }
+    return out.join("\n\n");
+  }
+
+  var origOpenDrawer = window.openDrawer;
+  if (typeof origOpenDrawer === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      if (ticket && ticket.description) {
+        ticket.description = dedupeDescriptionLines(ticket.description);
+      }
+      var res = origOpenDrawer.apply(this, arguments);
+      var cur = window.activeSelectedTicket || ticket;
+      var lbl = deriveStatusLabel(cur);
+      var titleEl = document.getElementById("drawerClientTitle");
+      if (titleEl && titleEl.parentNode && lbl) {
+        var chip = document.getElementById("v104DrawerStatusChip");
+        if (!chip) {
+          chip = document.createElement("span");
+          chip.id = "v104DrawerStatusChip";
+          chip.className = "card-third-badge";
+          titleEl.parentNode.appendChild(chip);
+        }
+        chip.textContent = lbl;
+        if (/aprovad/i.test(lbl)) {
+          chip.style.borderColor = "#A855F7";
+          chip.style.color = "#E9D5FF";
+          chip.style.background = "rgba(168,85,247,0.18)";
+        } else if (/aguardando/i.test(lbl)) {
+          chip.style.borderColor = "#F59E0B";
+          chip.style.color = "#FDE68A";
+          chip.style.background = "rgba(245,158,11,0.16)";
+        } else {
+          chip.style.borderColor = "#14C759";
+          chip.style.color = "#BBF7D0";
+          chip.style.background = "rgba(20,199,89,0.16)";
+        }
+      }
+      var descEl = document.getElementById("drawerDescVal");
+      if (descEl && cur && cur.description) {
+        descEl.textContent = dedupeDescriptionLines(cur.description);
+      }
+      return res;
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
