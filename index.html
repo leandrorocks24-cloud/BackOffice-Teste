@@ -15845,5 +15845,31 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
+
+<script id="v102CardSyncPatch">
+(function() {
+  function syncRecordState(t) {
+    if (!t) return t;
+    var st = String(t.status || "").trim();
+    var desc = String(t.description || "");
+    if (String(t.exemptionDone || "").toLowerCase() === "true" || /isen[cç][aã]o\s*realizad/i.test(desc)) {
+      if (st !== "Concluído") t.emailReplyStatus = "Isenção realizada";
+    } else if (String(t.exemptionApproved || "").toLowerCase() === "true" || /aprovad[ao],\s*de\s*acordo/i.test(desc)) {
+      if (st !== "Concluído") t.emailReplyStatus = "Aprovada/No financeiro";
+    }
+    return t;
+  }
+  var origRender = window.renderAll;
+  if (typeof origRender === "function") {
+    window.renderAll = function() {
+      if (Array.isArray(window.allTickets)) {
+        window.allTickets.forEach(syncRecordState);
+      }
+      return origRender.apply(this, arguments);
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
