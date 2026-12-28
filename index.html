@@ -8808,10 +8808,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var productBadgeHtml = '<span class="badge-product card-prod-pill ' + prodMeta.badgeClass + '">' + escapeHtml(prodMeta.label) + '</span>';
           
           card.innerHTML =
-            '<div class="card-readable-head">' + riskPill + '<div class="card-client-title" title="' + escapeHtml(t.client) + '">' + escapeHtml(t.client || 'Sem cliente') + '</div>' + (function(){
-              var stLbl = t.emailReplyStatus || (String(t.approvalStatus||'').toUpperCase()==='WAITING_APPROVAL' ? 'Aguardando aprovação' : (String(t.approvalStatus||'').toUpperCase()==='APPROVED' ? 'Aprovada/No financeiro' : ''));
-              return stLbl ? '<span class="card-third-badge" style="margin-right:4px;">' + escapeHtml(stLbl) + '</span>' : '';
-            })() + '<span class="card-agent-pill">' + escapeHtml(t.operator || '') + '</span></div>' +
+            '<div class="card-readable-head">' + riskPill + '<div class="card-client-title" title="' + escapeHtml(t.client) + '">' + escapeHtml(t.client || 'Sem cliente') + '</div>' + '<span class="card-agent-pill">' + escapeHtml(t.operator || '') + '</span></div>' +
             '<div class="card-readable-service"><span class="card-service-primary">' + escapeHtml(getDisplaySolicitation(t)) + '</span><div class="card-service-meta">' + subPartnerHtml + productBadgeHtml + '</div></div>' +
             '<div class="card-metrics-grid">' +
               '<div class="card-metric"><span class="card-metric-label">Aberto em</span><strong class="card-metric-value">' + escapeHtml(openedAt || 'Não informada') + '</strong></div>' +
@@ -15970,6 +15967,111 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       }
       return res;
     };
+  }
+})();
+</script>
+
+
+<script id="v105ApprovalAndCardDedupFix">
+(function() {
+  function hasFabioApprovalInDesc(desc) {
+    return /aprovad[oa],\s*de\s*acordo|isen[cç][aã]o\s*aprovad|f[aá]bio\s*oliveira.*aprov/i.test(String(desc || ""));
+  }
+
+  function resolveApprovalBadge(t) {
+    if (!t) return "";
+    if (String(t.status || "").toLowerCase() === "concluído") return "Concluído";
+    var desc = String(t.description || "");
+    if (String(t.exemptionDone || "").toLowerCase() === "true" || /isen[cç][aã]o\s*realizad/i.test(desc)) {
+      return "Isenção realizada";
+    }
+    if (String(t.exemptionApproved || "").toLowerCase() === "true" || String(t.approvalStatus || "").toUpperCase() === "APPROVED" || hasFabioApprovalInDesc(desc)) {
+      return "Aprovada/No financeiro";
+    }
+    if (String(t.approvalStatus || "").toUpperCase() === "WAITING_APPROVAL" || String(t.financeSentAt || "").trim()) {
+      return "Aguardando aprovação";
+    }
+    return String(t.emailReplyStatus || "").trim();
+  }
+
+  // Hide duplicate top badge on queue cards while keeping bottom status strip
+  var styleEl = document.createElement("style");
+  styleEl.id = "v105HideDupCardBadge";
+  styleEl.textContent = ".card-readable-head .card-third-badge { display: none !important; }";
+  if (!document.getElementById("v105HideDupCardBadge")) {
+    document.head.appendChild(styleEl);
+  }
+
+  var origOpenDrawer = window.openDrawer;
+  if (typeof origOpenDrawer === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      var res = origOpenDrawer.apply(this, arguments);
+      var cur = window.activeSelectedTicket || ticket;
+      if (!cur) return res;
+
+      var lbl = resolveApprovalBadge(cur);
+      var chip = document.getElementById("v104DrawerStatusChip");
+      if (chip && lbl) {
+        chip.textContent = lbl;
+      }
+
+      // Also update the green/status bar ("Em andamento" -> status atual) if present
+      var statusBar = document.querySelector("#drawerOverlay .drawer-status-banner, #drawerOverlay [data-status-banner], #btnDrawerTabResumo");
+      if (statusBar && lbl && statusBar.id === "btnDrawerTabResumo") {
+        statusBar.textContent = lbl;
+      }
+
+      // Ensure Fabio approval line appears in drawerDescVal if approvalStatus is APPROVED
+      var descEl = document.getElementById("drawerDescVal");
+      if (descEl && (String(cur.approvalStatus || "").toUpperCase() === "APPROVED" || String(cur.exemptionApproved || "").toLowerCase() === "true")) {
+        var txt = descEl.textContent || "";
+        if (!hasFabioApprovalInDesc(txt)) {
+          var stamp = (cur.approvedAt ? cur.approvedAt : "Aprovação registrada") + " - Fábio Oliveira: Isenção aprovada (De acordo).";
+          descEl.textContent = txt ? (stamp + "\n\n" + txt) : stamp;
+        }
+      }
+      return res;
+    };
+  }
+})();
+</script>
+
+
+<script id="v106CardStatusAndHistorySync">
+(function() {
+  var st = document.getElementById("v106Style");
+  if (!st) {
+    st = document.createElement("style");
+    st.id = "v106Style";
+    st.textContent = ".card-readable-head .card-third-badge { display: none !important; }";
+    document.head.appendChild(st);
+  }
+  function hasApprovalLog(text) {
+    return /aprovad[oa],\s*de\s*acordo|isen[cç][aã]o\s*aprovad|f[aá]bio\s*oliveira.*aprov/i.test(String(text || ""));
+  }
+  var prevOpenDrawer = window.openDrawer;
+  if (typeof prevOpenDrawer === "function" && !prevOpenDrawer._v106Wrapped) {
+    var wrapped = function(ticket, keepViewMode) {
+      var res = prevOpenDrawer.apply(this, arguments);
+      var cur = window.activeSelectedTicket || ticket;
+      if (!cur) return res;
+      var isDone = String(cur.status || "").toLowerCase() === "concluído";
+      var isApproved = String(cur.approvalStatus || "").toUpperCase() === "APPROVED" || String(cur.exemptionApproved || "").toLowerCase() === "true";
+      var isWaiting = String(cur.approvalStatus || "").toUpperCase() === "WAITING_APPROVAL" || !!String(cur.financeSentAt || "").trim();
+      var label = isDone ? "Concluído" : (isApproved ? "Aprovada/No financeiro" : (isWaiting ? "Aguardando aprovação" : (cur.emailReplyStatus || "")));
+      var tabBtn = document.getElementById("btnDrawerTabResumo");
+      if (tabBtn && label) tabBtn.textContent = label;
+      var chip = document.getElementById("v104DrawerStatusChip");
+      if (chip && label) chip.textContent = label;
+      var descEl = document.getElementById("drawerDescVal");
+      if (descEl && isApproved && !hasApprovalLog(descEl.textContent || "")) {
+        var line = (cur.approvedAt ? cur.approvedAt : "Aprovação registrada") + " - Fábio Oliveira: Isenção aprovada (De acordo).";
+        descEl.textContent = descEl.textContent ? (line + "\n\n" + descEl.textContent) : line;
+      }
+      return res;
+    };
+    wrapped._v106Wrapped = true;
+    window.openDrawer = wrapped;
   }
 })();
 </script>
