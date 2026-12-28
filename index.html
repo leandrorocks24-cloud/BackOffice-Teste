@@ -16076,5 +16076,110 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
+
+<script id="v107HistoryAndChatFix">
+(function() {
+  function parseHistoryEntries(desc) {
+    var raw = String(desc || "").replace(/\r\n/g, "\n").trim();
+    if (!raw) return [];
+    var parts = raw.split(/\n\s*\n+/);
+    return parts.map(function(p) {
+      var txt = p.trim();
+      var m = txt.match(/^\[([^\]]+)\]\s*:\s*([\s\S]*)$/);
+      if (m) {
+        var meta = m[1].trim();
+        var body = m[2].trim();
+        var dashIdx = meta.indexOf(" - ");
+        var time = dashIdx > -1 ? meta.slice(0, dashIdx).trim() : meta;
+        var author = dashIdx > -1 ? meta.slice(dashIdx + 3).trim() : "Sistema";
+        return { time: time, author: author, text: body, raw: txt };
+      }
+      return { time: "", author: "Registro", text: txt, raw: txt };
+    });
+  }
+
+  function renderDrawerHistoryFeed(ticket) {
+    var pane = document.getElementById("drawerTabPaneResumo");
+    if (!pane || !ticket) return;
+    var desc = String(ticket.description || "");
+    var entries = parseHistoryEntries(desc);
+
+    var box = document.getElementById("v107HistoryFeedBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "v107HistoryFeedBox";
+      box.className = "v66-chat-card";
+      box.style.marginTop = "10px";
+      pane.appendChild(box);
+    }
+
+    var headHtml = '<div class="v66-chat-head"><strong>Histórico & Conversa do Card</strong><span class="v66-chat-count">' + entries.length + ' registro(s)</span></div>';
+    if (!entries.length) {
+      box.innerHTML = headHtml + '<div class="v66-chat-text" style="opacity:.75;">Nenhuma conversa ou registro lançado ainda.</div>';
+      return;
+    }
+
+    var itemsHtml = entries.map(function(e) {
+      var isApproval = /aprovad[oa]|de acordo|isen[cç][aã]o\s*(aplicad|realizad)|encaminhado ao financeiro/i.test(e.raw);
+      var bubbleClass = "v66-chat-bubble" + (isApproval ? " is-success" : "");
+      var safeAuthor = (e.author || "Registro").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      var safeTime = (e.time || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      var safeText = (e.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return (
+        '<div class="v66-chat-row">' +
+          '<div class="v66-chat-avatar" style="background:rgba(20,199,89,.16);color:#14C759;">' + safeAuthor.charAt(0).toUpperCase() + '</div>' +
+          '<div class="' + bubbleClass + '">' +
+            '<div class="v66-chat-top">' +
+              '<span class="v66-chat-author"><span class="v66-chat-dot" style="background:#14C759;"></span>' + safeAuthor + '</span>' +
+              '<span class="v66-chat-time">' + safeTime + '</span>' +
+            '</div>' +
+            '<div class="v66-chat-text">' + safeText + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    box.innerHTML = headHtml + '<div class="v66-chat-feed">' + itemsHtml + '</div>';
+  }
+
+  var prevOpenDrawer = window.openDrawer;
+  if (typeof prevOpenDrawer === "function" && !prevOpenDrawer._v107Wrapped) {
+    var wrapped = function(ticket, keepViewMode) {
+      var res = prevOpenDrawer.apply(this, arguments);
+      var cur = window.activeSelectedTicket || ticket;
+      if (cur) {
+        renderDrawerHistoryFeed(cur);
+      }
+      return res;
+    };
+    wrapped._v107Wrapped = true;
+    window.openDrawer = wrapped;
+  }
+})();
+</script>
+
+
+<script id="v108HistoryAutoRefresh">
+(function() {
+  var origSync = window.syncFromGoogleSheets;
+  if (typeof origSync === "function" && !origSync._v108Wrapped) {
+    window.syncFromGoogleSheets = function(isManualClick) {
+      var res = origSync.apply(this, arguments);
+      setTimeout(function() {
+        if (window.activeSelectedTicket && typeof window.openDrawer === "function") {
+          var editForm = document.getElementById("drawerEditForm");
+          if (!editForm || editForm.style.display !== "flex") {
+            var cur = (window.allTickets || []).find(function(x) { return String(x.id) === String(window.activeSelectedTicket.id); });
+            if (cur) window.openDrawer(cur, true);
+          }
+        }
+      }, 1200);
+      return res;
+    };
+    window.syncFromGoogleSheets._v108Wrapped = true;
+  }
+})();
+</script>
+
 </body>
 </html>
