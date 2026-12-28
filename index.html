@@ -5550,30 +5550,23 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
 
 <style id="v85CleanDarkSingleDesign">
 :root {
-  --tp-green: #14C759;
-  --tp-green-hover: #10B04E;
-  --tp-green-subtle: rgba(20, 199, 89, 0.12);
-  --tp-green-border: rgba(20, 199, 89, 0.35);
-  --bg-base: #121519;
-  --bg-topbar: #161A1F;
-  --bg-sidebar: #161A1F;
-  --bg-surface: #1A1F26;
-  --bg-card: #212832;
-  --bg-card-hover: #27303D;
-  --bg-input: #14181E;
-  --border-subtle: #2C3542;
-  --border-strong: #3B4758;
-  --text-main: #F3F5F8;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --status-danger: #EF4444;
-  --status-warn: #E5A000;
+  --tv-bg: #101820;
+  --tv-card: #162029;
+  --tv-list: #1d2933;
+  --tv-border: #26333f;
+  --tv-text: #E9EAEF;
+  --tv-muted: #8C97A3;
+  --tv-green: #23D23C;
+  --tv-warn: #F2C811;
+  --tv-danger: #FF5A5F;
 }
 
 body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  background: var(--bg-base) !important;
-  color: var(--text-main) !important;
+  font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--tv-bg) !important;
+  color: var(--tv-text) !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
 }
 
 .tv-topo-footer-pill,
@@ -5586,20 +5579,106 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
   display: none !important;
 }
 
-.app-sidebar { background: var(--bg-sidebar) !important; border-right: 1px solid var(--border-subtle) !important; }
-.topbar { background: var(--bg-topbar) !important; border-bottom: 1px solid var(--border-subtle) !important; box-shadow: none !important; }
-.main-wrapper { background: var(--bg-base) !important; }
+.app-sidebar {
+  background: var(--tv-card) !important;
+  border-right: 1px solid var(--tv-border) !important;
+}
+.topbar {
+  background: var(--tv-bg) !important;
+  border-bottom: 1px solid var(--tv-border) !important;
+  box-shadow: none !important;
+}
+.main-wrapper {
+  background: var(--tv-bg) !important;
+  padding: 20px 24px 36px !important;
+}
 
-.filter-panel, .records-filter-bar, .bi-filter-bar-premium,
-.product-column, .table-card, .bi-section, .bi-product-card,
-.kpi-box, .drawer-content, .modal-card {
-  background: var(--bg-surface) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 10px !important;
+/* Unificado: bordas arredondadas equilibradas (18px-24px), sem excesso de padding */
+.filter-panel,
+.records-filter-bar,
+.bi-filter-bar-premium,
+.product-column,
+.table-card,
+.bi-section,
+.bi-product-card,
+.drawer-content,
+.modal-card {
+  background: var(--tv-card) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 20px !important;
+  padding: 18px 20px !important;
   box-shadow: none !important;
 }
 
-/* Remove colored left stripe on cards */
+.kpi-box {
+  background: var(--tv-card) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 20px !important;
+  padding: 18px 22px !important;
+  min-height: 112px !important;
+  box-shadow: none !important;
+}
+.kpi-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--tv-muted) !important;
+  text-transform: none !important;
+}
+.kpi-title::before {
+  content: "" !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  background: var(--tv-green) !important;
+  flex-shrink: 0;
+}
+#kpiOverdueBox .kpi-title::before { background: var(--tv-danger) !important; }
+#kpiDueTodayBox .kpi-title::before { background: var(--tv-warn) !important; }
+.kpi-value {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 46px !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+}
+
+.product-column-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  color: var(--tv-text) !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--tv-border) !important;
+  padding: 0 0 12px 0 !important;
+}
+.product-column-head::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 30px !important;
+  height: 5px !important;
+  border-radius: 6px !important;
+  background: var(--tv-green) !important;
+  flex-shrink: 0;
+}
+.product-column-head .col-count-badge {
+  position: static !important;
+  transform: none !important;
+  margin-left: auto !important;
+  background: var(--tv-list) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  padding: 2px 10px !important;
+  color: var(--tv-muted) !important;
+}
+
+/* Cards: sem listra lateral colorida, superfície #1d2933 e borda #26333f */
 .progress-card.card-readable,
 .progress-card.prod-pedagio,
 .progress-card.prod-abastecimento,
@@ -5607,30 +5686,60 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
 .progress-card.card-readable.is-status-ok,
 .progress-card.card-readable.is-status-warn,
 .progress-card.card-readable.is-status-alert {
-  background: var(--bg-card) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-left: 1px solid var(--border-subtle) !important;
-  border-radius: 8px !important;
+  background: var(--tv-list) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-left: 1px solid var(--tv-border) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+}
+
+.card-metric,
+.card-official-strip,
+.card-no-official-note {
+  background: var(--tv-card) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 10px !important;
+}
+
+.input-compact,
+.field-input,
+.field-select,
+.field-textarea,
+.edit-input,
+.edit-select,
+.edit-textarea {
+  background: var(--tv-list) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 12px !important;
+  color: var(--tv-text) !important;
+}
+
+.topbar-new-demand-btn,
+.btn-action.primary {
+  background: var(--tv-green) !important;
+  color: #09130c !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
 }
 
 .v85-dropzone {
-  border: 1.5px dashed var(--border-strong);
-  border-radius: 8px;
-  background: var(--bg-input);
+  border: 1.5px dashed var(--tv-border);
+  border-radius: 12px;
+  background: var(--tv-list);
   padding: 14px;
   text-align: center;
   cursor: pointer;
 }
-.v85-dropzone.is-dragover { border-color: var(--tp-green); background: var(--tp-green-subtle); }
+.v85-dropzone.is-dragover { border-color: var(--tv-green); background: rgba(35, 210, 60, 0.12); }
 .v85-plate-row {
   display: grid;
   grid-template-columns: 1fr 140px;
   gap: 8px;
   align-items: center;
   padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--tv-card);
+  border: 1px solid var(--tv-border);
 }
 </style>
 </head>
@@ -5676,7 +5785,7 @@ body, body.tv-design-active, body.theme-light, body.theme-light.tv-design-active
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V76-TV</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V86-UNIFIED</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
