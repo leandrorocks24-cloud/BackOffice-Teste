@@ -495,12 +495,7 @@ select option {
   color: var(--text-main);
 }
 
-input[type="date"], input[type="datetime-local"], input[type="month"] {
-  color-scheme: light;
-  background-color: #FFFFFF;
-  color: #0F172A;
-  border-color: #CBD5E1;
-}
+input[type="date"], input[type="datetime-local"], input[type="month"] { color-scheme: dark; background-color: #1d2933; color: #E9EAEF; border: 2px solid #26333f; border-radius: 14px; }
 
 /* ==========================================================================
    CONTAINER PRINCIPAL & FILTROS DA FILA
@@ -5440,8 +5435,430 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
 .drawer-body, .modal-form { background: var(--tv-bg) !important; }
 .v66-chat-bubble { background: var(--tv-list) !important; border: 2px solid var(--tv-border) !important; border-radius: 16px !important; }
 .v66-chat-bubble.is-success { background: rgba(35, 210, 60, 0.16) !important; border-color: rgba(35, 210, 60, 0.45) !important; }
+
+/* ==========================================================================
+   V75-TV: REFINAMENTO VISUAL GLOBAL + ALERTA REAL DE NOTIFICAÇÕES
+   ========================================================================== */
+:root {
+  --tv-bg: #101820;
+  --tv-card: #162029;
+  --tv-list: #1d2933;
+  --tv-border: #26333f;
+  --tv-text: #E9EAEF;
+  --tv-muted: #8C97A3;
+  --tv-green: #23D23C;
+  --tv-warn: #F2C811;
+  --tv-danger: #FF5A5F;
+}
+
+/* Barra de filtros sem caixa cinza/escura extra por cima do card */
+.filter-panel,
+.records-filter-bar,
+.bi-filter-bar-premium {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: 16px 22px !important;
+  box-shadow: none !important;
+}
+.filter-panel > *,
+.filter-primary-row,
+.filter-primary-controls {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Colunas da Fila: borda neutra #26333f (sem borda verde vazando de cards) */
+.product-column {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-top: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: 22px 24px !important;
+}
+
+/* Cards de demanda: borda base #26333f; verde apenas em OK/concluído, amarelo em andamento, vermelho em alerta */
+.progress-card.card-readable,
+.progress-card.prod-pedagio,
+.progress-card.prod-abastecimento,
+.progress-card.prod-manutencao {
+  background: var(--tv-list) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-left: 4px solid var(--tv-border) !important;
+  border-radius: 18px !important;
+  padding: 16px 18px !important;
+}
+.progress-card.card-readable.is-status-ok {
+  border-left-color: var(--tv-green) !important;
+}
+.progress-card.card-readable.is-status-warn {
+  border-left-color: var(--tv-warn) !important;
+}
+.progress-card.card-readable.has-alert-state,
+.progress-card.card-readable.is-status-alert {
+  border-color: var(--tv-danger) !important;
+  border-left-color: var(--tv-danger) !important;
+  background: linear-gradient(180deg, rgba(255, 90, 95, 0.18) 0%, #162029 100%) !important;
+}
+
+/* Modal Nova Demanda: remove fundo/borda extra no formulário e alinha stepper ao design */
+.modal-card {
+  background: var(--tv-card) !important;
+  border: 2px solid var(--tv-border) !important;
+  border-radius: 28px !important;
+  padding: 0 !important;
+}
+.modal-head {
+  background: var(--tv-card) !important;
+  border-bottom: 1px solid var(--tv-border) !important;
+  padding: 18px 24px !important;
+}
+.modal-form {
+  background: var(--tv-card) !important;
+  padding: 20px 24px !important;
+}
+.v59-stepper {
+  background: var(--tv-list) !important;
+  border: 1.5px solid var(--tv-border) !important;
+  border-radius: 16px !important;
+  padding: 10px 14px !important;
+}
+.v59-step-indicator.active .v59-step-dot {
+  background: var(--tv-green) !important;
+  color: #0b1410 !important;
+  border-color: var(--tv-green) !important;
+}
+
+/* Botão de notificação com destaque real quando há novos retornos/finalizações */
+.v64-notif-btn.has-new-alerts {
+  border-color: var(--tv-green) !important;
+  background: rgba(35, 210, 60, 0.14) !important;
+  box-shadow: 0 0 0 2px rgba(35, 210, 60, 0.22) !important;
+}
+@keyframes v75BellPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.v64-notif-badge.is-new-alert {
+  background: var(--tv-green) !important;
+  color: #06130b !important;
+  animation: v75BellPulse 1.4s ease-in-out infinite;
+}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style id="v76TvOverride">
+/* ==========================================================================
+   V76-TV: CONSOLIDAÇÃO TOTAL DO DESIGN SYSTEM (SEM VAZAMENTOS)
+   ========================================================================== */
+:root {
+  --tv-bg: #101820;
+  --tv-card: #162029;
+  --tv-list: #1d2933;
+  --tv-border: #26333f;
+  --tv-text: #E9EAEF;
+  --tv-muted: #8C97A3;
+  --tv-green: #23D23C;
+  --tv-warn: #F2C811;
+  --tv-danger: #FF5A5F;
+
+  --tp-green: #23D23C;
+  --tp-green-hover: #1eb834;
+  --tp-green-subtle: rgba(35, 210, 60, 0.14);
+  --tp-green-border: rgba(35, 210, 60, 0.42);
+  --bg-base: #101820;
+  --bg-topbar: #101820;
+  --bg-sidebar: #162029;
+  --bg-surface: #162029;
+  --bg-card: #162029;
+  --bg-card-hover: #1d2933;
+  --bg-row-alt: #1d2933;
+  --bg-input: #1d2933;
+  --border-subtle: #26333f;
+  --border-strong: #26333f;
+  --border-focus: #23D23C;
+  --text-main: #E9EAEF;
+  --text-secondary: #E9EAEF;
+  --text-muted: #8C97A3;
+  --text-subtle: #8C97A3;
+  --status-danger: #FF5A5F;
+  --status-danger-subtle: rgba(255, 90, 95, 0.15);
+  --status-danger-border: rgba(255, 90, 95, 0.45);
+  --status-warn: #F2C811;
+  --status-warn-subtle: rgba(242, 200, 17, 0.15);
+  --status-warn-border: rgba(242, 200, 17, 0.45);
+}
+
+html, body, body.theme-light, body.tv-design-active, body.theme-light.tv-design-active {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background: #101820 !important;
+  color: #E9EAEF !important;
+  font-size: clamp(14px, 0.95vw, 16.5px) !important;
+  line-height: 1.45 !important;
+}
+
+/* Sidebar & Topbar */
+.app-sidebar, body.theme-light .app-sidebar {
+  background: #162029 !important;
+  border-right: 2px solid #26333f !important;
+  color: #E9EAEF !important;
+}
+.topbar, body.theme-light .topbar {
+  background: #101820 !important;
+  border-bottom: 2px solid #26333f !important;
+  color: #E9EAEF !important;
+  box-shadow: none !important;
+}
+.main-wrapper, body.theme-light .main-wrapper {
+  background: #101820 !important;
+  padding: clamp(16px, 1.8vw, 28px) clamp(16px, 2.2vw, 32px) 84px !important;
+}
+
+/* Todos os painéis, cards, colunas, tabelas, gavetas e modais */
+.filter-panel, .records-filter-bar, .bi-filter-bar-premium,
+.product-column, .table-card, .bi-section, .bi-product-card,
+.bi-group-box, .bi-projection-grid > div, .drawer-content, .modal-card,
+.pareceres-box, .audit-box-v44, .customer-message-box, .resumo-obs-card-v61,
+.v64-pipeline-card, .v66-chat-card, .v68-vpo-section-block, .v70-resumo-actions-bar,
+.v59-summary-box, .modal-dispatch-box-v44, .exemption-confirm-box-v52,
+.exemption-finish-card-v60, .v64-notif-dropdown,
+body.theme-light .filter-panel, body.theme-light .records-filter-bar,
+body.theme-light .bi-filter-bar-premium, body.theme-light .product-column,
+body.theme-light .table-card, body.theme-light .bi-section,
+body.theme-light .drawer-content, body.theme-light .modal-card {
+  background: #162029 !important;
+  border: 2px solid #26333f !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+  color: #E9EAEF !important;
+}
+
+/* Limpa wrappers internos que criavam caixas duplas */
+.filter-panel > *, .filter-primary-row, .filter-primary-controls,
+.drawer-header, .modal-head, .drawer-footer-actions-v60, .table-card-header,
+.bi-group-box-head, .v64-notif-head, .v64-notif-tabs,
+body.theme-light .drawer-header, body.theme-light .modal-head,
+body.theme-light .table-card-header {
+  background: transparent !important;
+  border-color: #26333f !important;
+  color: #E9EAEF !important;
+  box-shadow: none !important;
+}
+
+/* KPIs */
+.kpi-box, body.theme-light .kpi-box {
+  background: #162029 !important;
+  border: 2px solid #26333f !important;
+  border-radius: 28px !important;
+  padding: clamp(18px, 2vw, 28px) clamp(20px, 2.2vw, 32px) !important;
+  box-shadow: none !important;
+}
+.kpi-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: clamp(15px, 1.15vw, 19px) !important;
+  font-weight: 600 !important;
+  color: #8C97A3 !important;
+  text-transform: none !important;
+}
+.kpi-title::before {
+  content: "" !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  background: #23D23C !important;
+  flex-shrink: 0;
+}
+#kpiOverdueBox .kpi-title::before { background: #FF5A5F !important; }
+#kpiDueTodayBox .kpi-title::before { background: #F2C811 !important; }
+.kpi-value {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: clamp(36px, 4.4vw, 68px) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1.0 !important;
+}
+.kpi-val-red { color: #FF5A5F !important; }
+.kpi-val-warn-v60 { color: #F2C811 !important; }
+
+/* Títulos e traço verde */
+.bi-eyebrow {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.18em !important;
+  color: #23D23C !important;
+}
+.bi-page-heading h1 {
+  font-size: clamp(26px, 3vw, 44px) !important;
+  font-weight: 800 !important;
+  color: #E9EAEF !important;
+}
+.product-column-head, .bi-section-heading h2, .bi-projection-grid h3, .table-card-header h3 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  font-size: clamp(18px, 1.7vw, 26px) !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #E9EAEF !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #26333f !important;
+  padding: 0 0 14px 0 !important;
+  border-radius: 0 !important;
+}
+.product-column-head::before, .bi-section-heading h2::before, .table-card-header h3::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 44px !important;
+  height: 6px !important;
+  border-radius: 6px !important;
+  background: #23D23C !important;
+  flex-shrink: 0;
+}
+.product-column-head .col-count-badge {
+  position: static !important;
+  transform: none !important;
+  margin-left: auto !important;
+  background: #1d2933 !important;
+  border: 1px solid #26333f !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  padding: 4px 12px !important;
+  color: #8C97A3 !important;
+}
+
+/* Cards de demanda */
+.progress-card.card-readable,
+.progress-card.prod-pedagio,
+.progress-card.prod-abastecimento,
+.progress-card.prod-manutencao {
+  background: #1d2933 !important;
+  border: 2px solid #26333f !important;
+  border-left: 4px solid #26333f !important;
+  border-radius: 18px !important;
+  padding: 16px 18px !important;
+  box-shadow: none !important;
+}
+.progress-card.card-readable.is-status-ok { border-left-color: #23D23C !important; }
+.progress-card.card-readable.is-status-warn { border-left-color: #F2C811 !important; }
+.progress-card.card-readable.has-alert-state,
+.progress-card.card-readable.is-status-alert {
+  border-color: #FF5A5F !important;
+  border-left-color: #FF5A5F !important;
+  background: linear-gradient(180deg, rgba(255, 90, 95, 0.18) 0%, #162029 100%) !important;
+}
+
+/* Pílulas, inputs, selects, botões */
+.card-agent-pill, .badge-product, .card-third-badge, .bi-partner-tag, .bi-type-badge,
+.badge-solicitation, .sla-ref-badge, .v62-approval-pill, .v64-notif-tag {
+  background: #1d2933 !important;
+  border: 1px solid #26333f !important;
+  border-radius: 999px !important;
+  font-size: 14px !important;
+  padding: 3px 12px !important;
+  color: #8C97A3 !important;
+}
+.input-compact, .field-input, .field-select, .field-textarea, .edit-input, .edit-select, .edit-textarea,
+.bi-filter-bar-premium select, .bi-date-filter input, .v66-chat-quickbar input, .operator-pill select,
+body.theme-light .input-compact, body.theme-light .field-input, body.theme-light .field-select, body.theme-light .field-textarea {
+  background: #1d2933 !important;
+  border: 2px solid #26333f !important;
+  border-radius: 14px !important;
+  color: #E9EAEF !important;
+  font-size: 14.5px !important;
+  color-scheme: dark !important;
+}
+.btn-action, .btn-clear-filters, .filter-more-toggle, .sort-toggle-btn, .bi-clear-btn, .btn-copy-clean, .btn-stamp,
+.btn-row-reopen, .btn-row-edit, .btn-row-delete, .v59-stepper, .v64-notif-btn, .sync-status, .operator-pill {
+  background: #1d2933 !important;
+  border: 2px solid #26333f !important;
+  border-radius: 14px !important;
+  color: #E9EAEF !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+.topbar-new-demand-btn, .btn-action.primary {
+  background: #23D23C !important;
+  border: 2px solid #23D23C !important;
+  color: #0b1410 !important;
+  font-weight: 700 !important;
+}
+.v59-step-indicator.active .v59-step-dot {
+  background: #23D23C !important;
+  border-color: #23D23C !important;
+  color: #0b1410 !important;
+}
+
+/* Tabelas, células e bolhas */
+table.dense-table th, .bi-data-table th {
+  background: #162029 !important;
+  color: #8C97A3 !important;
+  font-size: 14.5px !important;
+  border-bottom: 2px solid #26333f !important;
+}
+table.dense-table td, .bi-data-table td,
+body.theme-light table.dense-table td, body.theme-light .bi-data-table td {
+  background: #1d2933 !important;
+  border-bottom: 8px solid #162029 !important;
+  color: #E9EAEF !important;
+  font-size: 15px !important;
+}
+.detail-cell, .contact-mini-card-v44, .card-metric, .card-official-strip, .complementary-text, .v66-chat-bubble, .v64-pstep {
+  background: #1d2933 !important;
+  border: 1.5px solid #26333f !important;
+  border-radius: 16px !important;
+  color: #E9EAEF !important;
+}
+.v66-chat-bubble.is-success {
+  background: rgba(35, 210, 60, 0.16) !important;
+  border-color: rgba(35, 210, 60, 0.48) !important;
+}
+.toast-msg {
+  background: #162029 !important;
+  border: 2px solid #23D23C !important;
+  border-radius: 16px !important;
+  color: #E9EAEF !important;
+  font-size: 14.5px !important;
+}
+.toast-msg.warn {
+  border-color: #F2C811 !important;
+}
+
+/* Contorno SVG 2.5px */
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) path,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) circle,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) rect,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) polyline,
+svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
+  stroke-width: 2.5px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Pílula topográfica no canto inferior direito */
+.tv-topo-footer-pill {
+  display: block !important;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: min(330px, 90vw);
+  height: 56px;
+  background: #162029;
+  border-top-left-radius: 28px;
+  border-top: 2px solid #26333f;
+  border-left: 2px solid #26333f;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 95;
+}
+</style>
+
 </head>
 <body>
 
@@ -5518,7 +5935,7 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V74-TV</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V76-TV</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -6274,7 +6691,7 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
         <h2>✓ Demanda Registrada • Mensagem para o Cliente</h2>
         <button class="btn-icon-close" onclick="closeScriptModalDirect()" title="Fechar (ESC)">✕</button>
       </div>
-      <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:var(--bg-base);">
+      <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:#101820;">
         <div style="font-size:12px; color:var(--text-muted);">
           Copie o texto padronizado abaixo e envie para o cliente antes de encerrar o atendimento na IP:
         </div>
@@ -6294,7 +6711,7 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
         <h2>📨 Retorno ao Cliente</h2>
         <button class="btn-icon-close" onclick="closePartnerReturnModalDirect()" title="Fechar (ESC)">✕</button>
       </div>
-      <form style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:var(--bg-base);" onsubmit="confirmPartnerReturnEmail(event)">
+      <form style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:#101820;" onsubmit="confirmPartnerReturnEmail(event)">
         <div class="edit-grid-2">
           <div>
             <label class="field-label">E-mail do Cliente *</label>
@@ -6335,7 +6752,7 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
         <h2>Finalizar Demanda</h2>
         <button class="btn-icon-close" onclick="closeCompleteModalDirect()" title="Fechar (ESC)">✕</button>
       </div>
-      <form style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:var(--bg-base);" onsubmit="confirmCompleteTicket(event)">
+      <form style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; background:#101820;" onsubmit="confirmCompleteTicket(event)">
         <div class="edit-grid-2">
           <div>
             <label class="field-label">E-mail do Cliente</label>
@@ -10195,7 +10612,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         var helperDiv = document.createElement('div');
         helperDiv.id = 'v45HelperContainer';
         helperDiv.className = 'form-col-full';
-        helperDiv.style.cssText = 'background:var(--bg-input);border:1px dashed var(--border-strong);border-radius:4px;padding:10px 12px;display:none;flex-direction:column;gap:8px;';
+        helperDiv.style.cssText = 'background:#1d2933;border:1px dashed var(--border-strong);border-radius:4px;padding:10px 12px;display:none;flex-direction:column;gap:8px;';
         helperDiv.innerHTML =
           '<div id="v45TagBox" style="display:none;">' +
             '<div style="font-weight:800;color:var(--tp-green);font-size:11px;margin-bottom:6px;">#01 Cobrança fora da TAG • Lote por Placa & Quarentena 7d</div>' +
@@ -14732,6 +15149,153 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   window.addEventListener("resize", applyZoomSafeScale);
   document.addEventListener("DOMContentLoaded", applyZoomSafeScale);
   setTimeout(applyZoomSafeScale, 400);
+})();
+</script>
+
+
+<script id="v75NotificationAlerts">
+(function() {
+  var SEEN_KEY = "truckpag_v75_seen_alerts";
+
+  function getSeenMap() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; }
+    catch(e) { return {}; }
+  }
+  function saveSeenMap(m) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch(e) {}
+  }
+
+  function collectAlerts() {
+    var list = Array.isArray(window.allTickets) ? window.allTickets : [];
+    var seen = getSeenMap();
+    var items = [];
+
+    list.forEach(function(t) {
+      if (!t || !t.id) return;
+      var st = String(t.status || "").toLowerCase();
+      var desc = String(t.description || "");
+      var isDone = st.indexOf("concl") !== -1;
+      var isPartnerReturn = /retorno|parecer|aprovad|liberado|isento|conclu/i.test(desc) && (t.emailSentAt || t.updatedAt);
+      var key = String(t.id) + ":" + (isDone ? "DONE" : (isPartnerReturn ? "RET" : "UPD")) + ":" + String(t.updatedAt || t.endDate || "");
+
+      if (isDone || isPartnerReturn) {
+        items.push({
+          key: key,
+          id: t.id,
+          client: t.client || "Cliente",
+          type: isDone ? "FINALIZADA" : "RETORNO",
+          summary: isDone
+            ? ("Concluída" + (t.durationDays ? " • SLA " + t.durationDays + "d" : ""))
+            : "Novo retorno/atualização registrado",
+          time: t.endDate || t.updatedAt || "",
+          isNew: !seen[key]
+        });
+      }
+    });
+
+    items.sort(function(a, b) {
+      if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
+      return String(b.time).localeCompare(String(a.time));
+    });
+    return items;
+  }
+
+  function updateBellAndList() {
+    var items = collectAlerts();
+    var unseen = items.filter(function(i) { return i.isNew; });
+    var btn = document.getElementById("v64NotifBtn");
+    var badge = document.getElementById("v64NotifBadge");
+    var pulse = document.getElementById("v64NotifPulse");
+    var listEl = document.getElementById("v64NotifList");
+    var subEl = document.getElementById("v64NotifSubSummary");
+
+    if (btn) btn.classList.toggle("has-new-alerts", unseen.length > 0);
+    if (badge) {
+      var count = unseen.length || items.length;
+      badge.style.display = count > 0 ? "inline-flex" : "none";
+      badge.textContent = String(count);
+      badge.classList.toggle("is-new-alert", unseen.length > 0);
+    }
+    if (pulse) pulse.style.display = unseen.length > 0 ? "block" : "none";
+    if (subEl) {
+      subEl.textContent = unseen.length > 0
+        ? (unseen.length + " novo(s) retorno(s)/finalização(ões)")
+        : "Sem alertas novos";
+    }
+
+    if (listEl) {
+      if (!items.length) {
+        listEl.innerHTML = '<div class="v64-notif-empty">Nenhum retorno ou finalização recente.</div>';
+      } else {
+        listEl.innerHTML = items.slice(0, 25).map(function(it) {
+          var cls = it.type === "FINALIZADA" ? "is-autodone" : "is-pending";
+          var tagCls = it.type === "FINALIZADA" ? "ok" : "warn";
+          return '<div class="v70-notif-occurrence ' + cls + '" onclick="window.v75OpenAlertTicket('' + String(it.id).replace(/'/g, "") + '')">' +
+            '<div class="v64-notif-item-top">' +
+              '<span class="v64-notif-client">' + (it.isNew ? "● " : "") + String(it.client).replace(/</g, "&lt;") + '</span>' +
+              '<span class="v64-notif-tag ' + tagCls + '">' + it.type + (it.isNew ? " • NOVO" : "") + '</span>' +
+            '</div>' +
+            '<div class="v64-notif-desc">' + String(it.summary).replace(/</g, "&lt;") + '</div>' +
+            '<div class="v70-notif-meta"><span>ID: ' + String(it.id).replace(/</g, "&lt;") + '</span><span>' + String(it.time).replace(/</g, "&lt;") + '</span></div>' +
+          '</div>';
+        }).join("");
+      }
+    }
+
+    // Marca status visual nos cards da fila
+    document.querySelectorAll("#openColumnsGrid .progress-card").forEach(function(c) {
+      var txt = (c.textContent || "").toLowerCase();
+      c.classList.remove("is-status-ok", "is-status-warn", "is-status-alert", "has-alert-state");
+      if (txt.indexOf("atrasado") !== -1 || txt.indexOf("vence hoje") !== -1) {
+        c.classList.add("is-status-alert", "has-alert-state");
+      } else if (txt.indexOf("retorno") !== -1 || txt.indexOf("prazo") !== -1) {
+        c.classList.add("is-status-warn");
+      } else {
+        c.classList.add("is-status-ok");
+      }
+    });
+  }
+
+  window.v75OpenAlertTicket = function(id) {
+    var t = (window.allTickets || []).find(function(x) { return String(x.id) === String(id); });
+    if (t && typeof window.openDrawer === "function") {
+      window.openDrawer(t);
+    }
+    var dd = document.getElementById("v64NotifDropdown");
+    if (dd) dd.style.display = "none";
+  };
+
+  var _origMarkSeen = window.v68MarkAllAutoDoneSeen;
+  window.v68MarkAllAutoDoneSeen = function() {
+    var seen = getSeenMap();
+    collectAlerts().forEach(function(it) { seen[it.key] = true; });
+    saveSeenMap(seen);
+    if (typeof _origMarkSeen === "function") {
+      try { _origMarkSeen(); } catch(e) {}
+    }
+    updateBellAndList();
+  };
+
+  var _origToggleDd = window.v64ToggleNotifDropdown;
+  window.v64ToggleNotifDropdown = function(ev) {
+    if (typeof _origToggleDd === "function") {
+      _origToggleDd(ev);
+    } else {
+      var dd = document.getElementById("v64NotifDropdown");
+      if (dd) dd.style.display = dd.style.display === "none" ? "flex" : "none";
+    }
+    updateBellAndList();
+  };
+
+  var _origRenderAllV75 = window.renderAll;
+  window.renderAll = function() {
+    if (typeof _origRenderAllV75 === "function") _origRenderAllV75();
+    updateBellAndList();
+  };
+
+  setInterval(updateBellAndList, 15000);
+  document.addEventListener("DOMContentLoaded", updateBellAndList);
+  setTimeout(updateBellAndList, 500);
 })();
 </script>
 
