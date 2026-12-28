@@ -15788,5 +15788,62 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
+
+<script id="v100CardSyncCompletePatch">
+(function() {
+  function parseBool(v) {
+    return v === true || String(v || "").trim().toLowerCase() === "true";
+  }
+
+  function applyEmailState(ticket) {
+    if (!ticket) return ticket;
+    var status = String(ticket.status || "").trim();
+    var desc = String(ticket.description || "");
+    var isDone = parseBool(ticket.exemptionDone) || /isen[cç][aã]o\s*realizad/i.test(desc) || status === "Isenção realizada";
+    var isApproved = parseBool(ticket.exemptionApproved) || /aprovad[ao],\s*de\s*acordo|aprovada\/no\s*financeiro/i.test(desc) || status === "Aprovada/No financeiro";
+
+    if (isDone && status !== "Concluído") {
+      ticket.emailReplyStatus = "Isenção realizada";
+    } else if (isApproved && status !== "Concluído") {
+      ticket.emailReplyStatus = "Aprovada/No financeiro";
+    }
+    return ticket;
+  }
+
+  function paintDrawerState(ticket) {
+    if (!ticket) return;
+    applyEmailState(ticket);
+    var label = ticket.emailReplyStatus || ticket.status || "Em andamento";
+    var btn = document.getElementById("btnDrawerTabResumo");
+    if (btn) btn.textContent = label;
+    var stEl = document.getElementById("drawerStatusVal");
+    if (stEl) stEl.innerText = label;
+    var descEl = document.getElementById("drawerDescVal");
+    if (descEl && ticket.description) descEl.innerText = String(ticket.description);
+  }
+
+  var origMap = window.mapSheetRowToTicket;
+  if (typeof origMap === "function") {
+    window.mapSheetRowToTicket = function(row) {
+      var t = origMap.apply(this, arguments);
+      t.exemptionApproved = parseBool(row.exemptionApproved || row["exemptionApproved"]);
+      t.exemptionDone = parseBool(row.exemptionDone || row["exemptionDone"]);
+      t.emailReplyStatus = String(row.emailReplyStatus || "").trim();
+      return applyEmailState(t);
+    };
+  }
+
+  var origOpen = window.openDrawer;
+  if (typeof origOpen === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      var res = origOpen.apply(this, arguments);
+      paintDrawerState(window.activeSelectedTicket || ticket);
+      setTimeout(function() { paintDrawerState(window.activeSelectedTicket || ticket); }, 0);
+      return res;
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
