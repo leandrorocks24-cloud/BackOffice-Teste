@@ -6378,7 +6378,7 @@ table.dense-table tbody tr:hover td,
 
       <!-- Navegação em 3 Abas Internas -->
       <div class="drawer-tabs-nav-v44" role="tablist">
-        <button type="button" class="drawer-tab-btn-v44 active" id="btnDrawerTabResumo" onclick="switchDrawerTabV44('resumo')">Resumo</button>
+        <button type="button" class="drawer-tab-btn-v44 active" id="btnDrawerTabResumo" onclick="switchDrawerTabV44('resumo')">Em andamento</button>
         <button type="button" class="drawer-tab-btn-v44" id="btnDrawerTabComms" style="display:none;" onclick="switchDrawerTabV44('comms')">Comunicação & E-mail</button>
         
       </div>
@@ -15597,162 +15597,31 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
-<script id="v90EmailReplyAutoSyncAndExemptionButtons">
+<script id="v91DrawerStatusAndEmailButtons">
 (function() {
-  var ALERT_STORAGE_KEY = "truckpag_v90_email_alerts_v1";
-
-  function loadAlerts() {
-    try {
-      var raw = localStorage.getItem(ALERT_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch (e) { return {}; }
-  }
-  function saveAlerts(obj) {
-    try { localStorage.setItem(ALERT_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
-  }
-
-  function getCardDisplayStatusV90(ticket) {
-    if (!ticket) return "Resumo";
+  function getCardCurrentStatusV91(ticket) {
+    if (!ticket) return "Em andamento";
     if (ticket.status === "Concluído") return "Concluído";
-    if (ticket.emailReplyStatus) return ticket.emailReplyStatus;
+    if (ticket.emailReplyStatus) return String(ticket.emailReplyStatus).trim();
     var desc = String(ticket.description || "");
-    if (/retorno solicitado|aguardando retorno/i.test(desc)) return "Aguardando retorno";
-    if (ticket.solicitacao === "Isenção" && (ticket.exemptionApproved || /aprovad/i.test(desc))) {
-      return "Aprovada/No financeiro";
+    if (/retorno solicitado|aguardando retorno/i.test(desc)) return "Retorno cliente";
+    if (ticket.solicitacao === "Isenção") {
+      if (ticket.exemptionDone || /isenc[aã]o\s*realizad/i.test(desc)) return "Isenção realizada";
+      if (ticket.exemptionApproved || /aprovad/i.test(desc)) return "Aprovada/No financeiro";
+      return "Aguardando aprovação";
     }
-    return ticket.status || "Em andamento";
+    return String(ticket.status || "Em andamento").trim();
   }
 
-  function syncResumoBannerStatusV90(ticket) {
+  function removeExemptionBarFromCardV91() {
+    var bar = document.getElementById("v90ExemptionBar");
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+  }
+
+  function syncDrawerStatusTabV91(ticket) {
     var tabBtn = document.getElementById("btnDrawerTabResumo");
     if (!tabBtn) return;
-    var st = getCardDisplayStatusV90(ticket);
-    tabBtn.textContent = st === "Em andamento" ? "Resumo" : ("Resumo • " + st);
-  }
-
-  function appendHistoryNoteV90(ticket, author, tag, text) {
-    if (!ticket) return;
-    var now = new Date();
-    var stamp = "[" + String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") +
-      " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") +
-      " - " + author + " (" + tag + ")]: " + text;
-    var cur = String(ticket.description || "").trim();
-    if (cur.indexOf(text) !== -1) return false;
-    ticket.description = stamp + (cur ? "\n\n" + cur : "");
-    ticket.updatedAt = now.toISOString();
-    return true;
-  }
-
-  function ensureExemptionQuickButtonsV90(ticket) {
-    var pane = document.getElementById("drawerTabPaneResumo");
-    if (!pane) return;
-    var existing = document.getElementById("v90ExemptionBar");
-    if (existing) existing.parentNode.removeChild(existing);
-
-    if (!ticket || ticket.solicitacao !== "Isenção") return;
-
-    var bar = document.createElement("div");
-    bar.id = "v90ExemptionBar";
-    bar.className = "detail-cell full";
-    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-color:var(--ref-green-border);";
-
-    var statusLabel = document.createElement("span");
-    statusLabel.style.cssText = "font-size:11.5px;font-weight:700;color:var(--ref-text-secondary);";
-    statusLabel.textContent = ticket.exemptionDone
-      ? "Isenção realizada • Pronto para finalizar"
-      : (ticket.exemptionApproved ? "Aprovada/No financeiro" : "Aguardando aprovação do gerente");
-
-    var btns = document.createElement("div");
-    btns.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
-
-    var btnApprove = document.createElement("button");
-    btnApprove.type = "button";
-    btnApprove.className = "btn-action";
-    btnApprove.textContent = ticket.exemptionApproved ? "✓ Aprovado / De acordo" : "Aprovar / De acordo";
-    btnApprove.onclick = function() {
-      ticket.exemptionApproved = true;
-      ticket.emailReplyStatus = "Aprovada/No financeiro";
-      appendHistoryNoteV90(ticket, "Gerente", "Aprovação", "Aprovado / De acordo — enviado ao Financeiro.");
-      persistAndRefreshV90(ticket, "Aprovação registrada e status atualizado para Aprovada/No financeiro.");
-    };
-
-    var btnDone = document.createElement("button");
-    btnDone.type = "button";
-    btnDone.className = "btn-action primary";
-    btnDone.textContent = ticket.exemptionDone ? "✓ Isenção realizada" : "Isenção realizada";
-    btnDone.onclick = function() {
-      ticket.exemptionApproved = true;
-      ticket.exemptionDone = true;
-      ticket.emailReplyStatus = "Isenção realizada";
-      appendHistoryNoteV90(ticket, "Financeiro", "Isenção", "Isenção realizada.");
-      persistAndRefreshV90(ticket, "Isenção marcada como realizada.");
-    };
-
-    btns.appendChild(btnApprove);
-    btns.appendChild(btnDone);
-    bar.appendChild(statusLabel);
-    bar.appendChild(btns);
-    pane.insertBefore(bar, pane.firstChild);
-  }
-
-  function persistAndRefreshV90(ticket, toastMsg) {
-    if (Array.isArray(window.allTickets)) {
-      window.allTickets = window.allTickets.map(function(t) { return t.id === ticket.id ? ticket : t; });
-    }
-    if (typeof saveStoredTickets === "function") saveStoredTickets();
-    if (typeof sendMutationToSheet === "function") sendMutationToSheet("update", ticket, false);
-    if (typeof renderAll === "function") renderAll();
-    if (typeof openDrawer === "function") openDrawer(ticket, true);
-    if (toastMsg && typeof showToast === "function") showToast(toastMsg);
-  }
-
-  function applyEmailEventsV90(events) {
-    if (!Array.isArray(events) || !events.length || !Array.isArray(window.allTickets)) return;
-    var alerts = loadAlerts();
-    var anyChange = false;
-
-    events.forEach(function(ev) {
-      if (!ev || !ev.ticketId) return;
-      var tid = String(ev.ticketId).trim().toUpperCase();
-      var key = tid + "|" + String(ev.date || ev.snippet || "").slice(0, 40);
-      if (alerts[key]) return;
-
-      var t = window.allTickets.find(function(x) { return String(x.id || "").toUpperCase() === tid; });
-      if (!t) return;
-
-      alerts[key] = true;
-      var isFinance = ev.kind === "FINANCE_REPLY";
-      var tag = isFinance ? "Retorno Financeiro" : "Resposta Cliente";
-      var msg = (ev.from ? ev.from + ": " : "") + (ev.snippet || "Nova resposta recebida por e-mail.");
-
-      if (appendHistoryNoteV90(t, isFinance ? "Financeiro" : "Cliente", tag, msg)) {
-        if (!isFinance && t.status === "Em andamento") {
-          t.emailReplyStatus = "Aguardando retorno";
-        }
-        t.hasUnreadEmailAlert = true;
-        anyChange = true;
-      }
-    });
-
-    if (anyChange) {
-      saveAlerts(alerts);
-      if (typeof saveStoredTickets === "function") saveStoredTickets();
-      if (typeof renderAll === "function") renderAll();
-      if (typeof showToast === "function") showToast("Nova resposta de e-mail registrada no card!");
-    }
-  }
-
-  function pollEmailRepliesV90() {
-    if (typeof GOOGLE_SCRIPT_URL === "undefined" || !GOOGLE_SCRIPT_URL) return;
-    fetch(GOOGLE_SCRIPT_URL + "?v83Action=poll_replies&t=" + Date.now(), { method: "GET", redirect: "follow" })
-      .then(function(r) { return r.text(); })
-      .then(function(txt) {
-        try {
-          var parsed = JSON.parse(txt);
-          if (parsed && Array.isArray(parsed.events)) applyEmailEventsV90(parsed.events);
-        } catch (e) {}
-      })
-      .catch(function() {});
+    tabBtn.textContent = getCardCurrentStatusV91(ticket);
   }
 
   var _openDrawer = window.openDrawer;
@@ -15762,16 +15631,51 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var latest = (Array.isArray(window.allTickets) && ticket)
         ? (window.allTickets.find(function(x) { return x.id === ticket.id; }) || ticket)
         : ticket;
-      syncResumoBannerStatusV90(latest);
-      ensureExemptionQuickButtonsV90(latest);
+      syncDrawerStatusTabV91(latest);
+      removeExemptionBarFromCardV91();
+      setTimeout(removeExemptionBarFromCardV91, 0);
       return res;
     };
   }
 
-  setInterval(pollEmailRepliesV90, 45000);
-  document.addEventListener("DOMContentLoaded", function() {
-    setTimeout(pollEmailRepliesV90, 2000);
-  });
+  document.addEventListener("DOMContentLoaded", removeExemptionBarFromCardV91);
+})();
+</script>
+
+
+<script id="v92DrawerStatusPatch">
+(function() {
+  function resolveDrawerStatus(ticket) {
+    if (!ticket) return "Em andamento";
+    if (ticket.status === "Concluído") return "Concluído";
+    if (ticket.emailReplyStatus) return String(ticket.emailReplyStatus).trim();
+    var desc = String(ticket.description || "");
+    if (/retorno solicitado|aguardando retorno/i.test(desc)) return "Retorno cliente";
+    if (ticket.solicitacao === "Isenção") {
+      if (ticket.exemptionDone || /isenc[aã]o\s*realizad/i.test(desc)) return "Isenção realizada";
+      if (ticket.exemptionApproved || /aprovad/i.test(desc)) return "Aprovada/No financeiro";
+      return "Aguardando aprovação";
+    }
+    return String(ticket.status || "Em andamento").trim();
+  }
+
+  function applyStatusToDrawer() {
+    var t = window.activeSelectedTicket || null;
+    var btn = document.getElementById("btnDrawerTabResumo");
+    if (btn) btn.textContent = resolveDrawerStatus(t);
+    var bar = document.getElementById("v90ExemptionBar");
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+  }
+
+  var origOpen = window.openDrawer;
+  if (typeof origOpen === "function") {
+    window.openDrawer = function(ticket, keepViewMode) {
+      var out = origOpen.apply(this, arguments);
+      applyStatusToDrawer();
+      setTimeout(applyStatusToDrawer, 0);
+      return out;
+    };
+  }
 })();
 </script>
 
