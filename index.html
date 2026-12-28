@@ -5858,7 +5858,12 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
   z-index: 95;
 }
 </style>
-
+/* Oculta sino/dropdown de notificações e deduplica chips do drawer */
+#v64NotifWrap,
+#drawerHeaderPartnerBadge,
+#drawerHeaderAgentBadge {
+  display: none !important;
+}
 </head>
 <body>
 
@@ -15532,6 +15537,84 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
   setTimeout(renderAutoClosedBanner, 500);
   setInterval(renderAutoClosedBanner, 15000);
+})();
+</script>
+<script id="v79CardCleanupAndVpoDownload">
+(function() {
+  var SEEN_KEY = "truckpag_v79_autoclosed_seen";
+  function getSeen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function saveSeen(m) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) {} }
+  function activeOp() {
+    var sel = document.getElementById("activeOperatorSelect");
+    return (sel && sel.value && sel.value !== "__NEW__") ? String(sel.value).trim().toLowerCase() : "";
+  }
+  function isAutoDone(t) {
+    if (!t || String(t.status || "").toLowerCase() !== "concluído") return false;
+    return !!(String(t.autoClosedAt || "").trim() || /retorno autom[aá]tico|lida automaticamente/i.test(String(t.description || "")));
+  }
+  function autoKey(t) { return String(t.id || "") + "|" + String(t.autoClosedAt || t.endDate || t.updatedAt || ""); }
+
+  window.v79ClearAutoClosedForOperator = function() {
+    var op = activeOp();
+    var seen = getSeen();
+    (window.allTickets || []).forEach(function(t) {
+      if (isAutoDone(t) && (!op || String(t.operator || "").trim().toLowerCase() === op)) {
+        seen[autoKey(t)] = true;
+      }
+    });
+    saveSeen(seen);
+    renderAutoLine();
+  };
+
+  function renderAutoLine() {
+    var grid = document.getElementById("openColumnsGrid");
+    if (!grid) return;
+    var box = document.getElementById("v79AutoClosedLine");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "v79AutoClosedLine";
+      box.style.cssText = "display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 16px;border-radius:16px;background:#162029;border:2px solid #26333f;";
+      grid.parentNode.insertBefore(box, grid);
+    }
+    var op = activeOp();
+    var seen = getSeen();
+    var list = (window.allTickets || []).filter(function(t) {
+      if (!isAutoDone(t) || seen[autoKey(t)]) return false;
+      return !op || String(t.operator || "").trim().toLowerCase() === op;
+    });
+    if (!list.length) { box.style.display = "none"; return; }
+    box.style.display = "flex";
+    box.innerHTML =
+      '<span style="color:#E9EAEF;font-size:14px;">Encerradas automaticamente: <strong>' + list.length + '</strong></span>' +
+      '<button type="button" class="btn-stamp" onclick="window.v79ClearAutoClosedForOperator()">Limpar</button>';
+  }
+
+  function injectVpoDownloadLink() {
+    var t = window.activeSelectedTicket;
+    var grid = document.getElementById("drawerDetailGrid");
+    if (!t || !grid) return;
+    var existing = document.getElementById("v79VpoDownloadCell");
+    if (existing) existing.remove();
+    if (!t.vpoAttachmentName && !t.vpoAttachmentUrl) return;
+    var cell = document.createElement("div");
+    cell.id = "v79VpoDownloadCell";
+    cell.className = "detail-cell full";
+    var label = String(t.vpoAttachmentName || "planilha_vpo.csv").replace(/</g, "&lt;");
+    var linkHtml = t.vpoAttachmentUrl
+      ? '<a href="' + String(t.vpoAttachmentUrl).replace(/"/g, "&quot;") + '" target="_blank" rel="noreferrer" style="color:#23D23C;font-weight:700;text-decoration:underline;">Baixar ' + label + ' ↗</a>'
+      : '<span style="color:#8C97A3;">' + label + ' (anexada no e-mail)</span>';
+    cell.innerHTML = '<div class="detail-cell-label">Mais informações • Planilha VPO</div><div class="detail-cell-val">' + linkHtml + '</div>';
+    grid.appendChild(cell);
+  }
+
+  var _render = window.renderAll;
+  window.renderAll = function() { if (typeof _render === "function") _render(); renderAutoLine(); };
+  var _open = window.openDrawer;
+  window.openDrawer = function(ticket, keepViewMode) {
+    if (typeof _open === "function") _open(ticket, keepViewMode);
+    setTimeout(injectVpoDownloadLink, 40);
+  };
+  setTimeout(renderAutoLine, 400);
 })();
 </script>
 </body>
