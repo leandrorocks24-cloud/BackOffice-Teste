@@ -5865,62 +5865,27 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
     display: none !important;
   }
 </style>
-  .v80-pdf-dropzone {
+  .v81-dropzone {
   border: 2px dashed #26333f;
   border-radius: 16px;
   background: #1d2933;
-  padding: 16px;
+  padding: 14px;
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.v80-pdf-dropzone:hover,
-.v80-pdf-dropzone.is-dragover {
+.v81-dropzone.is-dragover {
   border-color: #23D23C;
   background: rgba(35, 210, 60, 0.12);
 }
-.v80-contest-collapse-btn {
-  display: inline-flex;
+.v81-plate-row {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 8px;
   align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-.v80-contest-ids-panel {
-  display: none;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed #26333f;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #E9EAEF;
-  word-break: break-word;
-}
-.v80-contest-ids-panel.is-open {
-  display: block;
-}
-.v80-mail-signal-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #162029;
   border: 1px solid #26333f;
-  background: #1d2933;
-  color: #E9EAEF;
-}
-.v80-mail-signal-badge.is-ok {
-  border-color: rgba(35, 210, 60, 0.5);
-  color: #23D23C;
-}
-.v80-mail-signal-badge.is-warn {
-  border-color: rgba(242, 200, 17, 0.55);
-  color: #F2C811;
-}
-.v80-mail-signal-badge.is-err {
-  border-color: rgba(255, 90, 95, 0.55);
-  color: #FF5A5F;
 }
 </head>
 <body>
@@ -15964,6 +15929,232 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     ensureContestModalUi();
     syncContestModalVisibility();
   });
+})();
+</script>
+  <script id="v81ContestSubtypes">
+(function() {
+  var extractedRows = [];
+  var uploadedFileName = "";
+  var uploadedBase64 = "";
+
+  function isContestPedagio() {
+    var p = String((document.getElementById("modalProductSelect") || {}).value || "").toUpperCase();
+    var s = String((document.getElementById("modalServiceSelect") || {}).value || "").toLowerCase();
+    return p.indexOf("PED") !== -1 && s.indexOf("contest") !== -1;
+  }
+
+  function parseExtractText(text, isNoticeOnly) {
+    var lines = String(text || "").split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+    if (!lines.length) return [];
+    var rows = [];
+    var startIdx = /transa|placa|pra[cç]a|eixo/i.test(lines[0]) ? 1 : 0;
+    for (var i = startIdx; i < lines.length; i++) {
+      var parts = lines[i].split(/[;,\t|]+/).map(function(x) { return x.trim(); });
+      if (isNoticeOnly) {
+        rows.push({
+          txId: "-",
+          plate: parts[0] || "",
+          plaza: parts[1] || "",
+          dateTime: parts[2] || "",
+          axleCharged: "-",
+          axleCorrect: "-"
+        });
+      } else {
+        rows.push({
+          txId: parts[0] || "",
+          plate: parts[1] || "",
+          plaza: parts[2] || "",
+          dateTime: parts[3] || "",
+          axleCharged: parts[4] || "",
+          axleCorrect: parts[5] || ""
+        });
+      }
+    }
+    return rows;
+  }
+
+  function renderExtractedPlates() {
+    var box = document.getElementById("v81PlatesList");
+    var sub = (document.getElementById("v81ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    if (!box) return;
+    if (sub !== "DIVERGENCIA_EIXOS" || !extractedRows.length) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = extractedRows.map(function(r, idx) {
+      return (
+        '<div class="v81-plate-row">' +
+          '<div style="font-size:13px;color:#E9EAEF;"><strong>' + (r.plate || "Placa") + '</strong> · TX ' + (r.txId || "-") + ' · ' + (r.plaza || "-") + '</div>' +
+          '<select class="field-select v81-row-axle" data-idx="' + idx + '">' +
+            '<option value="">Eixo correto</option>' +
+            [2,3,4,5,6,7,8,9].map(function(n) {
+              var sel = String(r.axleCorrect) === String(n) ? " selected" : "";
+              return '<option value="' + n + '"' + sel + '>' + n + ' eixos</option>';
+            }).join("") +
+          '</select>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  window.v81ApplyAxleToAll = function() {
+    var master = (document.getElementById("v81MasterAxle") || {}).value;
+    if (!master) return;
+    extractedRows.forEach(function(r) { r.axleCorrect = master; });
+    renderExtractedPlates();
+  };
+
+  window.v81SyncSubtypeUi = function() {
+    var sub = (document.getElementById("v81ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    var extractBox = document.getElementById("v81ExtractBox");
+    var noticeBox = document.getElementById("v81NoticeBox");
+    var axleBox = document.getElementById("v81AxleControls");
+    if (extractBox) extractBox.style.display = (sub === "DIVERGENCIA_EIXOS" || sub === "DUPLICIDADE") ? "block" : "none";
+    if (noticeBox) noticeBox.style.display = (sub === "AUTUACAO") ? "block" : "none";
+    if (axleBox) axleBox.style.display = (sub === "DIVERGENCIA_EIXOS") ? "flex" : "none";
+    renderExtractedPlates();
+  };
+
+  function handleFile(file, isNotice) {
+    if (!file) return;
+    uploadedFileName = file.name || "extrato";
+    var reader = new FileReader();
+    reader.onload = function() {
+      var raw = String(reader.result || "");
+      uploadedBase64 = btoa(unescape(encodeURIComponent(raw.slice(0, 60000))));
+      extractedRows = parseExtractText(raw, isNotice);
+      var statusEl = document.getElementById(isNotice ? "v81NoticeStatus" : "v81ExtractStatus");
+      if (statusEl) statusEl.textContent = "Arquivo: " + uploadedFileName + " (" + extractedRows.length + " registro(s))";
+      renderExtractedPlates();
+    };
+    reader.readAsText(file);
+  }
+
+  function ensureContestUiV81() {
+    var form = document.getElementById("newDemandForm");
+    if (!form || document.getElementById("v81ContestPanel")) return;
+
+    var panel = document.createElement("div");
+    panel.id = "v81ContestPanel";
+    panel.className = "form-col-full v68-vpo-section-block";
+    panel.style.display = "none";
+    panel.innerHTML =
+      '<div class="v68-vpo-block-title">3. Dados da Contestação</div>' +
+      '<div>' +
+        '<label class="field-label">Subtipo *</label>' +
+        '<select class="field-select" id="v81ContestSubtype" onchange="window.v81SyncSubtypeUi()">' +
+          '<option value="DIVERGENCIA_EIXOS">Divergência de eixos</option>' +
+          '<option value="DUPLICIDADE">Cobrança em duplicidade</option>' +
+          '<option value="TRANSACAO">Transação</option>' +
+          '<option value="AUTUACAO">Autuação</option>' +
+        '</select>' +
+      '</div>' +
+      '<div id="v81ExtractBox">' +
+        '<div class="v81-dropzone" id="v81ExtractDrop">' +
+          '<strong>Arraste ou clique para importar extrato das passagens</strong>' +
+          '<div style="font-size:12px;color:#8C97A3;" id="v81ExtractStatus">CSV / TXT com ID Transaction, placa, praça, data/hora, eixo cobrado</div>' +
+          '<input type="file" id="v81ExtractInput" accept=".csv,.txt,.pdf" style="display:none;" />' +
+        '</div>' +
+        '<div id="v81AxleControls" style="display:none;gap:8px;align-items:center;margin-top:8px;">' +
+          '<select class="field-select" id="v81MasterAxle">' +
+            '<option value="">Eixo correto para aplicar...</option>' +
+            [2,3,4,5,6,7,8,9].map(function(n) { return '<option value="' + n + '">' + n + ' eixos</option>'; }).join("") +
+          '</select>' +
+          '<button type="button" class="btn-stamp" onclick="window.v81ApplyAxleToAll()">Aplicar em todas</button>' +
+        '</div>' +
+        '<div id="v81PlatesList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>' +
+      '</div>' +
+      '<div id="v81NoticeBox" style="display:none;">' +
+        '<div class="v81-dropzone" id="v81NoticeDrop">' +
+          '<strong>Arraste ou clique para importar notificação de autuação</strong>' +
+          '<div style="font-size:12px;color:#8C97A3;" id="v81NoticeStatus">Placa, praça/concessionária e data/hora</div>' +
+          '<input type="file" id="v81NoticeInput" accept=".csv,.txt,.pdf" style="display:none;" />' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<label class="field-label">Observação (opcional)</label>' +
+        '<textarea class="field-textarea" id="v81ObsInput" rows="2" placeholder="Observação interna ou para a operadora..."></textarea>' +
+        '<label class="checkbox-pill-v43" style="margin-top:6px;"><input type="checkbox" id="v81ObsInEmail" /><span>Incluir no e-mail</span></label>' +
+      '</div>';
+
+    var emailInput = document.getElementById("modalClientEmailInput");
+    var emailWrap = emailInput ? (emailInput.closest(".form-col-full") || emailInput.parentNode) : null;
+    if (emailWrap && emailWrap.parentNode) {
+      emailWrap.parentNode.insertBefore(panel, emailWrap.nextSibling);
+    } else {
+      form.appendChild(panel);
+    }
+
+    function wireDrop(dropId, inputId, isNotice) {
+      var d = document.getElementById(dropId);
+      var inp = document.getElementById(inputId);
+      if (!d || !inp) return;
+      d.addEventListener("click", function() { inp.click(); });
+      d.addEventListener("dragover", function(e) { e.preventDefault(); d.classList.add("is-dragover"); });
+      d.addEventListener("dragleave", function() { d.classList.remove("is-dragover"); });
+      d.addEventListener("drop", function(e) {
+        e.preventDefault();
+        d.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0], isNotice);
+      });
+      inp.addEventListener("change", function() {
+        if (inp.files && inp.files[0]) handleFile(inp.files[0], isNotice);
+      });
+    }
+    wireDrop("v81ExtractDrop", "v81ExtractInput", false);
+    wireDrop("v81NoticeDrop", "v81NoticeInput", true);
+  }
+
+  function syncContestVisibility() {
+    ensureContestUiV81();
+    var active = isContestPedagio();
+    var panel = document.getElementById("v81ContestPanel");
+    if (panel) panel.style.display = active ? "flex" : "none";
+    if (panel) { panel.style.flexDirection = "column"; panel.style.gap = "10px"; }
+
+    var retInput = document.getElementById("modalReturnDateInput");
+    var retWrap = retInput ? (retInput.closest(".modal-callout-neutral") || retInput.parentNode) : null;
+    if (retWrap) retWrap.style.display = active ? "none" : "";
+
+    var thirdSel = document.getElementById("modalTerceiroSelect");
+    if (active && thirdSel) {
+      Array.from(thirdSel.options).forEach(function(o) {
+        if (!o.value) return;
+        var ok = o.value === "MoveMais" || o.value === "ConnectCar";
+        o.hidden = !ok;
+        o.disabled = !ok;
+      });
+      if (thirdSel.value !== "MoveMais" && thirdSel.value !== "ConnectCar") thirdSel.value = "MoveMais";
+    }
+    window.v81SyncSubtypeUi();
+  }
+
+  var _origSend = window.sendMutationToSheet;
+  if (typeof _origSend === "function") {
+    window.sendMutationToSheet = function(actionType, ticketData, isRetry) {
+      if (actionType === "create" && isContestPedagio() && ticketData) {
+        var sub = (document.getElementById("v81ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+        var obs = String((document.getElementById("v81ObsInput") || {}).value || "").trim();
+        var obsInEmail = !!(document.getElementById("v81ObsInEmail") || {}).checked;
+        document.querySelectorAll(".v81-row-axle").forEach(function(sel) {
+          var idx = Number(sel.getAttribute("data-idx"));
+          if (extractedRows[idx]) extractedRows[idx].axleCorrect = sel.value;
+        });
+        ticketData.contestSubtype = sub;
+        ticketData.contestPdfName = uploadedFileName;
+        if (obs && !obsInEmail) {
+          ticketData.description = [obs, ticketData.description || ""].filter(Boolean).join("\n\n");
+        }
+      }
+      return _origSend(actionType, ticketData, isRetry);
+    };
+  }
+
+  var _p = window.onModalProductChange;
+  window.onModalProductChange = function() { if (typeof _p === "function") _p(); syncContestVisibility(); };
+  var _s = window.onModalServiceChange;
+  window.onModalServiceChange = function() { if (typeof _s === "function") _s(); syncContestVisibility(); };
+  document.addEventListener("DOMContentLoaded", function() { ensureContestUiV81(); syncContestVisibility(); });
 })();
 </script>
 </body>
