@@ -6180,7 +6180,7 @@ table.dense-table tbody tr:hover td,
           </label>
           <label class="filter-advanced-item"><span>Terceiro</span>
             <select class="input-compact" id="filterThirdSelect" onchange="renderAll()">
-              <option value="">Todos</option><option value="MoveMais">MoveMais</option><option value="ConnectCar">ConnectCar</option><option value="T.I">T.I</option><option value="Financeiro">Financeiro</option><option value="Cadastro">Cadastro</option><option value="Control">Control</option><option value="Outros">Outros</option>
+              <option value="">Todos</option><option value="MoveMais">MoveMais</option><option value="Conect">Conect</option><option value="T.I">T.I</option><option value="Financeiro">Financeiro</option><option value="Cadastro">Cadastro</option><option value="Control">Control</option><option value="Outros">Outros</option>
             </select>
           </label>
         </div>
@@ -6263,7 +6263,7 @@ table.dense-table tbody tr:hover td,
         <input class="input-compact" id="recordsSearch" type="search" placeholder="Buscar cliente, placa ou protocolo" oninput="renderAll()">
         <select class="input-compact" id="recordsProduct" onchange="renderAll()"><option value="">Todos os produtos</option><option value="PEDÁGIO">Pedágio</option><option value="ABASTECIMENTO">Abastecimento</option><option value="MANUTENÇÃO">Manutenção</option></select>
         <select class="input-compact" id="recordsService" onchange="renderAll()"><option value="">Todas as solicitações</option><option>Contestação</option><option>Erro de integração</option><option>Exceção VPO</option><option>Correção/Liberação de tela</option><option>Rastreamento TAG</option><option>E-mail/IP em supressão</option><option>Isenção</option><option>Cancelamento</option><option>Cobrança fora da TAG</option><option>Alterar status da TAG</option><option>Layout XML</option><option>Rastreamento cartão</option></select>
-        <select class="input-compact" id="recordsThird" onchange="renderAll()"><option value="">Todos os terceiros</option><option>MoveMais</option><option>ConnectCar</option><option>Financeiro</option><option>T.I</option><option>Cadastro</option><option>Control</option><option>Outros</option></select>
+        <select class="input-compact" id="recordsThird" onchange="renderAll()"><option value="">Todos os terceiros</option><option>MoveMais</option><option value="Conect">Conect</option><option>Financeiro</option><option>T.I</option><option>Cadastro</option><option>Control</option><option>Outros</option></select>
         <select class="input-compact" id="recordsAgent" onchange="renderAll()"><option value="">Todos os operadores</option></select>
         <input class="input-compact" id="recordsFrom" type="date" aria-label="Conclusão a partir de" onchange="renderAll()">
         <input class="input-compact" id="recordsTo" type="date" aria-label="Conclusão até" onchange="renderAll()">
@@ -6309,7 +6309,7 @@ table.dense-table tbody tr:hover td,
       </div>
       <div class="bi-filter-bar bi-filter-bar-premium">
         <label>Período de conclusão <div class="bi-date-filter"><input id="biDateFrom" type="date" onchange="applyBiFilters()" aria-label="Data inicial"><span>até</span><input id="biDateTo" type="date" onchange="applyBiFilters()" aria-label="Data final"></div></label>
-        <label>Parceiro <select id="biFilterThird" onchange="applyBiFilters()"><option value="">Todos os parceiros</option><option value="MoveMais">MoveMais (Externo)</option><option value="ConnectCar">ConnectCar (Externo)</option><option value="T.I">T.I (Interno)</option><option value="Financeiro">Financeiro (Interno)</option><option value="Cadastro">Cadastro (Interno)</option><option value="Control">Control (Interno)</option><option value="Outros">Outros (Interno)</option></select></label>
+        <label>Parceiro <select id="biFilterThird" onchange="applyBiFilters()"><option value="">Todos os parceiros</option><option value="MoveMais">MoveMais (Externo)</option><option value="Conect">Conect (Externo)</option><option value="T.I">T.I (Interno)</option><option value="Financeiro">Financeiro (Interno)</option><option value="Cadastro">Cadastro (Interno)</option><option value="Control">Control (Interno)</option><option value="Outros">Outros (Interno)</option></select></label>
         <label>Classificação <select id="biFilterPartnerType" onchange="applyBiFilters()"><option value="">Todos (Externo e Interno)</option><option value="Externo">Parceiros Externos</option><option value="Interno">Setores Internos</option></select></label>
         <label>Produto <select id="biFilterProduct" onchange="applyBiFilters()"><option value="">Todos os produtos</option><option value="PEDÁGIO">Pedágio</option><option value="ABASTECIMENTO">Abastecimento</option><option value="MANUTENÇÃO">Manutenção</option></select></label>
         <button type="button" class="bi-clear-btn" onclick="clearBiFilters()">Limpar filtros</button>
@@ -6448,7 +6448,7 @@ table.dense-table tbody tr:hover td,
               <select class="edit-select" id="editDrawerTerceiro" required onchange="onEditDrawerTerceiroChange()">
                 <option value="">Selecione o responsável...</option>
                 <option value="MoveMais">MoveMais</option>
-                <option value="ConnectCar">ConnectCar</option>
+                <option value="Conect">Conect</option>
                 <option value="Financeiro">Financeiro</option>
                 <option value="T.I">T.I</option>
                 <option value="Cadastro">Cadastro</option>
@@ -6721,7 +6721,7 @@ table.dense-table tbody tr:hover td,
           <select class="field-select" name="terceiro" id="modalTerceiroSelect" onchange="onModalTerceiroChange()">
             <option value="">Selecione o responsável...</option>
             <option value="MoveMais">MoveMais</option>
-            <option value="ConnectCar">ConnectCar</option>
+            <option value="Conect">Conect</option>
             <option value="Financeiro">Financeiro</option>
             <option value="T.I">T.I</option>
             <option value="Cadastro">Cadastro</option>
@@ -9233,7 +9233,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var ta = document.getElementById('editDrawerDescription');
       var agent = typeof window.v61CleanOperatorName === 'function' ? window.v61CleanOperatorName(getActiveOperator()) : getActiveOperator();
       var now = new Date();
-      var stamp = '[' + String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear() + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' - ' + agent + ']: ';
+      var stamp = '[' + String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear() + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0') + ' - ' + agent + ']: ';
       var current = ta.value.trim();
       ta.value = current ? (stamp + '\n\n' + current) : stamp;
       ta.focus();
@@ -9676,7 +9676,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       if (service === 'Isenção') return 'Financeiro';
       if (['Layout XML', 'Correção/Liberação de tela', 'E-mail/IP em supressão', 'Alterar status da TAG'].indexOf(service) !== -1) return 'T.I';
       if (p === 'PEDÁGIO' && service === 'Rastreamento TAG') return 'Control';
-      if (p === 'PEDÁGIO' && ['Cancelamento', 'Cobrança fora da TAG', 'Contestação', 'Exceção VPO'].indexOf(service) !== -1) return 'MoveMais';
+      if (p === 'PEDÁGIO' && ['Cancelamento', 'Exceção VPO'].indexOf(service) !== -1) return 'MoveMais';
       if (p === 'PEDÁGIO' && service === 'Erro de integração') return ''; // Permite escolher entre MoveMais e T.I
       if (p === 'ABASTECIMENTO' && service === 'Erro de integração') return 'T.I';
       if (service === 'Rastreamento cartão') return 'Cadastro';
@@ -9876,7 +9876,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var biFilterTo = '';
     function getPartnerType(partnerName) {
       var p = String(partnerName || '').trim();
-      if (p === 'MoveMais' || p === 'ConnectCar') return 'Externo';
+      if (p === 'MoveMais' || p === 'ConnectCar' || p === 'Conect') return 'Externo';
       return 'Interno';
     }
     function getBiFilteredTickets(status) {
@@ -11364,13 +11364,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         syncDynamicUnitValueLabel();
       }
 
-      function formatNowBRStamp() {
-        var now = new Date();
+      function formatNowBRStamp(optDate) {
+        var now = optDate || new Date();
         return String(now.getDate()).padStart(2, "0") + "/" +
                String(now.getMonth() + 1).padStart(2, "0") + "/" +
                now.getFullYear() + " " +
                String(now.getHours()).padStart(2, "0") + ":" +
-               String(now.getMinutes()).padStart(2, "0");
+               String(now.getMinutes()).padStart(2, "0") + ":" +
+               String(now.getSeconds()).padStart(2, "0");
       }
 
       function appendEmailLogToTicket(ticket, kindLabel, bodyPreview, operatorName) {
@@ -11450,6 +11451,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         obj.vpoAttachmentName = String(row.vpoAttachmentName || obj.vpoAttachmentName || "").trim();
         obj.vpoStatus = String(row.vpoStatus || obj.vpoStatus || "").trim();
         obj.partnerThreadId = String(row.partnerThreadId || obj.partnerThreadId || "").trim();
+        obj.contestSubtype = String(row.contestSubtype || obj.contestSubtype || "").trim();
+        obj.foraTagJson = String(row.foraTagJson || obj.foraTagJson || "").trim();
 
         if (obj.id && (obj.approvalStatus || obj.financeSentAt || obj.exemptConfirmed || obj.vpoStatus || obj.vpoCnpj)) {
           var syncPatch = {};
@@ -12866,6 +12869,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         exBox.className = "form-col-full";
         exBox.style.cssText = "display:none;flex-direction:column;gap:10px;";
         exBox.innerHTML =
+          '<div id="v55EmailSlot"></div>' +
           '<div class="edit-grid-2">' +
             '<div>' +
               '<label class="edit-label">Tipo de isenção *</label>' +
@@ -12904,7 +12908,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             '<label class="edit-label">Data de emissão *</label>' +
             '<input class="edit-input" type="date" id="v55EmissionDate" />' +
           '</div>' +
-          '<div id="v55EmailSlot"></div>' +
           '<div>' +
             '<label class="edit-label">Observações / Informações complementares (opcional)</label>' +
             '<textarea class="edit-textarea" id="v61ExNotes" rows="2" placeholder="Observações internas sobre a isenção..."></textarea>' +
@@ -13106,6 +13109,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         vpoBox.style.cssText = "display:none;flex-direction:column;gap:12px;";
         vpoBox.innerHTML =
           '<div class="v68-vpo-section-block">' +
+            '<div class="v68-vpo-block-title">E-mail do cliente</div>' +
+            '<div id="v68VpoEmailSlot"></div>' +
+          '</div>' +
+          '<div class="v68-vpo-section-block">' +
             '<div class="v68-vpo-block-title">Dados da exceção</div>' +
             '<div>' +
               '<label class="edit-label">CNPJ ANTT *</label>' +
@@ -13127,10 +13134,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               '<input type="file" id="v68VpoFileInput" accept=".csv,.json,.pdf,.xlsx,.xls,.txt" style="display:none;" />' +
               '<div class="v68-file-pill" id="v68VpoFileStatus" style="display:none;margin-top:6px;"></div>' +
             '</div>' +
-          '</div>' +
-          '<div class="v68-vpo-section-block">' +
-            '<div class="v68-vpo-block-title">E-mail do cliente</div>' +
-            '<div id="v68VpoEmailSlot"></div>' +
           '</div>' +
           '<div class="v68-vpo-section-block">' +
             '<div class="v68-vpo-block-title">Detalhes da solicitação</div>' +
@@ -13345,6 +13348,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             rows.push(["Planilha anexada", vpoAttachmentState.name]);
           }
           if (vpoDet) rows.push(["Detalhes da solicitação", vpoDet]);
+        } else if (typeof window.v110AppendSummaryRows === "function" && window.v110AppendSummaryRows(servVal, rows)) {
+          // Rows populated by custom Contestação / Cobrança fora da TAG handler
         } else {
           var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
           if (isTI && (linkInp?.value || "").trim()) rows.push(["Card Bitrix", linkInp.value.trim()]);
@@ -13444,10 +13449,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             if (retInp?.parentElement) retInp.parentElement.style.display = "none";
             vpoBox.style.display = "flex";
           } else {
-            if (emailWrap && descInp && descInp.parentElement && descInp.parentElement.parentElement === form) {
-              form.insertBefore(emailWrap, descInp.parentElement);
-            } else if (emailWrap && emailWrap.parentElement !== form) {
-              form.insertBefore(emailWrap, summaryBox);
+            if (emailWrap) {
+              form.insertBefore(emailWrap, stepperEl.nextSibling);
             }
             if (emailWrap) emailWrap.style.display = "";
             var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
@@ -13565,6 +13568,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             }
             return true;
           } else {
+            if (typeof window.v110ValidateStep3Custom === "function") {
+              var customCheck = window.v110ValidateStep3Custom(sv3, eVal);
+              if (customCheck !== null && customCheck !== undefined) return customCheck;
+            }
+            if (!isValidEmailList(eVal)) { showToast("Informe um e-mail válido do cliente.", true); emailInp?.focus(); return false; }
             var isTI = String(terSel?.value || "").trim().toUpperCase() === "T.I";
             if (isTI && !(linkInp?.value || "").trim()) { showToast("Informe o link do Bitrix.", true); linkInp?.focus(); return false; }
             if (!(descInp?.value || "").trim()) { showToast("Informe os detalhes.", true); descInp?.focus(); return false; }
@@ -13737,13 +13745,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
               var ops = getPendingOps();
               if (ops[tid]) { delete ops[tid]; savePendingOps(ops); }
             }
-            if (parsed && (parsed.clientThreadId || parsed.financeThreadId || parsed.partnerThreadId || parsed.approvalStatus || parsed.vpoStatus)) {
+            if (parsed && (parsed.clientThreadId || parsed.financeThreadId || parsed.partnerThreadId || parsed.approvalStatus || parsed.vpoStatus || parsed.description)) {
               var metaPatch = {};
               if (parsed.clientThreadId) metaPatch.clientThreadId = parsed.clientThreadId;
               if (parsed.financeThreadId) metaPatch.financeThreadId = parsed.financeThreadId;
               if (parsed.partnerThreadId) metaPatch.partnerThreadId = parsed.partnerThreadId;
               if (parsed.approvalStatus) metaPatch.approvalStatus = parsed.approvalStatus;
               if (parsed.vpoStatus) metaPatch.vpoStatus = parsed.vpoStatus;
+              if (parsed.description) metaPatch.description = parsed.description;
               saveExMeta(tid, metaPatch);
               allTickets = allTickets.map(function(tk) { return tk.id === tid ? Object.assign({}, tk, metaPatch) : tk; });
               saveStoredTickets();
@@ -13813,17 +13822,18 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             var emissionDate = (document.getElementById("v55EmissionDate")?.value || "").trim();
             var exNotes  = (document.getElementById("v61ExNotes")?.value || "").trim();
 
-            var baseObs = exNotes ? ("[" + stamp + " - " + oVal + "]: " + exNotes) : "";
-
-            var initLogs = [
-              {
-                at: stamp,
-                atIso: now.toISOString(),
-                operator: oVal,
-                kind: "Protocolo enviado ao cliente",
-                text: "Protocolo " + pVal + " enviado para o cliente."
-              }
-            ];
+            var exDescParts = [];
+            if (titleIssued === "SIM") {
+              exDescParts.push("[" + formatNowBRStamp(new Date(now.getTime() + 2000)) + " - " + oVal + " • E-mail]: E-mail de solicitação de isenção enviado para Gestão e Financeiro" + (titleNum ? (" (Título " + titleNum + ")") : "") + ".");
+            }
+            if (eVal) {
+              exDescParts.push("[" + formatNowBRStamp(new Date(now.getTime() + 1000)) + " - " + oVal + " • E-mail]: Confirmação de protocolo enviada para o cliente.");
+            }
+            if (exNotes) {
+              exDescParts.push("[" + stamp + " - " + oVal + " • Nota]: " + exNotes);
+            }
+            var baseObs = exDescParts.join("\n\n");
+            var initLogs = [];
 
             var newRec = {
               id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
@@ -13917,23 +13927,16 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
             } : null;
             var attNameStr = attPayload ? attPayload.name : "";
 
-            var vpoObs = vpoExtra ? ("[" + stamp + " - " + oVal + "]: " + vpoExtra) : "";
-            var vpoLogs = [
-              {
-                at: stamp,
-                atIso: now.toISOString(),
-                operator: oVal,
-                kind: "Protocolo enviado ao cliente",
-                text: "Protocolo " + pVal + " enviado para o cliente."
-              },
-              {
-                at: stamp,
-                atIso: new Date(now.getTime() + 500).toISOString(),
-                operator: oVal,
-                kind: "Solicitação enviada à MoveMais",
-                text: "Exceção de VPO encaminhada à MoveMais" + (attNameStr ? (" com planilha em anexo (" + attNameStr + ").") : ".")
-              }
-            ];
+            var vpoDescParts = [];
+            vpoDescParts.push("[" + formatNowBRStamp(new Date(now.getTime() + 2000)) + " - " + oVal + " • E-mail]: Exceção de VPO encaminhada à MoveMais" + (attNameStr ? " (com arquivo em anexo)." : "."));
+            if (eVal) {
+              vpoDescParts.push("[" + formatNowBRStamp(new Date(now.getTime() + 1000)) + " - " + oVal + " • E-mail]: Confirmação de protocolo enviada para o cliente.");
+            }
+            if (vpoExtra) {
+              vpoDescParts.push("[" + stamp + " - " + oVal + " • Nota]: " + vpoExtra);
+            }
+            var vpoObs = vpoDescParts.join("\n\n");
+            var vpoLogs = [];
 
             var vpoRec = {
               id: "REC-" + String(Date.now()).slice(-6) + "-" + Math.floor(100 + Math.random() * 899),
@@ -14007,23 +14010,19 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var targetThird = terSel?.value || getResponsibleSector(prod, serv) || "MoveMais";
 
           var otherLogs = [];
-          if (eVal) {
-            otherLogs.push({
-              at: stamp,
-              atIso: now.toISOString(),
-              operator: oVal,
-              kind: "Protocolo enviado ao cliente",
-              text: "Protocolo " + pVal + " enviado para o cliente."
-            });
-          }
-          if (!isTI) {
-            otherLogs.unshift({
-              at: stamp,
-              atIso: new Date(now.getTime() + 500).toISOString(),
-              operator: oVal,
-              kind: "Acionamento enviado a " + targetThird,
-              text: serv + " encaminhada por e-mail."
-            });
+          var isStructuredExt = (serv === "Contestação" || serv === "Cobrança fora da TAG");
+          if (!isStructuredExt) {
+            var genParts = [];
+            if (!isTI) {
+              genParts.push("[" + formatNowBRStamp(new Date(now.getTime() + 2000)) + " - " + oVal + " • E-mail]: " + serv + " encaminhada por e-mail para " + targetThird + ".");
+            }
+            if (eVal) {
+              genParts.push("[" + formatNowBRStamp(new Date(now.getTime() + 1000)) + " - " + oVal + " • E-mail]: Confirmação de protocolo enviada para o cliente.");
+            }
+            if (descVal) {
+              genParts.push("[" + stamp + " - " + oVal + " • Nota]: " + descVal);
+            }
+            descVal = genParts.join("\n\n");
           }
 
           var otherRec = {
@@ -14731,7 +14730,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                     String(now.getMonth() + 1).padStart(2, "0") + "/" +
                     now.getFullYear() + " " +
                     String(now.getHours()).padStart(2, "0") + ":" +
-                    String(now.getMinutes()).padStart(2, "0");
+                    String(now.getMinutes()).padStart(2, "0") + ":" +
+                    String(now.getSeconds()).padStart(2, "0");
         var resMsgVal = (document.getElementById("completeResolutionMsg")?.value || "").trim();
         var noteLine = "[" + stamp + " - " + activeOp + " • Card finalizado]: " + (resMsgVal || "Demanda concluída.");
         var curDesc = String(activeSelectedTicket.description || "").trim();
@@ -15257,11 +15257,15 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     ".v110-card-data-details > summary::-webkit-details-marker { display: none; }" +
     ".v110-card-data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }" +
     ".v66-chat-bubble.is-clickable-mail { cursor: pointer; transition: border-color .15s, background .15s; }" +
-    ".v66-chat-bubble.is-clickable-mail:hover { border-color: var(--ref-border-strong); }" +
-    ".v66-chat-bubble.is-collapsed .v66-chat-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }";
+    ".v66-chat-bubble.is-clickable-mail:hover { border-color: var(--ref-green-border); }" +
+    ".v66-chat-bubble.is-collapsed .v66-chat-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }" +
+    ".v66-chat-bubble:not(.is-collapsed) .v66-chat-text { white-space: pre-wrap; word-break: break-word; }" +
+    ".v110-expand-hint { font-size: 10px; font-weight: 700; color: var(--ref-green); margin-left: 6px; user-select: none; }" +
+    ".v110-dup-row-card { background: var(--ref-bg-card); border: 1px solid var(--ref-border); border-radius: 8px; padding: 9px 10px; display: grid; grid-template-columns: 110px 1fr 135px 115px 28px; gap: 6px; align-items: center; }" +
+    "@media (max-width: 620px) { .v110-dup-row-card { grid-template-columns: 1fr 1fr; } }" +
+    ".v110-foratag-row { display: grid; grid-template-columns: 135px 1fr 32px; gap: 8px; align-items: center; }";
   document.head.appendChild(st);
 
-  // Máscara de telefone UF/(DDD)99999-9999 preservada
   var DDD_TO_UF = {
     "11":"SP","12":"SP","13":"SP","14":"SP","15":"SP","16":"SP","17":"SP","18":"SP","19":"SP",
     "21":"RJ","22":"RJ","24":"RJ","27":"ES","28":"ES",
@@ -15315,12 +15319,18 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     return false;
   }
 
+  function displayPartnerLabel(raw) {
+    var p = String(raw || "").trim();
+    if (/^connectcar$/i.test(p)) return "Conect";
+    return p || "Parceiro";
+  }
+
   window.v61GetOperatorStyle = function(rawName) {
     var key = String(rawName || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (/\b(fabio|talisson|gerente|gestor|diretor|aprovador)\b/.test(key)) {
       return { color: "#A855F7", bg: "rgba(168, 85, 247, 0.16)", border: "rgba(168, 85, 247, 0.42)" };
     }
-    if (/\b(movemais|move\s*mais|connectcar|conectcar)\b/.test(key)) {
+    if (/\b(movemais|move\s*mais|connectcar|conectcar|conect)\b/.test(key)) {
       return { color: "#F97316", bg: "rgba(249, 115, 22, 0.16)", border: "rgba(249, 115, 22, 0.42)" };
     }
     if (/\b(financeiro|t\.i|ti|cadastro|control)\b/.test(key)) {
@@ -15332,19 +15342,23 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     return { color: "#10B981", bg: "rgba(16, 185, 129, 0.14)", border: "rgba(16, 185, 129, 0.38)" };
   };
 
+  // Status unificado: respeita vpoStatus === "WAITING_PARTNER" e approvalStatus explícito
+  // sem ficar preso em mensagens antigas dentro de t.description!
   function getUnifiedCardStatus(t) {
     if (!t) return { label: "Em andamento", tone: "normal" };
     if (String(t.status || "").toLowerCase() === "concluído") return { label: "Concluído", tone: "normal" };
     var appr = String(t.approvalStatus || "").toUpperCase();
     var vpoSt = String(t.vpoStatus || "").toUpperCase();
-    var desc = String(t.description || "");
+    var firstBlock = String(t.description || "").split(/\n(?=\[\d{2}\/\d{2})/)[0] || "";
 
     if (t.solicitacao === "Isenção") {
-      if (appr === "COMPLETED" || t.exemptConfirmed === true || String(t.exemptConfirmed) === "true") return { label: "Concluído", tone: "normal" };
-      if (appr === "REJECTED" || appr === "FINANCE_PENDING_OPERATOR" || /aguardando a[cç][aã]o do operador|n[aã]o aprovado/i.test(desc)) {
+      if (appr === "COMPLETED" || t.exemptConfirmed === true || String(t.exemptConfirmed) === "true") {
+        return { label: "Concluído", tone: "normal" };
+      }
+      if (appr === "REJECTED" || appr === "FINANCE_PENDING_OPERATOR") {
         return { label: "Pendente ação do operador", tone: "danger" };
       }
-      if (appr === "APPROVED" || appr === "WAITING_FINANCE_REPLY" || /de acordo\s*[—-]/i.test(desc)) {
+      if (appr === "APPROVED" || appr === "WAITING_FINANCE_REPLY") {
         return { label: "Aprovado / Aguardando financeiro", tone: "purple" };
       }
       if (appr === "WAITING_APPROVAL" || String(t.financeSentAt || "").trim()) {
@@ -15353,16 +15367,27 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       return { label: "Aguardando emissão do título", tone: "warn" };
     }
 
-    if (vpoSt === "NEEDS_OPERATOR_ACTION" || /observa[cç][aã]o\/pend[eê]ncia|\[improcedente\]|\[observa[cç][aã]o\]/i.test(desc)) {
+    var pLabel = displayPartnerLabel(typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "MoveMais"));
+
+    if (vpoSt === "WAITING_PARTNER") {
+      if (t.solicitacao === "Exceção VPO") return { label: "Em tratativa • MoveMais", tone: "warn" };
+      if (t.solicitacao === "Contestação") return { label: "Em análise • " + pLabel, tone: "warn" };
+      if (t.solicitacao === "Cobrança fora da TAG") return { label: "Em tratativa • " + pLabel, tone: "warn" };
+      return { label: "Em tratativa • " + pLabel, tone: "warn" };
+    }
+
+    if (vpoSt === "NEEDS_OPERATOR_ACTION" || (!vpoSt && /observa[cç][aã]o\/pend[eê]ncia|\[improcedente\]|\[observa[cç][aã]o\]/i.test(firstBlock))) {
       return { label: "Pendente ação do operador", tone: "danger" };
     }
+
     if (t.solicitacao === "Exceção VPO") return { label: "Em tratativa • MoveMais", tone: "warn" };
-    if (t.solicitacao === "Contestação") return { label: "Em análise • " + (t.terceiro || "MoveMais"), tone: "warn" };
-    return { label: "Em tratativa • " + (typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "Setor")), tone: "warn" };
+    if (t.solicitacao === "Contestação") return { label: "Em análise • " + pLabel, tone: "warn" };
+    if (t.solicitacao === "Cobrança fora da TAG") return { label: "Em tratativa • " + pLabel, tone: "warn" };
+    return { label: "Em tratativa • " + pLabel, tone: "warn" };
   }
 
-  function nowStampWithSeconds() {
-    var d = new Date();
+  function nowStampWithSeconds(optDate) {
+    var d = optDate || new Date();
     return String(d.getDate()).padStart(2, "0") + "/" +
            String(d.getMonth() + 1).padStart(2, "0") + "/" +
            d.getFullYear() + " " +
@@ -15413,11 +15438,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var txt = String(raw || "").trim();
     if (!txt) return "";
     if (ticket && ticket.solicitacao === "Isenção" && /^tarifa\s+(segunda\s+via|mensalidade|ades[aã]o)\b/i.test(txt)) return "";
+    // Remove artefatos de telefone embutidos pelo Gmail como <(236)%20863-7063>
+    txt = txt.replace(/\s*<(?:\(\d+\)|tel:|mailto:)[^>]*>/gi, "");
     txt = txt.replace(/\s*\(Protocolo\s+[^)]+\)/gi, "");
     txt = txt.replace(/\s*[—\-•]\s*Status:\s*[^.\n]+\.?/gi, ".");
-    txt = txt.replace(/Protocolo\s+[A-Z0-9-]+\s+enviado/gi, "Confirmação de protocolo enviada");
-    txt = txt.replace(/enviado\s+para\s+[^\s,;]+@[^\s,;)"]+/gi, "enviado para o destinatário");
-    txt = txt.replace(/\.\.+$/, ".");
+    txt = txt.replace(/^Protocolo\s+[A-Z0-9-]+\s+enviado/gi, "Confirmação de protocolo enviada");
     return txt.trim();
   }
 
@@ -15433,6 +15458,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         { k: "vpo_tratativa", label: "Em tratativa no setor responsável", text: "Informamos que sua solicitação segue em tratativa junto ao setor responsável. Assim que tivermos atualização, retornaremos por este mesmo e-mail." }
       ];
     }
+    if (sol === "Cobrança fora da TAG") {
+      return [
+        { k: "ft_tratativa", label: "Em análise de atribuição à TAG", text: "Informamos que sua solicitação de atribuição de passagens à TAG segue em análise junto à operadora. Orientamos aguardar nosso parecer antes de realizar pagamento avulso na concessionária." }
+      ];
+    }
     return [
       { k: "geral_tratativa", label: "Em tratativa junto ao parceiro", text: "Informamos que sua solicitação segue em tratativa junto ao setor responsável. Assim que tivermos atualização, retornaremos por este mesmo e-mail." },
       { k: "geral_dados", label: "Solicitar dados / confirmação", text: "Recebemos um posicionamento referente à sua solicitação e precisamos confirmar algumas informações complementares. Por gentileza, responda a este e-mail com os dados solicitados." },
@@ -15442,9 +15472,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
   function buildStandardCollapsibleCardDataHtml(t) {
     var tariffMap = { "ADESAO": "Tarifa adesão", "SEGUNDA_VIA": "Tarifa segunda via", "MENSALIDADE": "Tarifa mensalidade" };
+    var contestSubMap = { "DIVERGENCIA_EIXOS": "Cobrança de eixo indevido", "DUPLICIDADE": "Cobrança em duplicidade", "AUTUACAO": "Autuação" };
     var tipoVal = t.solicitacao === "Isenção"
       ? (tariffMap[String(t.exemptionType || "").toUpperCase()] || t.exemptionType || "-")
-      : (t.solicitacao === "Contestação" ? (t.contestSubtype || "Divergência de Eixos") : (t.manutencaoTipo || "-"));
+      : (t.solicitacao === "Contestação" ? (contestSubMap[String(t.contestSubtype || "").toUpperCase()] || t.contestSubtype || "Cobrança de eixo indevido") : (t.manutencaoTipo || "-"));
     var vencVal = t.titleDueDate || t.titleEmissionDate || (t.returnDate && t.returnDate !== "A definir" ? t.returnDate : "-");
     var officialDays = typeof getFixedPartnerSla === "function" ? getFixedPartnerSla(t.product, t.solicitacao) : 0;
     var officialDue = typeof getOfficialDeadline === "function" ? getOfficialDeadline(t) : "";
@@ -15453,7 +15484,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       ["OPERADOR", t.operator || "-"],
       ["ID CLIENTE", t.clientId || "-"],
       ["PRODUTO", typeof normalizeProduct === "function" ? normalizeProduct(t.product) : (t.product || "-")],
-      ["PARCEIRO", typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "-")],
+      ["PARCEIRO", displayPartnerLabel(typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "-"))],
       ["SOLICITAÇÃO", typeof getDisplaySolicitation === "function" ? getDisplaySolicitation(t) : (t.solicitacao || "-")],
       ["TIPO", tipoVal],
       ["VALOR TOTAL", t.value || "-"],
@@ -15466,6 +15497,14 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
     if (t.vpoCnpj) fields.push(["CNPJ ANTT", t.vpoCnpj]);
     if (t.vpoPlates) fields.push(["PLACAS", t.vpoPlates]);
+    if (t.foraTagJson) {
+      try {
+        var ftArr = JSON.parse(t.foraTagJson);
+        if (Array.isArray(ftArr) && ftArr.length) {
+          fields.push(["PLATAFORMAS / LINKS", ftArr.map(function(x) { return (x.plate || "-") + ": " + (x.link || "-"); }).join(" | ")]);
+        }
+      } catch (eFt) {}
+    }
 
     var cellsHtml = fields.map(function(pair) {
       return '<div class="detail-cell"><div class="detail-cell-label">' + escapeHtml(pair[0]) + '</div><div class="detail-cell-val">' + escapeHtml(String(pair[1] || "-")) + '</div></div>';
@@ -15486,25 +15525,64 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     if (hint) hint.textContent = isOpen ? "Recolher" : "Expandir";
   };
 
+  function hashKeySimple(str) {
+    var h = 0, s = String(str || "");
+    for (var i = 0; i < s.length; i++) {
+      h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    }
+    return "m" + Math.abs(h);
+  }
+
   function buildCleanHistoryAndComposerHtml(t) {
     var entries = [];
     var seq = 0;
     var startDt = typeof parseDateBR === "function" ? parseDateBR(t.startDate) : null;
     var baseYear = startDt ? startDt.getFullYear() : new Date().getFullYear();
     var baseMs = startDt ? startDt.getTime() : 0;
-    var seen = {};
+    var seenExact = {};
+    var seenOpeningKinds = {};
+
+    function normalizeAuthorForDisplay(authorRaw, bodyText) {
+      var firstPart = String(authorRaw || "").split("•")[0].trim();
+      var cleaned = typeof window.v61CleanOperatorName === "function"
+        ? window.v61CleanOperatorName(firstPart)
+        : (firstPart || "Operador");
+      // Corrige registros antigos em que o envio inicial ao Financeiro foi gravado como "Financeiro" em vez do operador
+      if (/^financeiro$/i.test(cleaned) && /^e-mail de solicita[cç][aã]o de isen[cç][aã]o enviado para gest[aã]o e financeiro/i.test(bodyText)) {
+        return typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(t.operator || "Operador") : (t.operator || "Operador");
+      }
+      if (/^connectcar$/i.test(cleaned)) return "Conect";
+      return cleaned;
+    }
 
     function pushEntry(isMail, stampRaw, tsMs, authorRaw, bodyRaw) {
       var cleanBody = cleanHistoryTextNoise(bodyRaw, t);
       if (!cleanBody) return;
-      var authorClean = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(String(authorRaw || "").split("•")[0]) : String(authorRaw || "Operador").trim();
-      var key = (tsMs ? Math.floor(tsMs / 1000) : 0) + "|" + authorClean.toLowerCase() + "|" + cleanBody.toLowerCase().slice(0, 90);
-      if (seen[key]) return;
-      seen[key] = true;
+      var authorClean = normalizeAuthorForDisplay(authorRaw, cleanBody);
 
-      var isSuccess = /card conclu[ií]do|isen[cç][aã]o aplicada no t[ií]tulo|realizada com sucesso/i.test(cleanBody);
-      var isWarn = /aguardando a[cç][aã]o do operador|observa[cç][aã]o\/pend[eê]ncia|n[aã]o aprovado/i.test(cleanBody);
-      var stableId = "msg_" + (tsMs || seq) + "_" + cleanBody.slice(0, 16).replace(/\W+/g, "");
+      // Deduplicação de logs de abertura (evita duplicar entre emailHistoryLogs legado e description)
+      var isOpeningProto = /^confirma[cç][aã]o de (protocolo|abertura)/i.test(cleanBody);
+      var isOpeningPartner = /^(exce[cç][aã]o de vpo encaminhada|e-mail de solicita[cç][aã]o de isen[cç][aã]o enviado|solicita[cç][aã]o de (contesta[cç][aã]o|atribui[cç][aã]o) enviada)/i.test(cleanBody);
+      if (isOpeningProto) {
+        if (seenOpeningKinds.proto) return;
+        seenOpeningKinds.proto = true;
+      }
+      if (isOpeningPartner) {
+        if (seenOpeningKinds.partner) return;
+        seenOpeningKinds.partner = true;
+      }
+
+      var normSnippet = cleanBody.toLowerCase().replace(/\s+/g, " ").slice(0, 120);
+      var dedupKey = authorClean.toLowerCase() + "|" + normSnippet + "|" + (tsMs ? Math.floor(tsMs / 60000) : 0);
+      if (seenExact[dedupKey]) return;
+      seenExact[dedupKey] = true;
+
+      var isSuccess = /card conclu[ií]do|isen[cç][aã]o aplicada no t[ií]tulo|realizada com sucesso|parecer formatado truckpag enviado/i.test(cleanBody);
+      var isWarn = /aguardando a[cç][aã]o do operador|observa[cç][aã]o\/pend[eê]ncia|n[aã]o aprovado|\[improcedente\]|\[observa[cç][aã]o\]/i.test(cleanBody);
+      var singleLine = cleanBody.replace(/\s+/g, " ").trim();
+      var summary = singleLine.length > 96 ? (singleLine.slice(0, 96) + "...") : singleLine;
+      var hasMore = cleanBody.indexOf("\n") !== -1 || cleanBody.length > 96;
+      var stableId = hashKeySimple((tsMs || seq) + "_" + authorClean + "_" + cleanBody.slice(0, 40));
 
       entries.push({
         idKey: stableId,
@@ -15513,7 +15591,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         author: authorClean,
         timeDisp: formatDisplayNoSeconds(stampRaw),
         fullBody: cleanBody,
-        summaryBody: cleanBody.replace(/\s+/g, " ").slice(0, 92) + (cleanBody.length > 92 ? "..." : ""),
+        summaryBody: summary,
+        hasMoreContent: hasMore,
         isSuccess: isSuccess,
         isWarn: isWarn,
         tsMs: tsMs || 0,
@@ -15521,20 +15600,21 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       });
     }
 
+    // Divide APENAS no início de cada carimbo [dd/MM/yyyy HH:mm(:ss) - Autor]:
+    // preservando parágrafos e listas de placas com linhas em branco dentro do mesmo e-mail!
     var rawDesc = String(t.description || "").trim();
     if (rawDesc) {
-      var blocks = rawDesc.split(/\n{2,}|(?=\[\d{2}\/\d{2}(?:\/\d{4})?\s+\d{2}:\d{2}(?::\d{2})?\s*-\s*[^\]]+\]:?)/g)
+      var blocks = rawDesc.split(/(?=\[\d{2}\/\d{2}(?:\/\d{4})?\s+\d{2}:\d{2}(?::\d{2})?\s*-\s*[^\]]+\]:?)/g)
         .map(function(s) { return s.trim(); }).filter(Boolean);
 
-      blocks.forEach(function(blk, idx) {
+      blocks.forEach(function(blk) {
         var m = blk.match(/^\[(\d{2}\/\d{2}(?:\/\d{4})?\s+\d{2}:\d{2}(?::\d{2})?)\s*-\s*([^\]]+)\]:?\s*([\s\S]*)$/);
         if (m) {
           var stampStr = m[1];
           var whoStr = m[2];
-          var bodyStr = m[3] || "";
-          var isMailEntry = /e-mail|email|retorno|aprova[cç][aã]o|envio|acionamento|movemais|financeiro/i.test(whoStr) && !/•\s*nota\b/i.test(whoStr);
+          var bodyStr = (m[3] || "").trim();
+          var isMailEntry = /e-mail|email|retorno|aprova[cç][aã]o|envio|acionamento|movemais|connectcar|conect|financeiro/i.test(whoStr) && !/•\s*nota\b/i.test(whoStr);
           var ms = parseStampWithSecondsToMs(stampStr, baseYear);
-          if (ms > 0 && !/:\d{2}:\d{2}$/.test(stampStr)) ms += Math.max(0, 59 - idx) * 1000;
           pushEntry(isMailEntry, stampStr, ms, whoStr, bodyStr);
         } else {
           pushEntry(false, t.startDate || "", baseMs, t.operator, blk);
@@ -15550,6 +15630,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       });
     }
 
+    // Ordenação estritamente cronológica (mais recente no topo, desempate pela ordem de inserção)
     entries.sort(function(a, b) {
       if (b.tsMs !== a.tsMs) return b.tsMs - a.tsMs;
       return a.seq - b.seq;
@@ -15558,7 +15639,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var mode = (drawerDraftState.ticketId === t.id && drawerDraftState.mode) ? drawerDraftState.mode : "note";
     var templates = getTemplatesForTicket(t);
     var showTpl = (mode === "client_email");
-    var partnerName = typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "Parceiro");
+    var partnerName = displayPartnerLabel(typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "Parceiro"));
     var canPartnerMail = String(partnerName).toUpperCase() !== "T.I";
 
     var tplOptionsHtml = '<option value="">Template rápido...</option>' +
@@ -15576,8 +15657,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var bubbleCls = "v66-chat-bubble" +
             (en.isSuccess ? " is-success" : (en.isWarn ? " is-partner-warn" : (en.isEmail ? " is-mail" : ""))) +
             (en.isEmail ? (" is-clickable-mail" + (isExpanded ? "" : " is-collapsed")) : "");
-          var clickAttr = en.isEmail ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\')" title="Clique para expandir ou recolher o e-mail"') : "";
+          var clickAttr = en.isEmail ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\')" title="Clique para expandir ou recolher o e-mail completo"') : "";
           var shownText = (!en.isEmail || isExpanded) ? en.fullBody : en.summaryBody;
+          var expandBadge = en.isEmail
+            ? ('<span class="v110-expand-hint">' + (isExpanded ? "▴ Recolher" : (en.hasMoreContent ? "▾ Expandir" : "▾ Ver")) + '</span>')
+            : "";
 
           return (
             '<div class="v66-chat-row">' +
@@ -15588,6 +15672,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                     '<span class="v66-chat-dot" style="background:' + st.color + ';"></span>' +
                     escapeHtml(en.author) +
                     '<span class="v66-chat-kind">' + escapeHtml(en.kindTag) + '</span>' +
+                    expandBadge +
                   '</span>' +
                   '<span class="v66-chat-time">' + escapeHtml(en.timeDisp) + '</span>' +
                 '</div>' +
@@ -15599,7 +15684,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 
     var placeholderTxt = mode === "note"
       ? "Escrever nota interna para a equipe..."
-      : (mode === "client_email" ? "Escrever e-mail para o cliente (enviado na conversa do chamado)..." : ("Escrever e-mail para " + partnerName + " (com todos em cópia)..."));
+      : (mode === "client_email" ? "Escrever resposta simples/humanizada para o cliente..." : ("Escrever resposta simples/humanizada para " + partnerName + "..."));
 
     return (
       '<div class="v66-chat-card" id="v61UnifiedObsBox">' +
@@ -15680,7 +15765,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var mode = drawerDraftState.mode || "note";
     var op = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(getActiveOperator()) : getActiveOperator();
     var now = new Date();
-    var stampSec = nowStampWithSeconds();
+    var stampSec = nowStampWithSeconds(now);
 
     if (mode === "client_email" && !String(t.clientEmail || "").trim()) {
       showToast("Cadastre o e-mail do cliente antes de enviar.", true);
@@ -15692,6 +15777,40 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     t.description = t.description ? (newLine + "\n\n" + t.description) : newLine;
     t.updatedAt = now.toISOString();
 
+    var payload = {
+      apiKey: typeof API_KEY !== "undefined" ? API_KEY : "",
+      action: "update",
+      id: t.id,
+      actingOperator: op,
+      operatorName: op,
+      skipBackendDescLog: true
+    };
+
+    if (mode === "client_email") {
+      t.emailSentAt = now.toISOString();
+      t.emailSentBy = op;
+      payload.sendPartnerReturn = true;
+      payload.partnerReturnMsg = msg;
+    } else if (mode === "partner_email") {
+      // Ao responder ao parceiro via e-mail:
+      // 1) Assina como operador ativo (op)
+      // 2) Devolve automaticamente o status/responsabilidade para o parceiro!
+      t.partnerNotifiedAt = now.toISOString();
+      t.emailSentBy = op;
+      if (t.solicitacao === "Isenção") {
+        var curAppr = String(t.approvalStatus || "").toUpperCase();
+        if (curAppr === "REJECTED") t.approvalStatus = "WAITING_APPROVAL";
+        else if (curAppr === "FINANCE_PENDING_OPERATOR") t.approvalStatus = "APPROVED";
+        t.vpoStatus = "";
+      } else {
+        t.vpoStatus = "WAITING_PARTNER";
+      }
+      payload.sendToPartnerFromChat = true;
+      payload.partnerChatMsg = msg;
+    }
+
+    payload.ticket = t;
+
     drawerDraftState.text = "";
     drawerDraftState.templateKey = "";
     drawerDraftState.mode = "note";
@@ -15700,23 +15819,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     if (typeof saveStoredTickets === "function") saveStoredTickets();
     if (typeof registerPendingOp === "function") registerPendingOp("update", t);
 
-    var payload = {
-      apiKey: typeof API_KEY !== "undefined" ? API_KEY : "",
-      action: "update",
-      id: t.id,
-      ticket: t,
-      skipBackendDescLog: true
-    };
-    if (mode === "client_email") {
-      t.emailSentAt = now.toISOString();
-      t.emailSentBy = op;
-      payload.sendPartnerReturn = true;
-      payload.partnerReturnMsg = msg;
-    } else if (mode === "partner_email") {
-      t.partnerNotifiedAt = now.toISOString();
-      payload.sendToPartnerFromChat = true;
-      payload.partnerChatMsg = msg;
-    }
+    try {
+      var exMetaKey = "truckpag_exemption_meta_v62";
+      var rawMeta = localStorage.getItem(exMetaKey);
+      var metaMap = rawMeta ? JSON.parse(rawMeta) : {};
+      metaMap[t.id] = Object.assign({}, metaMap[t.id] || {}, {
+        vpoStatus: t.vpoStatus || "",
+        approvalStatus: t.approvalStatus || "",
+        emailSentBy: op
+      });
+      localStorage.setItem(exMetaKey, JSON.stringify(metaMap));
+    } catch (eMeta) {}
 
     fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
@@ -15725,11 +15838,12 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       body: JSON.stringify(payload)
     }).then(function() {
       if (typeof confirmPendingOp === "function") confirmPendingOp(t.id);
-      showToast(mode === "note" ? "Nota interna registrada." : "E-mail enviado e registrado no histórico!");
+      showToast(mode === "note" ? "Nota interna registrada." : "E-mail enviado com assinatura de " + op + "!");
     }).catch(function() {
       showToast("Salvo localmente; sincronização pendente.", true);
     });
 
+    if (typeof window.renderAll === "function") window.renderAll();
     renderOrderedDrawerLayout(t, false);
   };
 
@@ -15860,8 +15974,70 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     };
   }
 
+  // =========================================================================
+  // CONTESTAÇÃO (EIXO INDEVIDO + COBRANÇA EM DUPLICIDADE COM FOTO/ARQUIVO + AUTUAÇÃO)
+  // & COBRANÇA FORA DA TAG (PLACA + LINK DINÂMICO "+" + ALERTA DE DUPLICIDADE)
+  // =========================================================================
   var contestFiles = [];
   var contestRows = [];
+  var foraTagItems = [{ plate: "", link: "" }];
+
+  function normalizePlateCode(raw) {
+    return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+  }
+
+  function extractConcessionaireKeyFromUrl(rawLink) {
+    var s = String(rawLink || "").trim().toLowerCase();
+    if (!s) return "";
+    try {
+      var withProto = /^https?:\/\//.test(s) ? s : ("https://" + s);
+      var u = new URL(withProto);
+      return u.hostname.replace(/^www\./, "").replace(/^app\./, "");
+    } catch (e) {
+      return s.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].split("?")[0];
+    }
+  }
+
+  function findDuplicateOpenForaTagCard(itemsToCheck) {
+    var openCards = (window.allTickets || []).filter(function(t) {
+      return t && t.status === "Em andamento" && t.solicitacao === "Cobrança fora da TAG";
+    });
+    for (var i = 0; i < itemsToCheck.length; i++) {
+      var candPlate = normalizePlateCode(itemsToCheck[i].plate);
+      var candConc = extractConcessionaireKeyFromUrl(itemsToCheck[i].link);
+      if (!candPlate || !candConc) continue;
+
+      for (var j = 0; j < openCards.length; j++) {
+        var oc = openCards[j];
+        var existingPairs = [];
+        if (oc.foraTagJson) {
+          try {
+            var arr = JSON.parse(oc.foraTagJson);
+            if (Array.isArray(arr)) existingPairs = arr;
+          } catch (eP) {}
+        }
+        if (!existingPairs.length) {
+          var pls = String(oc.vpoPlates || oc.description || "").match(/[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}/gi) || [];
+          var lks = String(oc.bitrixLink || oc.description || "").match(/https?:\/\/[^\s,;)"']+/gi) || [];
+          pls.forEach(function(p) {
+            existingPairs.push({ plate: p, link: lks[0] || oc.bitrixLink || "" });
+          });
+        }
+        for (var k = 0; k < existingPairs.length; k++) {
+          var exPlate = normalizePlateCode(existingPairs[k].plate);
+          var exConc = extractConcessionaireKeyFromUrl(existingPairs[k].link);
+          if (exPlate === candPlate && exConc && exConc === candConc) {
+            return {
+              plate: candPlate,
+              concessionaire: candConc,
+              existingTicket: oc
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
 
   async function extractMoveMaisPdfPassages(arrayBuffer) {
     if (!window.pdfjsLib) return [];
@@ -15898,7 +16074,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           else if (w.x >= 312 && w.x < 362) catTokens.push(w.str);
           else if (w.x >= 362 && w.x < 438) concTokens.push(w.str);
           else if (w.x >= 438 && w.x < 508) locTokens.push(w.str);
-          else if (w.x >= 508 && w.x < 543) valTokens.push(w.str);
+          else if (w.x >= 508 && w.x < 565) valTokens.push(w.str);
         });
 
         var plateStr = (plateTokens.join("").match(/[A-Z]{3}[0-9][A-Z0-9][0-9]{2}/i) || [plateTokens.join(" ")])[0].toUpperCase();
@@ -15916,17 +16092,41 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           plate: plateStr || "-",
           axleCharged: axleNum,
           plaza: plazaFull,
-          value: valTokens.join(" ").trim() || "-",
+          value: valTokens.join(" ").trim() || "",
           axleCorrect: ""
         });
       });
+
+      // Fallback genérico para PDFs de faturas/relatórios com layout livre (filtra placa, data/hora, valor, praça)
+      if (!extracted.length) {
+        var fullPageText = items.map(function(i) { return i.str; }).join(" ");
+        var freeRows = parseFreeTextDuplicatePassages(fullPageText);
+        freeRows.forEach(function(fr) { extracted.push(fr); });
+      }
     }
     return extracted;
   }
 
+  function parseFreeTextDuplicatePassages(rawText) {
+    var text = String(rawText || "");
+    var plates = text.match(/\b[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}\b/gi) || [];
+    var dates = text.match(/\b\d{2}\/\d{2}\/\d{2,4}(?:\s+\d{2}:\d{2}(?::\d{2})?)?\b/g) || [];
+    var values = text.match(/(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/g) || [];
+    if (!plates.length && !dates.length && !values.length) return [];
+    return [{
+      txId: "-",
+      plate: plates[0] ? normalizePlateCode(plates[0]) : "",
+      dateTime: dates[0] || "",
+      plaza: "",
+      value: values.slice(0, 2).join(" / "),
+      axleCharged: "-",
+      axleCorrect: ""
+    }];
+  }
+
   function parseTabularContestText(text) {
     var lines = String(text || "").split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
-    if (lines.length < 2) return [];
+    if (lines.length < 2) return parseFreeTextDuplicatePassages(text);
     var sep = lines[0].indexOf(";") !== -1 ? ";" : (lines[0].indexOf("\t") !== -1 ? "\t" : ",");
     var hdr = lines[0].split(sep).map(function(h) { return h.replace(/^["']|["']$/g, "").trim().toLowerCase(); });
     var iTx = hdr.findIndex(function(h) { return /transaction|^id$/i.test(h); });
@@ -15951,15 +16151,33 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         plate: pl[0].replace("-", "").toUpperCase(),
         axleCharged: axM ? axM[1] : (catRaw || "-"),
         plaza: iCn >= 0 ? (cols[iCn] || "-") : "-",
-        value: iVl >= 0 ? (cols[iVl] || "-") : "-",
+        value: iVl >= 0 ? (cols[iVl] || "") : "",
         axleCorrect: ""
       });
     }
     return out;
   }
 
+  function filterDuplicateSameDateTimeRows(rows) {
+    if (!Array.isArray(rows) || rows.length <= 2) return rows;
+    // Se o relatório tiver várias passagens da placa, prioriza automaticamente as que compartilham mesma placa + data/hora/minuto
+    var keyCounts = {};
+    rows.forEach(function(r) {
+      var dtMin = String(r.dateTime || "").trim().slice(0, 16);
+      var k = (r.plate || "") + "|" + dtMin;
+      if (dtMin && dtMin !== "-") keyCounts[k] = (keyCounts[k] || 0) + 1;
+    });
+    var dupMatches = rows.filter(function(r) {
+      var dtMin = String(r.dateTime || "").trim().slice(0, 16);
+      return keyCounts[(r.plate || "") + "|" + dtMin] > 1;
+    });
+    return dupMatches.length > 0 ? dupMatches : rows;
+  }
+
   async function handleContestFilesSelected(fileList) {
     if (!fileList || !fileList.length) return;
+    var sub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+
     for (var i = 0; i < fileList.length; i++) {
       var file = fileList[i];
       var b64 = await new Promise(function(res, rej) {
@@ -15970,32 +16188,61 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       });
 
       var ext = (file.name.split(".").pop() || "").toLowerCase();
+      var isImage = /^(png|jpg|jpeg|webp|gif|bmp)$/i.test(ext) || /^image\//i.test(file.type || "");
       var parsedRows = [];
+
       try {
-        if (ext === "pdf") {
-          var buf = await file.arrayBuffer();
-          parsedRows = await extractMoveMaisPdfPassages(buf);
-        } else if ((ext === "xlsx" || ext === "xls") && window.XLSX) {
-          var ab = await file.arrayBuffer();
-          var wb = XLSX.read(ab, { type: "array" });
-          var csv = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: ";" });
-          parsedRows = parseTabularContestText(csv);
+        if (!isImage) {
+          if (ext === "pdf") {
+            var buf = await file.arrayBuffer();
+            parsedRows = await extractMoveMaisPdfPassages(buf);
+          } else if ((ext === "xlsx" || ext === "xls") && window.XLSX) {
+            var ab = await file.arrayBuffer();
+            var wb = XLSX.read(ab, { type: "array" });
+            var csv = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: ";" });
+            parsedRows = parseTabularContestText(csv);
+          } else {
+            var txt = await file.text();
+            parsedRows = parseTabularContestText(txt);
+          }
         } else {
-          var txt = await file.text();
-          parsedRows = parseTabularContestText(txt);
+          // Extrai placa do nome da imagem caso exista (ex.: print_ABC1D23.png) e cria linha editável pronta
+          var namePlate = (file.name.match(/[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}/i) || [""])[0];
+          if (!contestRows.length) {
+            parsedRows = [{
+              txId: "-",
+              plate: namePlate ? normalizePlateCode(namePlate) : "",
+              plaza: "",
+              dateTime: "",
+              value: "",
+              axleCharged: "-",
+              axleCorrect: ""
+            }];
+          }
         }
       } catch (err) {
         console.warn("Falha ao ler arquivo de contestação:", err);
       }
 
+      if (sub === "DUPLICIDADE" && parsedRows.length > 2) {
+        parsedRows = filterDuplicateSameDateTimeRows(parsedRows);
+      }
+
       if (!contestFiles.some(function(f) { return f.name === file.name && f.size === file.size; })) {
-        contestFiles.push({ name: file.name, size: file.size, mimeType: file.type || "application/pdf", base64: b64 });
+        contestFiles.push({ name: file.name, size: file.size, mimeType: file.type || (isImage ? "image/png" : "application/pdf"), base64: b64 });
       }
       parsedRows.forEach(function(nr) {
-        var dup = contestRows.some(function(er) { return er.txId !== "-" && er.txId === nr.txId && er.plate === nr.plate; });
+        var dup = contestRows.some(function(er) {
+          return er.txId && er.txId !== "-" && er.txId === nr.txId && er.plate === nr.plate;
+        });
         if (!dup) contestRows.push(nr);
       });
     }
+
+    if (sub === "DUPLICIDADE" && !contestRows.length) {
+      contestRows.push({ txId: "-", plate: "", plaza: "", dateTime: "", value: "", axleCharged: "-", axleCorrect: "" });
+    }
+
     renderContestModalRows();
     syncContestInternalNoteOnly();
   }
@@ -16011,6 +16258,21 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     if (contestRows[idx]) contestRows[idx].axleCorrect = val;
   };
 
+  window.v110UpdateContestRowField = function(idx, field, val) {
+    if (!contestRows[idx]) return;
+    contestRows[idx][field] = field === "plate" ? normalizePlateCode(val) : val;
+  };
+
+  window.v110AddContestDupRow = function() {
+    contestRows.push({ txId: "-", plate: "", plaza: "", dateTime: "", value: "", axleCharged: "-", axleCorrect: "" });
+    renderContestModalRows();
+  };
+
+  window.v110RemoveContestRow = function(idx) {
+    contestRows.splice(idx, 1);
+    renderContestModalRows();
+  };
+
   window.v110ApplyContestAxleAll = function() {
     var v = (document.getElementById("v110MasterAxle") || {}).value;
     if (!v) return;
@@ -16023,14 +16285,22 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var obsEl = document.getElementById("v110ContestInternalObs");
     if (!descEl) return;
     var obs = (obsEl ? obsEl.value : "").trim();
-    descEl.value = obs || ("Contestação registrada (" + contestRows.length + " passagem(ns)).");
+    descEl.value = obs || ("Contestação registrada (" + Math.max(1, contestRows.length) + " registro(s)).");
   }
 
   function renderContestModalRows() {
     var filesBox = document.getElementById("v110ContestFilesPills");
     var batchBar = document.getElementById("v110ContestBatchBar");
     var listEl = document.getElementById("v110ContestPlatesOnlyList");
+    var dupAddBtn = document.getElementById("v110BtnAddDupRow");
+    var dzHint = document.getElementById("v110ContestDropHint");
     var sub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+
+    if (dzHint) {
+      dzHint.textContent = sub === "DUPLICIDADE"
+        ? "Aceita foto/print da passagem duplicada (PNG, JPG ou Ctrl+V) e relatório PDF, CSV ou Excel"
+        : "Aceita 1 ou mais extratos PDF MoveMais, CSV, Excel ou imagem";
+    }
 
     if (filesBox) {
       filesBox.innerHTML = contestFiles.map(function(f, i) {
@@ -16042,7 +16312,31 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
 
     if (batchBar) batchBar.style.display = (sub === "DIVERGENCIA_EIXOS" && contestRows.length > 0) ? "flex" : "none";
+    if (dupAddBtn) dupAddBtn.style.display = (sub === "DUPLICIDADE") ? "inline-flex" : "none";
     if (!listEl) return;
+
+    if (sub === "DUPLICIDADE") {
+      if (!contestRows.length) {
+        contestRows.push({ txId: "-", plate: "", plaza: "", dateTime: "", value: "", axleCharged: "-", axleCorrect: "" });
+      }
+      listEl.innerHTML =
+        '<div style="font-size:10.5px;font-weight:700;color:var(--ref-green);margin-top:4px;">Dados filtrados da passagem em duplicidade (confira ou preencha se veio de foto/print):</div>' +
+        contestRows.map(function(r, idx) {
+          return (
+            '<div class="v110-dup-row-card">' +
+              '<input class="edit-input" type="text" placeholder="Placa *" maxlength="8" value="' + escapeHtml(r.plate === "-" ? "" : (r.plate || "")) + '" oninput="this.value=this.value.toUpperCase();window.v110UpdateContestRowField(' + idx + ',\'plate\',this.value)" />' +
+              '<input class="edit-input" type="text" placeholder="Local / Concessionária / Praça *" value="' + escapeHtml(r.plaza === "-" ? "" : (r.plaza || "")) + '" oninput="window.v110UpdateContestRowField(' + idx + ',\'plaza\',this.value)" />' +
+              '<input class="edit-input" type="text" placeholder="Data / Hora *" value="' + escapeHtml(r.dateTime === "-" ? "" : (r.dateTime || "")) + '" oninput="window.v110UpdateContestRowField(' + idx + ',\'dateTime\',this.value)" />' +
+              '<input class="edit-input" type="text" placeholder="Valores (R$) *" value="' + escapeHtml(r.value === "-" ? "" : (r.value || "")) + '" oninput="window.v110UpdateContestRowField(' + idx + ',\'value\',this.value)" />' +
+              (contestRows.length > 1
+                ? ('<button type="button" class="btn-stamp" title="Remover linha" onclick="window.v110RemoveContestRow(' + idx + ')">✕</button>')
+                : '<span></span>') +
+            '</div>'
+          );
+        }).join("");
+      return;
+    }
+
     if (sub !== "DIVERGENCIA_EIXOS" || !contestRows.length) {
       listEl.innerHTML = contestRows.length ? ('<div style="font-size:11.5px;color:var(--ref-green);">' + contestRows.length + ' passagem(ns) carregada(s) para envio.</div>') : "";
       return;
@@ -16086,10 +16380,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       '</div>' +
       '<div id="v110ContestUploadSection" class="v68-vpo-section-block">' +
         '<div class="v85-dropzone" id="v110ContestDropzone">' +
-          '<strong>📥 Arraste o(s) arquivo(s) aqui ou clique para importar</strong>' +
-          '<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Aceita 1 ou mais extratos PDF MoveMais, CSV ou Excel (de uma só vez ou um por vez)</div>' +
+          '<strong>📥 Arraste arquivo(s) ou foto/print aqui, clique para importar ou cole (Ctrl+V)</strong>' +
+          '<div id="v110ContestDropHint" style="font-size:11px;color:var(--text-muted);margin-top:3px;">Aceita extratos PDF MoveMais, CSV, Excel ou foto/print da passagem</div>' +
         '</div>' +
-        '<input type="file" id="v110ContestFileInput" accept=".pdf,.csv,.xlsx,.xls,.txt" multiple style="display:none;" />' +
+        '<input type="file" id="v110ContestFileInput" accept=".pdf,.csv,.xlsx,.xls,.txt,.png,.jpg,.jpeg,.webp" multiple style="display:none;" />' +
         '<div id="v110ContestFilesPills"></div>' +
         '<div id="v110ContestBatchBar" style="display:none;gap:8px;align-items:center;margin-top:6px;">' +
           '<select class="edit-select" id="v110MasterAxle" style="flex:1;">' +
@@ -16098,7 +16392,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           '</select>' +
           '<button type="button" class="btn-stamp" onclick="window.v110ApplyContestAxleAll()">Aplicar em todas</button>' +
         '</div>' +
-        '<div id="v110ContestPlatesOnlyList" style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto;margin-top:4px;"></div>' +
+        '<div id="v110ContestPlatesOnlyList" style="display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;margin-top:4px;"></div>' +
+        '<div><button type="button" class="btn-stamp" id="v110BtnAddDupRow" style="display:none;" onclick="window.v110AddContestDupRow()">+ Adicionar passagem</button></div>' +
       '</div>' +
       '<div>' +
         '<label class="edit-label">Informações adicionais / Observações (Nota interna — não vai no e-mail)</label>' +
@@ -16124,17 +16419,245 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         fi.value = "";
       });
     }
+
+    // Suporte a Ctrl+V de print/foto diretamente na Etapa 3 de Contestação
+    document.addEventListener("paste", function(ev) {
+      var cBox = document.getElementById("v110ContestBox");
+      if (!cBox || cBox.style.display === "none") return;
+      var items = ev.clipboardData && ev.clipboardData.items;
+      if (!items) return;
+      var files = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file") {
+          var f = items[i].getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length > 0) {
+        handleContestFilesSelected(files);
+        showToast("Print/arquivo colado na contestação!");
+      }
+    });
   }
 
-  window.v110OnSubtypeChange = function() { renderContestModalRows(); syncContestInternalNoteOnly(); };
+  // =========================================================================
+  // COBRANÇA FORA DA TAG — DOM E CONTROLES DINÂMICOS (PLACA + LINK COM BOTÃO "+")
+  // =========================================================================
+  function renderForaTagRows() {
+    var wrap = document.getElementById("v110ForaTagRowsWrap");
+    if (!wrap) return;
+    if (!foraTagItems.length) foraTagItems = [{ plate: "", link: "" }];
+    wrap.innerHTML = foraTagItems.map(function(it, idx) {
+      return (
+        '<div class="v110-foratag-row">' +
+          '<input class="edit-input" type="text" maxlength="8" placeholder="Placa * (ex: RAJ1F18)" value="' + escapeHtml(it.plate || "") + '" oninput="this.value=this.value.toUpperCase();window.v110SetForaTagField(' + idx + ',\'plate\',this.value)" />' +
+          '<input class="edit-input" type="url" placeholder="Link da plataforma da concessionária * (https://...)" value="' + escapeHtml(it.link || "") + '" oninput="window.v110SetForaTagField(' + idx + ',\'link\',this.value)" />' +
+          (foraTagItems.length > 1
+            ? ('<button type="button" class="btn-stamp" title="Remover placa" onclick="window.v110RemoveForaTagRow(' + idx + ')">✕</button>')
+            : '<span></span>') +
+        '</div>'
+      );
+    }).join("");
+    syncForaTagInternalDesc();
+  }
+
+  window.v110SetForaTagField = function(idx, field, val) {
+    if (!foraTagItems[idx]) return;
+    foraTagItems[idx][field] = field === "plate" ? normalizePlateCode(val) : String(val || "").trim();
+    // Auto-extrai placa da URL caso o link contenha ?licensePlates=RAJ1F18 e a placa esteja vazia
+    if (field === "link" && !foraTagItems[idx].plate) {
+      var mPl = String(val || "").match(/licensePlates?=([A-Z]{3}[0-9][A-Z0-9][0-9]{2})/i);
+      if (mPl) {
+        foraTagItems[idx].plate = normalizePlateCode(mPl[1]);
+        renderForaTagRows();
+        return;
+      }
+    }
+    syncForaTagInternalDesc();
+  };
+
+  window.v110AddForaTagRow = function() {
+    foraTagItems.push({ plate: "", link: "" });
+    renderForaTagRows();
+  };
+
+  window.v110RemoveForaTagRow = function(idx) {
+    if (foraTagItems.length <= 1) return;
+    foraTagItems.splice(idx, 1);
+    renderForaTagRows();
+  };
+
+  function syncForaTagInternalDesc() {
+    var descEl = document.getElementById("modalDescInput");
+    var obsEl = document.getElementById("v110ForaTagInternalObs");
+    if (!descEl) return;
+    var obs = (obsEl ? obsEl.value : "").trim();
+    descEl.value = obs || ("Cobrança fora da TAG (" + foraTagItems.length + " placa(s)).");
+  }
+  window.v110SyncForaTagObs = syncForaTagInternalDesc;
+
+  function ensureForaTagStep3Dom() {
+    var form = document.getElementById("newDemandForm");
+    if (!form || document.getElementById("v110ForaTagBox")) return;
+
+    var box = document.createElement("div");
+    box.id = "v110ForaTagBox";
+    box.className = "form-col-full";
+    box.style.cssText = "display:none;flex-direction:column;gap:10px;";
+    box.innerHTML =
+      '<div id="v110ForaTagEmailSlot"></div>' +
+      '<div class="v68-vpo-section-block">' +
+        '<div class="v68-vpo-block-title">Placa(s) e Plataforma(s) da Concessionária</div>' +
+        '<div style="display:grid;grid-template-columns:135px 1fr 32px;gap:8px;font-size:10.5px;font-weight:700;color:var(--ref-text-muted);padding:0 2px;">' +
+          '<span>Placa *</span><span>Link da plataforma da concessionária *</span><span></span>' +
+        '</div>' +
+        '<div id="v110ForaTagRowsWrap" style="display:flex;flex-direction:column;gap:7px;"></div>' +
+        '<div style="margin-top:4px;">' +
+          '<button type="button" class="btn-stamp" onclick="window.v110AddForaTagRow()" style="padding:5px 12px;font-size:11.5px;">+ Adicionar placa e link</button>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<label class="edit-label">Observações internas (opcional — não vai no e-mail)</label>' +
+        '<textarea class="edit-textarea" id="v110ForaTagInternalObs" rows="2" placeholder="Anotação interna da equipe (opcional)..." oninput="window.v110SyncForaTagObs()"></textarea>' +
+      '</div>';
+
+    var summaryBox = document.getElementById("v59SummaryBox");
+    if (summaryBox && summaryBox.parentNode === form) form.insertBefore(box, summaryBox);
+    else form.appendChild(box);
+
+    renderForaTagRows();
+  }
+
+  window.v110ValidateStep3Custom = function(servName, emailVal) {
+    var emailInp = document.getElementById("modalClientEmailInput");
+    var validEmails = String(emailVal || "").split(/[,;]+/).map(function(s) { return s.trim(); }).filter(function(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); });
+
+    if (servName === "Contestação") {
+      if (!validEmails.length) {
+        showToast("Informe um e-mail válido do cliente.", true);
+        if (emailInp) emailInp.focus();
+        return false;
+      }
+      var sub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+      if (sub === "DUPLICIDADE") {
+        if (!contestFiles.length) {
+          showToast("Importe o arquivo ou foto/print da passagem em duplicidade.", true);
+          return false;
+        }
+        var validDupRows = contestRows.filter(function(r) {
+          return normalizePlateCode(r.plate).length >= 7 && String(r.plaza || "").trim() && String(r.dateTime || "").trim() && String(r.value || "").trim();
+        });
+        if (!validDupRows.length) {
+          showToast("Preencha Placa, Local/Concessionária/Praça, Data/Hora e Valores da passagem duplicada.", true);
+          return false;
+        }
+      } else if (sub === "DIVERGENCIA_EIXOS") {
+        if (!contestFiles.length && !contestRows.length) {
+          showToast("Importe o extrato com as passagens para contestação.", true);
+          return false;
+        }
+        var missingAxle = contestRows.some(function(r) { return !String(r.axleCorrect || "").trim(); });
+        if (contestRows.length > 0 && missingAxle) {
+          showToast("Selecione o eixo correto para todas as passagens importadas.", true);
+          return false;
+        }
+      }
+      syncContestInternalNoteOnly();
+      return true;
+    }
+
+    if (servName === "Cobrança fora da TAG") {
+      if (!validEmails.length) {
+        showToast("Informe um e-mail válido do cliente.", true);
+        if (emailInp) emailInp.focus();
+        return false;
+      }
+      var cleanItems = foraTagItems.map(function(it) {
+        return { plate: normalizePlateCode(it.plate), link: String(it.link || "").trim() };
+      }).filter(function(it) { return it.plate || it.link; });
+
+      if (!cleanItems.length) {
+        showToast("Informe ao menos uma placa e o link da plataforma da concessionária.", true);
+        return false;
+      }
+      for (var i = 0; i < cleanItems.length; i++) {
+        if (cleanItems[i].plate.length < 7) {
+          showToast("Informe uma placa válida (7 caracteres) na linha " + (i + 1) + ".", true);
+          return false;
+        }
+        if (!cleanItems[i].link || cleanItems[i].link.indexOf(".") === -1) {
+          showToast("Informe o link da plataforma da concessionária na linha " + (i + 1) + ".", true);
+          return false;
+        }
+      }
+
+      // Trava / Alerta de segurança contra card duplicado em aberto (mesma placa + concessionária)
+      var dupInfo = findDuplicateOpenForaTagCard(cleanItems);
+      if (dupInfo) {
+        var ex = dupInfo.existingTicket;
+        var alertMsg =
+          "⚠️ ALERTA DE DUPLICIDADE\n\n" +
+          "Já existe um card EM ABERTO para a placa " + dupInfo.plate + " na concessionária " + dupInfo.concessionaire + ":\n" +
+          "• Cliente: " + (ex.client || "-") + "\n" +
+          "• Protocolo: " + (ex.ipProtocol || ex.id) + "\n" +
+          "• Aberto em: " + (ex.startDate || "-") + "\n\n" +
+          "Deseja prosseguir mesmo assim e abrir um novo card?";
+        showToast("Alerta: Placa " + dupInfo.plate + " já possui card em aberto nesta concessionária!", true);
+        if (!window.confirm(alertMsg)) {
+          return false;
+        }
+      }
+
+      syncForaTagInternalDesc();
+      return true;
+    }
+
+    return null;
+  };
+
+  window.v110AppendSummaryRows = function(servVal, rows) {
+    if (servVal === "Contestação") {
+      var sub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+      var subLabels = { "DIVERGENCIA_EIXOS": "Cobrança de eixo indevido", "DUPLICIDADE": "Cobrança em duplicidade", "AUTUACAO": "Autuação" };
+      rows.push(["Tipo de contestação", subLabels[sub] || sub]);
+      rows.push(["Passagens / Registros", String(contestRows.length || 1)]);
+      var pls = Array.from(new Set(contestRows.map(function(r) { return r.plate; }).filter(function(p) { return p && p !== "-"; })));
+      if (pls.length) rows.push(["Placa(s)", pls.join(", ")]);
+      if (contestFiles.length) rows.push(["Anexo(s)", contestFiles.map(function(f) { return f.name; }).join(", ")]);
+      var obs = (document.getElementById("v110ContestInternalObs")?.value || "").trim();
+      if (obs) rows.push(["Nota interna", obs]);
+      return true;
+    }
+    if (servVal === "Cobrança fora da TAG") {
+      var validFt = foraTagItems.filter(function(x) { return x.plate || x.link; });
+      validFt.forEach(function(it, idx) {
+        rows.push(["Placa " + (idx + 1), (it.plate || "-") + " → " + (it.link || "-")]);
+      });
+      var obsFt = (document.getElementById("v110ForaTagInternalObs")?.value || "").trim();
+      if (obsFt) rows.push(["Nota interna", obsFt]);
+      return true;
+    }
+    return false;
+  };
+
+  window.v110OnSubtypeChange = function() {
+    var sub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+    if (sub === "DUPLICIDADE" && !contestRows.length) {
+      contestRows.push({ txId: "-", plate: "", plaza: "", dateTime: "", value: "", axleCharged: "-", axleCorrect: "" });
+    }
+    renderContestModalRows();
+    syncContestInternalNoteOnly();
+  };
   window.v110SyncContestObs = syncContestInternalNoteOnly;
 
-  function syncContestWizardView() {
+  function syncContestAndForaTagWizardView() {
     attachPhoneMasks();
     ensureContestStep3Dom();
+    ensureForaTagStep3Dom();
     var form = document.getElementById("newDemandForm");
-    var box = document.getElementById("v110ContestBox");
-    if (!form || !box) return;
+    var cBox = document.getElementById("v110ContestBox");
+    var ftBox = document.getElementById("v110ForaTagBox");
+    if (!form || !cBox || !ftBox) return;
 
     var retInp = document.getElementById("modalReturnDateInput");
     if (retInp && retInp.parentElement) retInp.parentElement.style.display = "none";
@@ -16146,35 +16669,58 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     var isStep2 = /2|classifica/i.test(stepText);
     var isStep3 = /3|dados/i.test(stepText);
 
+    // Etapa 2: Contestação e Cobrança fora da TAG aceitam APENAS MoveMais e Conect
     var terSel = document.getElementById("modalTerceiroSelect");
-    if (terSel && isStep2 && serv === "Contestação") {
+    if (terSel && isStep2 && (serv === "Contestação" || serv === "Cobrança fora da TAG")) {
       Array.from(terSel.options).forEach(function(o) {
         if (!o.value) return;
-        o.style.display = (o.value === "MoveMais" || o.value === "ConnectCar") ? "" : "none";
+        var isAllowed = (o.value === "MoveMais" || o.value === "Conect" || o.value === "ConnectCar");
+        o.style.display = isAllowed ? "" : "none";
       });
-      if (terSel.value !== "MoveMais" && terSel.value !== "ConnectCar") terSel.value = "MoveMais";
+      if (terSel.value !== "MoveMais" && terSel.value !== "Conect" && terSel.value !== "ConnectCar") {
+        terSel.value = "MoveMais";
+      }
     } else if (terSel && isStep2) {
-      Array.from(terSel.options).forEach(function(o) { optShow(o); });
+      Array.from(terSel.options).forEach(function(o) { o.style.display = ""; });
     }
-    function optShow(o) { o.style.display = ""; }
 
     var emailInp = document.getElementById("modalClientEmailInput");
     var emailWrap = emailInp ? emailInp.parentElement : null;
+    var isPed = prod.indexOf("PED") !== -1;
 
-    if (prod.indexOf("PED") !== -1 && serv === "Contestação" && isStep3) {
+    if (isPed && serv === "Contestação" && isStep3) {
+      ftBox.style.display = "none";
       var emailSlot = document.getElementById("v110ContestEmailSlot");
       if (emailSlot && emailWrap && emailWrap.parentElement !== emailSlot) emailSlot.appendChild(emailWrap);
       if (emailWrap) emailWrap.style.display = "block";
 
       var hc = document.getElementById("v45HelperContainer");
       if (hc) hc.style.display = "none";
+      var linkGrp = document.getElementById("modalLinkGroup");
+      if (linkGrp) linkGrp.style.display = "none";
       var descWrap = document.getElementById("modalDescInput")?.parentElement;
       if (descWrap) descWrap.style.display = "none";
 
       syncContestInternalNoteOnly();
-      box.style.display = "flex";
+      cBox.style.display = "flex";
+    } else if (isPed && serv === "Cobrança fora da TAG" && isStep3) {
+      cBox.style.display = "none";
+      var ftEmailSlot = document.getElementById("v110ForaTagEmailSlot");
+      if (ftEmailSlot && emailWrap && emailWrap.parentElement !== ftEmailSlot) ftEmailSlot.appendChild(emailWrap);
+      if (emailWrap) emailWrap.style.display = "block";
+
+      var hc2 = document.getElementById("v45HelperContainer");
+      if (hc2) hc2.style.display = "none";
+      var linkGrp2 = document.getElementById("modalLinkGroup");
+      if (linkGrp2) linkGrp2.style.display = "none";
+      var descWrap2 = document.getElementById("modalDescInput")?.parentElement;
+      if (descWrap2) descWrap2.style.display = "none";
+
+      syncForaTagInternalDesc();
+      ftBox.style.display = "flex";
     } else {
-      box.style.display = "none";
+      cBox.style.display = "none";
+      ftBox.style.display = "none";
     }
   }
 
@@ -16183,11 +16729,17 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     window.openNewModal = function() {
       contestFiles = [];
       contestRows = [];
+      foraTagItems = [{ plate: "", link: "" }];
       var r = origOpenNewModal.apply(this, arguments);
       var obsEl = document.getElementById("v110ContestInternalObs");
       if (obsEl) obsEl.value = "";
+      var ftObsEl = document.getElementById("v110ForaTagInternalObs");
+      if (ftObsEl) ftObsEl.value = "";
+      var subEl = document.getElementById("v110ContestSubtype");
+      if (subEl) subEl.value = "DIVERGENCIA_EIXOS";
       renderContestModalRows();
-      setTimeout(syncContestWizardView, 20);
+      renderForaTagRows();
+      setTimeout(syncContestAndForaTagWizardView, 20);
       return r;
     };
   }
@@ -16201,37 +16753,92 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           if (parsed.ticket.contact) parsed.ticket.contact = formatPhoneStateDddNumber(parsed.ticket.contact);
           parsed.internalNotesOnly = true;
           if (parsed.vpoExtraNotes) parsed.vpoExtraNotes = "";
+          var now = new Date();
+          var op = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(parsed.ticket.operator) : (parsed.ticket.operator || "Operador");
+          parsed.actingOperator = op;
 
           if (parsed.ticket.solicitacao === "Contestação") {
             var internalObs = (document.getElementById("v110ContestInternalObs")?.value || "").trim();
-            var op = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(parsed.ticket.operator) : (parsed.ticket.operator || "Operador");
-            parsed.ticket.description = internalObs ? ("[" + nowStampWithSeconds() + " - " + op + " • Nota]: " + internalObs) : "";
-            parsed.ticket.contestSubtype = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-            parsed.ticket.vpoPlates = Array.from(new Set(contestRows.map(function(r) { return r.plate; }).filter(Boolean))).join(", ");
-            if (contestRows[0]) {
-              parsed.ticket.contestTransactionId = contestRows[0].txId || "";
-              parsed.ticket.contestAxleCharged = contestRows[0].axleCharged || "";
+            var cSub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+            var cleanRows = contestRows.filter(function(r) { return (r.plate && r.plate !== "-") || r.txId !== "-" || r.plaza; });
+            var qtd = Math.max(1, cleanRows.length);
+
+            var cDescParts = [];
+            cDescParts.push("[" + nowStampWithSeconds(new Date(now.getTime() + 2000)) + " - " + op + " • E-mail]: Solicitação de contestação enviada por e-mail para " + displayPartnerLabel(parsed.ticket.terceiro || "MoveMais") + " (" + qtd + " registro(s)).");
+            if (String(parsed.ticket.clientEmail || "").trim()) {
+              cDescParts.push("[" + nowStampWithSeconds(new Date(now.getTime() + 1000)) + " - " + op + " • E-mail]: Confirmação de abertura de contestação enviada por e-mail ao cliente.");
             }
-            parsed.contestRows = contestRows;
+            if (internalObs) {
+              cDescParts.push("[" + nowStampWithSeconds(now) + " - " + op + " • Nota]: " + internalObs);
+            }
+
+            parsed.ticket.description = cDescParts.join("\n\n");
+            parsed.ticket.emailHistoryLogs = [];
+            parsed.ticket.contestSubtype = cSub;
+            parsed.ticket.vpoStatus = "WAITING_PARTNER";
+            parsed.ticket.vpoPlates = Array.from(new Set(cleanRows.map(function(r) { return r.plate; }).filter(Boolean))).join(", ");
+            if (cleanRows[0]) {
+              parsed.ticket.contestTransactionId = cleanRows[0].txId || "";
+              parsed.ticket.contestAxleCharged = cleanRows[0].axleCharged || "";
+              if (cSub === "DUPLICIDADE" && cleanRows[0].value) parsed.ticket.value = cleanRows[0].value;
+            }
+            parsed.contestRows = cleanRows;
             parsed.contestAttachments = contestFiles.map(function(f) {
               return { name: f.name, mimeType: f.mimeType, base64: f.base64 };
             });
-            parsed.contestObservation = "";
-            parsed.contestObservationInEmail = false;
             parsed.notifyClient = !!String(parsed.ticket.clientEmail || "").trim();
             parsed.notifyPartner = true;
 
             window.allTickets = (window.allTickets || []).map(function(tk) {
               return tk.id === parsed.ticket.id ? Object.assign({}, tk, {
                 description: parsed.ticket.description,
+                emailHistoryLogs: [],
+                contestSubtype: cSub,
+                vpoStatus: "WAITING_PARTNER",
                 vpoPlates: parsed.ticket.vpoPlates,
-                contestTransactionId: parsed.ticket.contestTransactionId
+                contestTransactionId: parsed.ticket.contestTransactionId,
+                value: parsed.ticket.value || tk.value
+              }) : tk;
+            });
+            if (typeof saveStoredTickets === "function") saveStoredTickets();
+          } else if (parsed.ticket.solicitacao === "Cobrança fora da TAG") {
+            var ftObs = (document.getElementById("v110ForaTagInternalObs")?.value || "").trim();
+            var cleanFt = foraTagItems.map(function(it) {
+              return { plate: normalizePlateCode(it.plate), link: String(it.link || "").trim() };
+            }).filter(function(it) { return it.plate && it.link; });
+
+            var ftDescParts = [];
+            ftDescParts.push("[" + nowStampWithSeconds(new Date(now.getTime() + 2000)) + " - " + op + " • E-mail]: Solicitação de atribuição (Cobrança fora da TAG) enviada para " + displayPartnerLabel(parsed.ticket.terceiro || "MoveMais") + ".");
+            if (String(parsed.ticket.clientEmail || "").trim()) {
+              ftDescParts.push("[" + nowStampWithSeconds(new Date(now.getTime() + 1000)) + " - " + op + " • E-mail]: Confirmação de abertura (Cobrança fora da TAG) enviada ao cliente.");
+            }
+            if (ftObs) {
+              ftDescParts.push("[" + nowStampWithSeconds(now) + " - " + op + " • Nota]: " + ftObs);
+            }
+
+            parsed.ticket.description = ftDescParts.join("\n\n");
+            parsed.ticket.emailHistoryLogs = [];
+            parsed.ticket.vpoStatus = "WAITING_PARTNER";
+            parsed.ticket.vpoPlates = cleanFt.map(function(x) { return x.plate; }).join(", ");
+            parsed.ticket.bitrixLink = cleanFt[0] ? cleanFt[0].link : "";
+            parsed.ticket.foraTagJson = JSON.stringify(cleanFt);
+            parsed.foraTagItems = cleanFt;
+            parsed.notifyClient = !!String(parsed.ticket.clientEmail || "").trim();
+            parsed.notifyPartner = true;
+
+            window.allTickets = (window.allTickets || []).map(function(tk) {
+              return tk.id === parsed.ticket.id ? Object.assign({}, tk, {
+                description: parsed.ticket.description,
+                emailHistoryLogs: [],
+                vpoStatus: "WAITING_PARTNER",
+                vpoPlates: parsed.ticket.vpoPlates,
+                bitrixLink: parsed.ticket.bitrixLink,
+                foraTagJson: parsed.ticket.foraTagJson
               }) : tk;
             });
             if (typeof saveStoredTickets === "function") saveStoredTickets();
           } else if (parsed.ticket.description && !/^\[/.test(parsed.ticket.description)) {
-            var opG = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(parsed.ticket.operator) : (parsed.ticket.operator || "Operador");
-            parsed.ticket.description = "[" + nowStampWithSeconds() + " - " + opG + " • Nota]: " + parsed.ticket.description.trim();
+            parsed.ticket.description = "[" + nowStampWithSeconds(now) + " - " + op + " • Nota]: " + parsed.ticket.description.trim();
           }
           opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
         }
@@ -16240,8 +16847,8 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     return origFetch.call(this, url, opts);
   };
 
-  document.addEventListener("click", function() { setTimeout(syncContestWizardView, 20); });
-  document.addEventListener("change", function() { setTimeout(syncContestWizardView, 20); });
+  document.addEventListener("click", function() { setTimeout(syncContestAndForaTagWizardView, 20); });
+  document.addEventListener("change", function() { setTimeout(syncContestAndForaTagWizardView, 20); });
   if (typeof window.renderAll === "function") window.renderAll();
 })();
 </script>
