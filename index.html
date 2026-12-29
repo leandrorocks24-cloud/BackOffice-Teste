@@ -13476,6 +13476,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           summaryBox.style.display = "flex";
         }
 
+        var hcLegacy = document.getElementById("v45HelperContainer");
+        if (hcLegacy) hcLegacy.style.display = "none";
+        if (typeof syncContestAndForaTagWizardView === "function") syncContestAndForaTagWizardView();
         var btnBack = document.getElementById("v59BtnBack");
         var btnNext = document.getElementById("v59BtnNext");
         var btnSub  = document.getElementById("v59BtnSubmit");
@@ -15247,7 +15250,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
   var st = document.createElement("style");
   st.id = "v110Styles";
   st.textContent =
-    "#v70ResumoClientReturnBar, .v68-vpo-alert-banner, .v64-pipeline-card, #v107HistoryFeedBox, #v104DrawerStatusChip { display: none !important; }" +
+    "#v70ResumoClientReturnBar, .v68-vpo-alert-banner, .v64-pipeline-card, #v107HistoryFeedBox, #v104DrawerStatusChip, #v45HelperContainer, #v45ContestBox, #v45TagBox { display: none !important; }" +
     ".v110-status-banner { padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; background: var(--ref-bg-card); border: 1px solid var(--ref-border-strong); color: var(--ref-green); display:flex; align-items:center; justify-content:space-between; }" +
     ".v110-status-banner.is-warn { color: var(--ref-yellow); border-color: var(--ref-yellow-border); background: var(--ref-yellow-bg); }" +
     ".v110-status-banner.is-purple { color: #D8B4FE; border-color: rgba(168,85,247,0.45); background: rgba(168,85,247,0.14); }" +
@@ -15376,6 +15379,9 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       return { label: "Em tratativa • " + pLabel, tone: "warn" };
     }
 
+    if (vpoSt === "CLIENT_PENDING_REPLY" || String(t.waitingClient || "").toLowerCase() === "true") {
+      return { label: "Pendente ação do operador", tone: "danger" };
+    }
     if (vpoSt === "NEEDS_OPERATOR_ACTION" || (!vpoSt && /observa[cç][aã]o\/pend[eê]ncia|\[improcedente\]|\[observa[cç][aã]o\]/i.test(firstBlock))) {
       return { label: "Pendente ação do operador", tone: "danger" };
     }
@@ -15657,10 +15663,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
           var bubbleCls = "v66-chat-bubble" +
             (en.isSuccess ? " is-success" : (en.isWarn ? " is-partner-warn" : (en.isEmail ? " is-mail" : ""))) +
             (en.isEmail ? (" is-clickable-mail" + (isExpanded ? "" : " is-collapsed")) : "");
-          var clickAttr = en.isEmail ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\')" title="Clique para expandir ou recolher o e-mail completo"') : "";
+          var clickAttr = needsExpandControl ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\')" title="Clique para expandir ou recolher o e-mail completo"') : "";
           var shownText = (!en.isEmail || isExpanded) ? en.fullBody : en.summaryBody;
-          var expandBadge = en.isEmail
-            ? ('<span class="v110-expand-hint">' + (isExpanded ? "▴ Recolher" : (en.hasMoreContent ? "▾ Expandir" : "▾ Ver")) + '</span>')
+          var needsExpandControl = en.isEmail && (en.fullBody.indexOf("\n") !== -1 || en.fullBody.length > 78);
+          var expandBadge = needsExpandControl
+            ? ('<span class="v110-expand-hint">' + (isExpanded ? "▴ Recolher" : "▾ Ver") + '</span>')
             : "";
 
           return (
@@ -15789,6 +15796,10 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     if (mode === "client_email") {
       t.emailSentAt = now.toISOString();
       t.emailSentBy = op;
+      t.waitingClient = "false";
+      if (String(t.vpoStatus || "").toUpperCase() === "CLIENT_PENDING_REPLY") {
+        t.vpoStatus = "WAITING_PARTNER";
+      }
       payload.sendPartnerReturn = true;
       payload.partnerReturnMsg = msg;
     } else if (mode === "partner_email") {
