@@ -6083,7 +6083,7 @@ table.dense-table tbody tr:hover td,
   <!-- Topbar -->
   <header class="topbar topbar-centered-cta">
     <div class="brand-section">
-      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V88-EXACT</span></div>
+      <div class="brand-logo-text">Central de Demandas <span style="font-size:10px;opacity:.7;font-weight:700;margin-left:6px;">V110</span></div>
     </div>
 
     <div class="topbar-center-action" id="topbarCenterNewDemand">
@@ -7909,9 +7909,18 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         Object.keys(currentOps).forEach(function(opId) {
           var op = currentOps[opId];
           if (!op) { delete currentOps[opId]; opsModified = true; return; }
-          if (op.confirmed || (op.action === "delete" && !sheetMap[opId]) || (op.action !== "delete" && sheetMap[opId])) {
+          if (op.confirmed || (op.action === "delete" && !sheetMap[opId])) {
             delete currentOps[opId];
             opsModified = true;
+            return;
+          }
+          if (op.action !== "delete" && sheetMap[opId] && op.ticket) {
+            var sTs = Date.parse(sheetMap[opId].updatedAt || "") || 0;
+            var lTs = Date.parse(op.ticket.updatedAt || "") || 0;
+            if (sTs >= lTs || isTicketSyncedWithSheet(sheetMap[opId], op.ticket)) {
+              delete currentOps[opId];
+              opsModified = true;
+            }
           }
         });
         if (opsModified) savePendingOps(currentOps);
@@ -15233,20 +15242,79 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
 })();
 </script>
 
-<div class="tv-topo-footer-pill" id="tvTopoFooterPill" aria-hidden="true">
-  <svg viewBox="0 0 330 56" width="330" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="245" cy="34" rx="110" ry="38" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
-    <ellipse cx="245" cy="34" rx="84" ry="27" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
-    <ellipse cx="245" cy="34" rx="58" ry="17" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
-    <ellipse cx="95" cy="40" rx="76" ry="28" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
-    <ellipse cx="95" cy="40" rx="48" ry="16" stroke="#23D23C" stroke-opacity="0.28" stroke-width="2.5"/>
-  </svg>
-</div>
-</script>
-<script id="v109UnifiedCore">
+<script id="v110UnifiedCore">
 (function() {
-  // 1) RECONHECIMENTO DE TALISSON (ROXO), CLIENTE, MOVEMAIS (M) E FINANCEIRO (F) NO CHAT NATIVO
-  var origGetStyle = window.v61GetOperatorStyle;
+  var st = document.createElement("style");
+  st.id = "v110Styles";
+  st.textContent =
+    "#v70ResumoClientReturnBar, .v68-vpo-alert-banner, .v64-pipeline-card, #v107HistoryFeedBox, #v104DrawerStatusChip { display: none !important; }" +
+    ".v110-status-banner { padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; background: var(--ref-bg-card); border: 1px solid var(--ref-border-strong); color: var(--ref-green); display:flex; align-items:center; justify-content:space-between; }" +
+    ".v110-status-banner.is-warn { color: var(--ref-yellow); border-color: var(--ref-yellow-border); background: var(--ref-yellow-bg); }" +
+    ".v110-status-banner.is-purple { color: #D8B4FE; border-color: rgba(168,85,247,0.45); background: rgba(168,85,247,0.14); }" +
+    ".v110-status-banner.is-danger { color: var(--ref-red); border-color: var(--ref-red-border); background: var(--ref-red-bg); }" +
+    ".v110-card-data-details { background: var(--ref-bg-card); border: 1px solid var(--ref-border); border-radius: 10px; overflow: hidden; }" +
+    ".v110-card-data-details > summary { list-style: none; cursor: pointer; padding: 10px 14px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ref-text-secondary); display: flex; justify-content: space-between; align-items: center; user-select: none; }" +
+    ".v110-card-data-details > summary::-webkit-details-marker { display: none; }" +
+    ".v110-card-data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }" +
+    ".v66-chat-bubble.is-clickable-mail { cursor: pointer; transition: border-color .15s, background .15s; }" +
+    ".v66-chat-bubble.is-clickable-mail:hover { border-color: var(--ref-border-strong); }" +
+    ".v66-chat-bubble.is-collapsed .v66-chat-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }";
+  document.head.appendChild(st);
+
+  // Máscara de telefone UF/(DDD)99999-9999 preservada
+  var DDD_TO_UF = {
+    "11":"SP","12":"SP","13":"SP","14":"SP","15":"SP","16":"SP","17":"SP","18":"SP","19":"SP",
+    "21":"RJ","22":"RJ","24":"RJ","27":"ES","28":"ES",
+    "31":"MG","32":"MG","33":"MG","34":"MG","35":"MG","37":"MG","38":"MG",
+    "41":"PR","42":"PR","43":"PR","44":"PR","45":"PR","46":"PR",
+    "47":"SC","48":"SC","49":"SC",
+    "51":"RS","53":"RS","54":"RS","55":"RS",
+    "61":"DF","62":"GO","64":"GO","63":"TO","65":"MT","66":"MT","67":"MS","68":"AC","69":"RO",
+    "71":"BA","73":"BA","74":"BA","75":"BA","77":"BA","79":"SE",
+    "81":"PE","87":"PE","82":"AL","83":"PB","84":"RN","85":"CE","88":"CE","86":"PI","89":"PI",
+    "91":"PA","93":"PA","94":"PA","92":"AM","97":"AM","95":"RR","96":"AP","98":"MA","99":"MA"
+  };
+  function formatPhoneStateDddNumber(raw) {
+    var digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.length > 11 && digits.indexOf("55") === 0) digits = digits.slice(2);
+    var ddd = digits.slice(0, 2);
+    var num = digits.slice(2);
+    var uf = DDD_TO_UF[ddd] || "BR";
+    if (!num) return uf + "/(" + ddd + ")";
+    var part1 = num.length > 8 ? num.slice(0, 5) : num.slice(0, Math.max(0, num.length - 4));
+    var part2 = num.length > 8 ? num.slice(5) : num.slice(Math.max(0, num.length - 4));
+    return uf + "/(" + ddd + ")" + (part1 ? part1 + "-" : "") + part2;
+  }
+  function attachPhoneMasks() {
+    [document.querySelector('#newDemandForm input[name="contact"]'), document.getElementById("editDrawerContact")].forEach(function(inp) {
+      if (!inp || inp.dataset.v110Mask) return;
+      inp.dataset.v110Mask = "1";
+      inp.placeholder = "UF/(DDD)99999-9999";
+      inp.addEventListener("input", function() {
+        var f = formatPhoneStateDddNumber(inp.value);
+        if (f && inp.value !== f) inp.value = f;
+      });
+    });
+  }
+
+  var drawerDraftState = {
+    ticketId: "",
+    mode: "note",
+    templateKey: "",
+    text: "",
+    dataExpanded: false,
+    expandedEmails: {}
+  };
+
+  function isUserInteractingWithChat() {
+    var active = document.activeElement;
+    if (active && (active.id === "v66QuickChatInput" || active.id === "v110TemplateSelect")) return true;
+    var ta = document.getElementById("v66QuickChatInput");
+    if (ta && ta.value && ta.value.trim().length > 0) return true;
+    return false;
+  }
+
   window.v61GetOperatorStyle = function(rawName) {
     var key = String(rawName || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (/\b(fabio|talisson|gerente|gestor|diretor|aprovador)\b/.test(key)) {
@@ -15258,413 +15326,912 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     if (/\b(financeiro|t\.i|ti|cadastro|control)\b/.test(key)) {
       return { color: "#3B82F6", bg: "rgba(59, 130, 246, 0.16)", border: "rgba(59, 130, 246, 0.42)" };
     }
-    if (/\b(cliente)\b/.test(key) || (window.activeSelectedTicket && key.indexOf(String(window.activeSelectedTicket.client || "___").toLowerCase().slice(0, 8)) !== -1)) {
+    if (/\b(cliente)\b/.test(key)) {
       return { color: "#38BDF8", bg: "rgba(56, 189, 248, 0.15)", border: "rgba(56, 189, 248, 0.38)" };
     }
-    return typeof origGetStyle === "function" ? origGetStyle(rawName) : { color: "#10B981", bg: "rgba(16, 185, 129, 0.14)", border: "rgba(16, 185, 129, 0.38)" };
+    return { color: "#10B981", bg: "rgba(16, 185, 129, 0.14)", border: "rgba(16, 185, 129, 0.38)" };
   };
 
-  // 2) STATUS EXATO NO TOPO DO CARD LATERAL + SLA RECOLHIDO EM INFORMAÇÕES ADICIONAIS
-  function resolveCleanCardStatus(t) {
-    if (!t) return "Em andamento";
-    if (String(t.status || "").toLowerCase() === "concluído") return "Concluído";
+  function getUnifiedCardStatus(t) {
+    if (!t) return { label: "Em andamento", tone: "normal" };
+    if (String(t.status || "").toLowerCase() === "concluído") return { label: "Concluído", tone: "normal" };
     var appr = String(t.approvalStatus || "").toUpperCase();
+    var vpoSt = String(t.vpoStatus || "").toUpperCase();
     var desc = String(t.description || "");
+
     if (t.solicitacao === "Isenção") {
-      if (appr === "COMPLETED" || t.exemptConfirmed === true || String(t.exemptConfirmed) === "true") return "Concluído";
-      if (appr === "REJECTED") return "Isenção recusada";
-      if (appr === "APPROVED" || appr === "WAITING_FINANCE_REPLY" || /de acordo\s*[—-]\s*isen[cç][aã]o aprovad/i.test(desc)) {
-        return "Aprovado / Aguardando financeiro";
+      if (appr === "COMPLETED" || t.exemptConfirmed === true || String(t.exemptConfirmed) === "true") return { label: "Concluído", tone: "normal" };
+      if (appr === "REJECTED" || appr === "FINANCE_PENDING_OPERATOR" || /aguardando a[cç][aã]o do operador|n[aã]o aprovado/i.test(desc)) {
+        return { label: "Pendente ação do operador", tone: "danger" };
+      }
+      if (appr === "APPROVED" || appr === "WAITING_FINANCE_REPLY" || /de acordo\s*[—-]/i.test(desc)) {
+        return { label: "Aprovado / Aguardando financeiro", tone: "purple" };
       }
       if (appr === "WAITING_APPROVAL" || String(t.financeSentAt || "").trim()) {
-        return "Aguardando aprovação";
+        return { label: "Aguardando aprovação", tone: "warn" };
       }
-      return "Aguardando emissão do título";
+      return { label: "Aguardando emissão do título", tone: "warn" };
     }
-    if (t.solicitacao === "Contestação") {
-      if (/\[procedente\]/i.test(desc)) return "Contestação procedente";
-      if (/\[parcial\]|\[recusada\]/i.test(desc)) return "Retorno MoveMais • Analisar";
-      return "Em análise • MoveMais";
+
+    if (vpoSt === "NEEDS_OPERATOR_ACTION" || /observa[cç][aã]o\/pend[eê]ncia|\[improcedente\]|\[observa[cç][aã]o\]/i.test(desc)) {
+      return { label: "Pendente ação do operador", tone: "danger" };
     }
-    return String(t.status || "Em andamento");
+    if (t.solicitacao === "Exceção VPO") return { label: "Em tratativa • MoveMais", tone: "warn" };
+    if (t.solicitacao === "Contestação") return { label: "Em análise • " + (t.terceiro || "MoveMais"), tone: "warn" };
+    return { label: "Em tratativa • " + (typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "Setor")), tone: "warn" };
   }
 
-  // 3) CHAT DO CARD INTEGRADO AO E-MAIL (TEMPLATES + MODO E-MAIL vs. NOTA INTERNA)
-  var CHAT_TEMPLATES = {
-    "": "Selecionar template rápido...",
-    "em_tratativa": "Informamos que sua solicitação segue em tratativa junto ao setor responsável. Assim que tivermos atualização, retornaremos por este mesmo e-mail.",
-    "solicitar_dados": "Para darmos sequência à sua solicitação, precisamos que responda a este e-mail confirmando os dados/comprovantes pendentes.",
-    "contest_extrato": "Informamos que sua solicitação de contestação foi concluída. Orientamos acompanhar o lançamento/crédito diretamente em seu extrato na plataforma TruckPag."
+  function nowStampWithSeconds() {
+    var d = new Date();
+    return String(d.getDate()).padStart(2, "0") + "/" +
+           String(d.getMonth() + 1).padStart(2, "0") + "/" +
+           d.getFullYear() + " " +
+           String(d.getHours()).padStart(2, "0") + ":" +
+           String(d.getMinutes()).padStart(2, "0") + ":" +
+           String(d.getSeconds()).padStart(2, "0");
+  }
+
+  function parseStampWithSecondsToMs(str, fallbackYear) {
+    if (!str) return 0;
+    var s = String(str).trim();
+    if (s.indexOf("T") !== -1) {
+      var dIso = new Date(s);
+      if (!isNaN(dIso.getTime())) return dIso.getTime();
+    }
+    var mFull = s.match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (mFull) {
+      return new Date(
+        parseInt(mFull[3], 10), parseInt(mFull[2], 10) - 1, parseInt(mFull[1], 10),
+        parseInt(mFull[4] || "0", 10), parseInt(mFull[5] || "0", 10), parseInt(mFull[6] || "0", 10)
+      ).getTime();
+    }
+    var mShort = s.match(/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (mShort) {
+      var yr = fallbackYear || new Date().getFullYear();
+      return new Date(
+        yr, parseInt(mShort[2], 10) - 1, parseInt(mShort[1], 10),
+        parseInt(mShort[3], 10), parseInt(mShort[4], 10), parseInt(mShort[5] || "0", 10)
+      ).getTime();
+    }
+    return 0;
+  }
+
+  function formatDisplayNoSeconds(str) {
+    var s = String(str || "").trim();
+    if (!s) return "";
+    if (s.indexOf("T") !== -1) {
+      var dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        return String(dt.getDate()).padStart(2, "0") + "/" + String(dt.getMonth() + 1).padStart(2, "0") + " " +
+               String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
+      }
+    }
+    return s.replace(/^(\d{2}\/\d{2})(?:\/\d{4})?\s+(\d{2}:\d{2})(?::\d{2})?$/, "$1 $2");
+  }
+
+  function cleanHistoryTextNoise(raw, ticket) {
+    var txt = String(raw || "").trim();
+    if (!txt) return "";
+    if (ticket && ticket.solicitacao === "Isenção" && /^tarifa\s+(segunda\s+via|mensalidade|ades[aã]o)\b/i.test(txt)) return "";
+    txt = txt.replace(/\s*\(Protocolo\s+[^)]+\)/gi, "");
+    txt = txt.replace(/\s*[—\-•]\s*Status:\s*[^.\n]+\.?/gi, ".");
+    txt = txt.replace(/Protocolo\s+[A-Z0-9-]+\s+enviado/gi, "Confirmação de protocolo enviada");
+    txt = txt.replace(/enviado\s+para\s+[^\s,;]+@[^\s,;)"]+/gi, "enviado para o destinatário");
+    txt = txt.replace(/\.\.+$/, ".");
+    return txt.trim();
+  }
+
+  function getTemplatesForTicket(t) {
+    var sol = String((t && t.solicitacao) || "").trim();
+    if (sol === "Isenção") {
+      return [
+        { k: "isencao_tratativa", label: "Em tratativa / programada", text: "Informamos que sua solicitação segue em tratativa junto ao setor responsável e está programada para processamento. Assim que tivermos atualização, retornaremos por este mesmo e-mail." }
+      ];
+    }
+    if (sol === "Exceção VPO") {
+      return [
+        { k: "vpo_tratativa", label: "Em tratativa no setor responsável", text: "Informamos que sua solicitação segue em tratativa junto ao setor responsável. Assim que tivermos atualização, retornaremos por este mesmo e-mail." }
+      ];
+    }
+    return [
+      { k: "geral_tratativa", label: "Em tratativa junto ao parceiro", text: "Informamos que sua solicitação segue em tratativa junto ao setor responsável. Assim que tivermos atualização, retornaremos por este mesmo e-mail." },
+      { k: "geral_dados", label: "Solicitar dados / confirmação", text: "Recebemos um posicionamento referente à sua solicitação e precisamos confirmar algumas informações complementares. Por gentileza, responda a este e-mail com os dados solicitados." },
+      { k: "contest_extrato", label: "Contestação realizada (acompanhar extrato)", text: "Informamos que a contestação das passagens foi realizada com sucesso. Orientamos que acompanhe o retorno da concessionária por meio do seu extrato na plataforma TruckPag." }
+    ];
+  }
+
+  function buildStandardCollapsibleCardDataHtml(t) {
+    var tariffMap = { "ADESAO": "Tarifa adesão", "SEGUNDA_VIA": "Tarifa segunda via", "MENSALIDADE": "Tarifa mensalidade" };
+    var tipoVal = t.solicitacao === "Isenção"
+      ? (tariffMap[String(t.exemptionType || "").toUpperCase()] || t.exemptionType || "-")
+      : (t.solicitacao === "Contestação" ? (t.contestSubtype || "Divergência de Eixos") : (t.manutencaoTipo || "-"));
+    var vencVal = t.titleDueDate || t.titleEmissionDate || (t.returnDate && t.returnDate !== "A definir" ? t.returnDate : "-");
+    var officialDays = typeof getFixedPartnerSla === "function" ? getFixedPartnerSla(t.product, t.solicitacao) : 0;
+    var officialDue = typeof getOfficialDeadline === "function" ? getOfficialDeadline(t) : "";
+
+    var fields = [
+      ["OPERADOR", t.operator || "-"],
+      ["ID CLIENTE", t.clientId || "-"],
+      ["PRODUTO", typeof normalizeProduct === "function" ? normalizeProduct(t.product) : (t.product || "-")],
+      ["PARCEIRO", typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "-")],
+      ["SOLICITAÇÃO", typeof getDisplaySolicitation === "function" ? getDisplaySolicitation(t) : (t.solicitacao || "-")],
+      ["TIPO", tipoVal],
+      ["VALOR TOTAL", t.value || "-"],
+      ["VENCIMENTO", vencVal],
+      ["TÍTULO", t.invoiceTitle || "-"],
+      ["PROTOCOLO", t.ipProtocol || "-"]
+    ];
+    if (officialDays) {
+      fields.push(["PRAZO OFICIAL (INTERNO)", officialDays + " dias" + (officialDue ? (" • Ref.: " + officialDue) : "")]);
+    }
+    if (t.vpoCnpj) fields.push(["CNPJ ANTT", t.vpoCnpj]);
+    if (t.vpoPlates) fields.push(["PLACAS", t.vpoPlates]);
+
+    var cellsHtml = fields.map(function(pair) {
+      return '<div class="detail-cell"><div class="detail-cell-label">' + escapeHtml(pair[0]) + '</div><div class="detail-cell-val">' + escapeHtml(String(pair[1] || "-")) + '</div></div>';
+    }).join("");
+
+    var openAttr = drawerDraftState.dataExpanded ? " open" : "";
+    return (
+      '<details class="v110-card-data-details" id="v110CardDataDetails"' + openAttr + ' ontoggle="window.v110OnToggleCardData(this.open)">' +
+        '<summary><span>Dados do card</span><span style="font-size:11px;color:var(--ref-green);" id="v110CardDataToggleHint">' + (drawerDraftState.dataExpanded ? "Recolher" : "Expandir") + '</span></summary>' +
+        '<div class="v110-card-data-grid">' + cellsHtml + '</div>' +
+      '</details>'
+    );
+  }
+
+  window.v110OnToggleCardData = function(isOpen) {
+    drawerDraftState.dataExpanded = !!isOpen;
+    var hint = document.getElementById("v110CardDataToggleHint");
+    if (hint) hint.textContent = isOpen ? "Recolher" : "Expandir";
   };
 
-  function upgradeNativeChatComposer(ticket) {
-    var chatBox = document.getElementById("v61UnifiedObsBox");
-    if (!chatBox || !ticket) return;
-    var quickBar = chatBox.querySelector(".v66-chat-quickbar");
-    if (!quickBar || quickBar.dataset.v109Upgraded === "1") return;
-    quickBar.dataset.v109Upgraded = "1";
-    quickBar.style.flexDirection = "column";
-    quickBar.style.alignItems = "stretch";
-    quickBar.style.gap = "8px";
+  function buildCleanHistoryAndComposerHtml(t) {
+    var entries = [];
+    var seq = 0;
+    var startDt = typeof parseDateBR === "function" ? parseDateBR(t.startDate) : null;
+    var baseYear = startDt ? startDt.getFullYear() : new Date().getFullYear();
+    var baseMs = startDt ? startDt.getTime() : 0;
+    var seen = {};
 
-    var hasClientMail = !!String(ticket.clientEmail || "").trim();
-    var isIsencao = (ticket.solicitacao === "Isenção");
-    var defaultSendMail = hasClientMail && !isIsencao && ticket.status === "Em andamento";
+    function pushEntry(isMail, stampRaw, tsMs, authorRaw, bodyRaw) {
+      var cleanBody = cleanHistoryTextNoise(bodyRaw, t);
+      if (!cleanBody) return;
+      var authorClean = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(String(authorRaw || "").split("•")[0]) : String(authorRaw || "Operador").trim();
+      var key = (tsMs ? Math.floor(tsMs / 1000) : 0) + "|" + authorClean.toLowerCase() + "|" + cleanBody.toLowerCase().slice(0, 90);
+      if (seen[key]) return;
+      seen[key] = true;
 
-    quickBar.innerHTML =
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
-        '<div style="display:flex;gap:6px;align-items:center;">' +
-          '<label class="checkbox-pill-v43" style="padding:4px 9px;font-size:11px;">' +
-            '<input type="radio" name="v109ChatMode" value="note" ' + (!defaultSendMail ? "checked" : "") + ' />' +
-            '<span>Nota interna</span>' +
-          '</label>' +
-          '<label class="checkbox-pill-v43" style="padding:4px 9px;font-size:11px;">' +
-            '<input type="radio" name="v109ChatMode" value="email" ' + (defaultSendMail ? "checked" : "") + (hasClientMail ? "" : " disabled") + ' />' +
-            '<span>Responder por e-mail ao cliente</span>' +
-          '</label>' +
-        '</div>' +
-        '<select class="edit-select" id="v109ChatTemplateSelect" style="width:auto;min-width:210px;padding:4px 8px;font-size:11px;">' +
-          Object.keys(CHAT_TEMPLATES).map(function(k) { return '<option value="' + k + '">' + CHAT_TEMPLATES[k] + '</option>'; }).join("") +
-        '</select>' +
-      '</div>' +
-      '<div style="display:flex;gap:6px;align-items:flex-end;">' +
-        '<textarea class="edit-textarea" id="v66QuickChatInput" rows="2" placeholder="Digite a mensagem para o cliente ou anotação interna..." style="flex:1;"></textarea>' +
-        '<button type="button" class="btn-action primary" style="padding:8px 14px;white-space:nowrap;" onclick="window.v109SubmitChatInteraction()">Enviar</button>' +
-      '</div>';
+      var isSuccess = /card conclu[ií]do|isen[cç][aã]o aplicada no t[ií]tulo|realizada com sucesso/i.test(cleanBody);
+      var isWarn = /aguardando a[cç][aã]o do operador|observa[cç][aã]o\/pend[eê]ncia|n[aã]o aprovado/i.test(cleanBody);
+      var stableId = "msg_" + (tsMs || seq) + "_" + cleanBody.slice(0, 16).replace(/\W+/g, "");
 
-    var tplSel = document.getElementById("v109ChatTemplateSelect");
-    var ta = document.getElementById("v66QuickChatInput");
-    if (tplSel && ta) {
-      tplSel.addEventListener("change", function() {
-        var v = tplSel.value;
-        if (v && CHAT_TEMPLATES[v]) {
-          ta.value = CHAT_TEMPLATES[v];
-          var emailRadio = quickBar.querySelector('input[name="v109ChatMode"][value="email"]');
-          if (emailRadio && !emailRadio.disabled) emailRadio.checked = true;
-          ta.focus();
+      entries.push({
+        idKey: stableId,
+        isEmail: !!isMail,
+        kindTag: isMail ? "e-mail" : "nota",
+        author: authorClean,
+        timeDisp: formatDisplayNoSeconds(stampRaw),
+        fullBody: cleanBody,
+        summaryBody: cleanBody.replace(/\s+/g, " ").slice(0, 92) + (cleanBody.length > 92 ? "..." : ""),
+        isSuccess: isSuccess,
+        isWarn: isWarn,
+        tsMs: tsMs || 0,
+        seq: seq++
+      });
+    }
+
+    var rawDesc = String(t.description || "").trim();
+    if (rawDesc) {
+      var blocks = rawDesc.split(/\n{2,}|(?=\[\d{2}\/\d{2}(?:\/\d{4})?\s+\d{2}:\d{2}(?::\d{2})?\s*-\s*[^\]]+\]:?)/g)
+        .map(function(s) { return s.trim(); }).filter(Boolean);
+
+      blocks.forEach(function(blk, idx) {
+        var m = blk.match(/^\[(\d{2}\/\d{2}(?:\/\d{4})?\s+\d{2}:\d{2}(?::\d{2})?)\s*-\s*([^\]]+)\]:?\s*([\s\S]*)$/);
+        if (m) {
+          var stampStr = m[1];
+          var whoStr = m[2];
+          var bodyStr = m[3] || "";
+          var isMailEntry = /e-mail|email|retorno|aprova[cç][aã]o|envio|acionamento|movemais|financeiro/i.test(whoStr) && !/•\s*nota\b/i.test(whoStr);
+          var ms = parseStampWithSecondsToMs(stampStr, baseYear);
+          if (ms > 0 && !/:\d{2}:\d{2}$/.test(stampStr)) ms += Math.max(0, 59 - idx) * 1000;
+          pushEntry(isMailEntry, stampStr, ms, whoStr, bodyStr);
+        } else {
+          pushEntry(false, t.startDate || "", baseMs, t.operator, blk);
         }
       });
     }
+
+    if (Array.isArray(t.emailHistoryLogs)) {
+      t.emailHistoryLogs.forEach(function(lg) {
+        if (!lg || !lg.text) return;
+        var ms = parseStampWithSecondsToMs(lg.atIso || lg.at, baseYear);
+        pushEntry(true, lg.at || lg.atIso || "", ms, lg.operator || t.operator, lg.text);
+      });
+    }
+
+    entries.sort(function(a, b) {
+      if (b.tsMs !== a.tsMs) return b.tsMs - a.tsMs;
+      return a.seq - b.seq;
+    });
+
+    var mode = (drawerDraftState.ticketId === t.id && drawerDraftState.mode) ? drawerDraftState.mode : "note";
+    var templates = getTemplatesForTicket(t);
+    var showTpl = (mode === "client_email");
+    var partnerName = typeof getTicketThird === "function" ? getTicketThird(t) : (t.terceiro || "Parceiro");
+    var canPartnerMail = String(partnerName).toUpperCase() !== "T.I";
+
+    var tplOptionsHtml = '<option value="">Template rápido...</option>' +
+      templates.map(function(tp) {
+        var sel = (drawerDraftState.templateKey === tp.k) ? " selected" : "";
+        return '<option value="' + tp.k + '"' + sel + '>' + escapeHtml(tp.label) + '</option>';
+      }).join("");
+
+    var feedHtml = entries.length === 0
+      ? '<div style="font-size:11.5px;color:var(--text-muted);padding:8px 2px;">Nenhum registro no histórico ainda.</div>'
+      : entries.map(function(en) {
+          var st = window.v61GetOperatorStyle(en.author);
+          var initial = String(en.author || "•").charAt(0).toUpperCase();
+          var isExpanded = !!drawerDraftState.expandedEmails[en.idKey];
+          var bubbleCls = "v66-chat-bubble" +
+            (en.isSuccess ? " is-success" : (en.isWarn ? " is-partner-warn" : (en.isEmail ? " is-mail" : ""))) +
+            (en.isEmail ? (" is-clickable-mail" + (isExpanded ? "" : " is-collapsed")) : "");
+          var clickAttr = en.isEmail ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\')" title="Clique para expandir ou recolher o e-mail"') : "";
+          var shownText = (!en.isEmail || isExpanded) ? en.fullBody : en.summaryBody;
+
+          return (
+            '<div class="v66-chat-row">' +
+              '<div class="v66-chat-avatar" style="color:' + st.color + ';background:' + st.bg + ';border:1px solid ' + st.border + ';">' + escapeHtml(initial) + '</div>' +
+              '<div class="' + bubbleCls + '"' + clickAttr + ' data-entry-id="' + en.idKey + '">' +
+                '<div class="v66-chat-top">' +
+                  '<span class="v66-chat-author">' +
+                    '<span class="v66-chat-dot" style="background:' + st.color + ';"></span>' +
+                    escapeHtml(en.author) +
+                    '<span class="v66-chat-kind">' + escapeHtml(en.kindTag) + '</span>' +
+                  '</span>' +
+                  '<span class="v66-chat-time">' + escapeHtml(en.timeDisp) + '</span>' +
+                '</div>' +
+                '<div class="v66-chat-text">' + escapeHtml(shownText) + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+    var placeholderTxt = mode === "note"
+      ? "Escrever nota interna para a equipe..."
+      : (mode === "client_email" ? "Escrever e-mail para o cliente (enviado na conversa do chamado)..." : ("Escrever e-mail para " + partnerName + " (com todos em cópia)..."));
+
+    return (
+      '<div class="v66-chat-card" id="v61UnifiedObsBox">' +
+        '<div class="v66-chat-head">' +
+          '<div class="detail-cell-label">Histórico do card</div>' +
+          '<span class="v66-chat-count">' + entries.length + ' registro(s)</span>' +
+        '</div>' +
+        '<div class="v66-chat-quickbar" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<label class="checkbox-pill-v43" style="padding:4px 9px;font-size:11px;">' +
+                '<input type="radio" name="v110ChatMode" value="note"' + (mode === "note" ? " checked" : "") + ' onchange="window.v110SetChatMode(\'note\')" />' +
+                '<span>Nota interna</span>' +
+              '</label>' +
+              '<label class="checkbox-pill-v43" style="padding:4px 9px;font-size:11px;">' +
+                '<input type="radio" name="v110ChatMode" value="client_email"' + (mode === "client_email" ? " checked" : "") + ' onchange="window.v110SetChatMode(\'client_email\')" />' +
+                '<span>Responder cliente via e-mail</span>' +
+              '</label>' +
+              (canPartnerMail
+                ? ('<label class="checkbox-pill-v43" style="padding:4px 9px;font-size:11px;">' +
+                     '<input type="radio" name="v110ChatMode" value="partner_email"' + (mode === "partner_email" ? " checked" : "") + ' onchange="window.v110SetChatMode(\'partner_email\')" />' +
+                     '<span>Responder parceiro via e-mail</span>' +
+                   '</label>')
+                : '') +
+            '</div>' +
+            '<select class="edit-select" id="v110TemplateSelect" style="display:' + (showTpl ? "inline-block" : "none") + ';width:auto;min-width:220px;padding:4px 8px;font-size:11px;" onchange="window.v110ApplyChatTemplate(this.value)">' +
+              tplOptionsHtml +
+            '</select>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;align-items:flex-end;">' +
+            '<textarea class="edit-textarea" id="v66QuickChatInput" rows="2" placeholder="' + escapeHtml(placeholderTxt) + '" style="flex:1;" oninput="window.v110SaveDraftText(this.value)"></textarea>' +
+            '<button type="button" class="btn-action primary" style="padding:8px 14px;white-space:nowrap;" onclick="window.v110SubmitChat()">' + (mode === "note" ? "Registrar" : "Enviar e-mail") + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="v66-chat-feed">' + feedHtml + '</div>' +
+      '</div>'
+    );
   }
 
-  window.v109SubmitChatInteraction = function() {
+  window.v110SaveDraftText = function(val) {
+    drawerDraftState.text = val || "";
+  };
+
+  window.v110SetChatMode = function(newMode) {
+    var ta = document.getElementById("v66QuickChatInput");
+    if (ta) drawerDraftState.text = ta.value;
+    drawerDraftState.mode = newMode || "note";
+    if (drawerDraftState.mode !== "client_email") drawerDraftState.templateKey = "";
+    if (window.activeSelectedTicket) renderOrderedDrawerLayout(window.activeSelectedTicket, true);
+  };
+
+  window.v110ApplyChatTemplate = function(tplKey) {
+    drawerDraftState.templateKey = tplKey || "";
+    if (!tplKey || !window.activeSelectedTicket) return;
+    var list = getTemplatesForTicket(window.activeSelectedTicket);
+    var found = list.find(function(x) { return x.k === tplKey; });
+    if (found) {
+      drawerDraftState.text = found.text;
+      var ta = document.getElementById("v66QuickChatInput");
+      if (ta) { ta.value = found.text; ta.focus(); }
+    }
+  };
+
+  window.v110ToggleEmailExpand = function(entryId) {
+    drawerDraftState.expandedEmails[entryId] = !drawerDraftState.expandedEmails[entryId];
+    var ta = document.getElementById("v66QuickChatInput");
+    if (ta) drawerDraftState.text = ta.value;
+    if (window.activeSelectedTicket) renderOrderedDrawerLayout(window.activeSelectedTicket, true);
+  };
+
+  window.v110SubmitChat = function() {
     var t = window.activeSelectedTicket;
     var ta = document.getElementById("v66QuickChatInput");
     if (!t || !ta) return;
     var msg = (ta.value || "").trim();
     if (!msg) return;
 
-    var modeEl = document.querySelector('input[name="v109ChatMode"]:checked');
-    var mode = modeEl ? modeEl.value : "note";
-
-    if (mode === "note") {
-      window.v66SendQuickChatNote();
-      return;
-    }
-
-    if (!t.clientEmail) {
-      showToast("Este card não possui e-mail do cliente cadastrado.", true);
-      return;
-    }
-
+    var mode = drawerDraftState.mode || "note";
     var op = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(getActiveOperator()) : getActiveOperator();
     var now = new Date();
-    var stamp = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear() + " " +
-                String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    var line = "[" + stamp + " - " + op + " • E-mail ao cliente]: " + msg;
-    t.description = t.description ? (line + "\n\n" + t.description) : line;
-    t.emailSentAt = now.toISOString();
-    t.emailSentBy = op;
+    var stampSec = nowStampWithSeconds();
+
+    if (mode === "client_email" && !String(t.clientEmail || "").trim()) {
+      showToast("Cadastre o e-mail do cliente antes de enviar.", true);
+      return;
+    }
+
+    var tagRole = mode === "note" ? "Nota" : "E-mail";
+    var newLine = "[" + stampSec + " - " + op + " • " + tagRole + "]: " + msg;
+    t.description = t.description ? (newLine + "\n\n" + t.description) : newLine;
     t.updatedAt = now.toISOString();
-    ta.value = "";
+
+    drawerDraftState.text = "";
+    drawerDraftState.templateKey = "";
+    drawerDraftState.mode = "note";
 
     window.allTickets = (window.allTickets || []).map(function(x) { return x.id === t.id ? t : x; });
     if (typeof saveStoredTickets === "function") saveStoredTickets();
     if (typeof registerPendingOp === "function") registerPendingOp("update", t);
 
+    var payload = {
+      apiKey: typeof API_KEY !== "undefined" ? API_KEY : "",
+      action: "update",
+      id: t.id,
+      ticket: t,
+      skipBackendDescLog: true
+    };
+    if (mode === "client_email") {
+      t.emailSentAt = now.toISOString();
+      t.emailSentBy = op;
+      payload.sendPartnerReturn = true;
+      payload.partnerReturnMsg = msg;
+    } else if (mode === "partner_email") {
+      t.partnerNotifiedAt = now.toISOString();
+      payload.sendToPartnerFromChat = true;
+      payload.partnerChatMsg = msg;
+    }
+
     fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        apiKey: typeof API_KEY !== "undefined" ? API_KEY : "",
-        action: "update",
-        id: t.id,
-        ticket: t,
-        sendPartnerReturn: true,
-        partnerReturnMsg: msg
-      })
+      body: JSON.stringify(payload)
     }).then(function() {
       if (typeof confirmPendingOp === "function") confirmPendingOp(t.id);
-      showToast("E-mail enviado na conversa com assinatura de " + op + "!");
+      showToast(mode === "note" ? "Nota interna registrada." : "E-mail enviado e registrado no histórico!");
     }).catch(function() {
-      showToast("Registrado localmente; envio pendente de conexão.", true);
+      showToast("Salvo localmente; sincronização pendente.", true);
     });
 
-    window.openDrawer(t, true);
+    renderOrderedDrawerLayout(t, false);
   };
 
-  // 4) CONTESTAÇÃO MOVEMAIS — WIZARD ETAPA 3 (SEM DATA DE RETORNO, EXTRATOR COMPLETO DE PASSAGENS + EIXO CORRETO EM LOTE/INDIVIDUAL)
-  var contestPassages = [];
-  var contestAttachment = null;
+  function renderOrderedDrawerLayout(t, preserveDraft) {
+    if (!t) return;
+    if (drawerDraftState.ticketId !== t.id) {
+      drawerDraftState = { ticketId: t.id, mode: "note", templateKey: "", text: "", dataExpanded: false, expandedEmails: {} };
+    } else if (!preserveDraft) {
+      drawerDraftState.mode = "note";
+      drawerDraftState.text = "";
+      drawerDraftState.templateKey = "";
+    }
 
-  function parsePassagesFromText(text) {
-    var lines = String(text || "").split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
-    var rows = [];
-    var sep = (lines[0] && lines[0].indexOf(";") !== -1) ? ";" : (lines[0] && lines[0].indexOf("\t") !== -1 ? "\t" : ",");
-    if (lines.length > 1 && (lines[0].indexOf(";") !== -1 || lines[0].indexOf(",") !== -1 || lines[0].indexOf("\t") !== -1)) {
-      var hdr = lines[0].split(sep).map(function(c) { return c.replace(/^["']|["']$/g, "").trim().toLowerCase(); });
-      var idxTx = hdr.findIndex(function(h) { return /transaction|id_trans|transac|^id$/i.test(h); });
-      var idxPl = hdr.findIndex(function(h) { return /placa|veic|plate/i.test(h); });
-      var idxDt = hdr.findIndex(function(h) { return /data|hora|date/i.test(h); });
-      var idxPr = hdr.findIndex(function(h) { return /praca|praça|concession|local|p[oó]rtico/i.test(h); });
-      var idxAx = hdr.findIndex(function(h) { return /eixo|cat/i.test(h); });
+    var phoneEl = document.getElementById("drawerPhoneDisplay");
+    if (phoneEl && t.contact) phoneEl.innerText = formatPhoneStateDddNumber(t.contact);
 
-      for (var i = 1; i < lines.length; i++) {
-        var cols = lines[i].split(sep).map(function(c) { return c.replace(/^["']|["']$/g, "").trim(); });
-        var plMatch = (idxPl >= 0 ? cols[idxPl] : lines[i]).match(/\b[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}\b/i);
-        if (!plMatch && idxTx < 0) continue;
-        rows.push({
-          txId: idxTx >= 0 ? (cols[idxTx] || "-") : ((lines[i].match(/\b\d{9,14}\b/) || ["-"])[0]),
-          plate: plMatch ? plMatch[0].replace("-", "").toUpperCase() : (idxPl >= 0 ? cols[idxPl] : "-"),
-          dateTime: idxDt >= 0 ? (cols[idxDt] || "-") : ((lines[i].match(/\d{2}\/\d{2}\/\d{4}(?:\s+\d{2}:\d{2}(?::\d{2})?)?/) || ["-"])[0]),
-          plaza: idxPr >= 0 ? (cols[idxPr] || "-") : "-",
-          axleCharged: idxAx >= 0 ? String(cols[idxAx] || "-").replace(/\D/g, "") || cols[idxAx] : "-",
-          axleCorrect: ""
-        });
+    var metaBadges = document.querySelector("#drawerOverlay .drawer-meta-badges, #drawerOverlay .drawer-meta-pills-v52");
+    if (metaBadges) metaBadges.style.display = "none";
+    var tabsNav = document.querySelector("#drawerOverlay .drawer-tabs-nav-v44");
+    if (tabsNav) tabsNav.style.display = "none";
+
+    var resumoPane = document.getElementById("drawerTabPaneResumo");
+    if (!resumoPane) return;
+
+    var editForm = document.getElementById("drawerEditForm");
+    var isEditing = !!(editForm && editForm.style.display === "flex");
+    resumoPane.style.display = isEditing ? "none" : "flex";
+    if (isEditing) return;
+
+    var detailGrid = document.getElementById("drawerDetailGrid");
+    if (detailGrid) detailGrid.style.display = "none";
+    var exPanel = document.getElementById("v55DrawerExemptionPanel");
+    if (exPanel) {
+      var hasPendingTitleInput = (t.solicitacao === "Isenção" && t.status === "Em andamento" && !t.invoiceTitle && String(t.titleIssued || "").toUpperCase() === "NAO");
+      if (hasPendingTitleInput) {
+        exPanel.querySelectorAll(".exemption-summary-grid-v55, .v71-ex-summary-toggle-row, .v64-pipeline-card").forEach(function(n) { n.remove(); });
+        exPanel.style.display = "flex";
+      } else {
+        exPanel.style.display = "none";
       }
     }
-    if (!rows.length) {
-      lines.forEach(function(ln) {
-        var pm = ln.match(/\b[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}\b/i);
-        if (!pm) return;
-        var txm = ln.match(/\b\d{9,14}\b/);
-        var dtm = ln.match(/\d{2}\/\d{2}\/\d{4}(?:\s+\d{2}:\d{2}(?::\d{2})?)?/);
-        var axm = ln.match(/(?:CAT\s*0?|EIXO[S]?\s*:?\s*)([2-9]|10)\b/i);
-        rows.push({
-          txId: txm ? txm[0] : "-",
-          plate: pm[0].replace("-", "").toUpperCase(),
-          dateTime: dtm ? dtm[0] : "-",
-          plaza: ln.replace(pm[0], "").replace(txm ? txm[0] : "", "").replace(dtm ? dtm[0] : "", "").trim().slice(0, 65) || "-",
-          axleCharged: axm ? axm[1] : "-",
+
+    var contactGrid = resumoPane.querySelector(".contact-dual-grid-v44");
+
+    var stObj = getUnifiedCardStatus(t);
+    var statusBanner = document.getElementById("v110StatusBanner");
+    if (!statusBanner) {
+      statusBanner = document.createElement("div");
+      statusBanner.id = "v110StatusBanner";
+      resumoPane.insertBefore(statusBanner, resumoPane.firstChild);
+    }
+    statusBanner.className = "v110-status-banner" +
+      (stObj.tone === "warn" ? " is-warn" : (stObj.tone === "purple" ? " is-purple" : (stObj.tone === "danger" ? " is-danger" : "")));
+    statusBanner.innerHTML = '<span>Status atual</span><strong>' + escapeHtml(stObj.label) + '</strong>';
+
+    if (contactGrid) {
+      resumoPane.insertBefore(statusBanner, contactGrid);
+    }
+
+    var dataWrap = document.getElementById("v110CardDataWrap");
+    if (!dataWrap) {
+      dataWrap = document.createElement("div");
+      dataWrap.id = "v110CardDataWrap";
+      resumoPane.appendChild(dataWrap);
+    }
+    dataWrap.innerHTML = buildStandardCollapsibleCardDataHtml(t);
+    if (contactGrid && contactGrid.nextSibling) {
+      resumoPane.insertBefore(dataWrap, contactGrid.nextSibling);
+    }
+
+    var obsContainer = document.getElementById("v61ResumoObsContainer");
+    if (!obsContainer) {
+      obsContainer = document.createElement("div");
+      obsContainer.id = "v61ResumoObsContainer";
+      resumoPane.appendChild(obsContainer);
+    }
+    obsContainer.innerHTML = buildCleanHistoryAndComposerHtml(t);
+    resumoPane.appendChild(obsContainer);
+
+    var ta = document.getElementById("v66QuickChatInput");
+    if (ta && drawerDraftState.text) ta.value = drawerDraftState.text;
+  }
+
+  var origOpenDrawer = window.openDrawer;
+  window.openDrawer = function(ticket, keepViewMode) {
+    if (keepViewMode && window.activeSelectedTicket && ticket && ticket.id === window.activeSelectedTicket.id && isUserInteractingWithChat()) {
+      window.activeSelectedTicket = ticket;
+      return;
+    }
+    var res = origOpenDrawer.apply(this, arguments);
+    var cur = window.activeSelectedTicket || ticket;
+    if (cur) renderOrderedDrawerLayout(cur, !!keepViewMode);
+    return res;
+  };
+
+  var origRenderCol = window.renderPartnerCardsColumn;
+  if (typeof origRenderCol === "function") {
+    window.renderPartnerCardsColumn = function(containerId, list, showSubPartnerTag) {
+      origRenderCol.apply(this, arguments);
+      var container = document.getElementById(containerId);
+      if (!container || !Array.isArray(list)) return;
+      var sorted = list.slice().sort(function(a, b) {
+        var da = typeof parseDateBR === "function" ? parseDateBR(a.startDate) : null;
+        var db = typeof parseDateBR === "function" ? parseDateBR(b.startDate) : null;
+        var ta = da ? da.getTime() : 0, tb = db ? db.getTime() : 0;
+        return (typeof openSortMode !== "undefined" && openSortMode === "newest") ? (tb - ta) : (ta - tb);
+      });
+      container.querySelectorAll(".progress-card").forEach(function(card, idx) {
+        var t = sorted[idx];
+        if (!t) return;
+        var stInfo = getUnifiedCardStatus(t);
+        var strip = card.querySelector(".card-official-strip, .card-no-official-note");
+        if (!strip) {
+          var grid = card.querySelector(".card-metrics-grid");
+          if (grid) {
+            strip = document.createElement("div");
+            strip.className = "card-official-strip";
+            grid.appendChild(strip);
+          }
+        }
+        if (strip) {
+          var col = stInfo.tone === "danger" ? "var(--ref-red)" : (stInfo.tone === "purple" ? "#C084FC" : (stInfo.tone === "warn" ? "var(--ref-yellow)" : "var(--ref-green)"));
+          strip.innerHTML =
+            '<span class="card-official-label">Status atual</span>' +
+            '<span style="font-size:11px;font-weight:800;color:' + col + ';">' + escapeHtml(stInfo.label) + '</span>';
+        }
+      });
+    };
+  }
+
+  var contestFiles = [];
+  var contestRows = [];
+
+  async function extractMoveMaisPdfPassages(arrayBuffer) {
+    if (!window.pdfjsLib) return [];
+    var pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    var extracted = [];
+
+    for (var p = 1; p <= pdf.numPages; p++) {
+      var page = await pdf.getPage(p);
+      var tc = await page.getTextContent();
+      var items = tc.items.map(function(it) {
+        return {
+          str: String(it.str || "").trim(),
+          x: it.transform ? it.transform[4] : 0,
+          y: it.transform ? it.transform[5] : 0
+        };
+      }).filter(function(it) { return it.str.length > 0; });
+
+      var anchors = items.filter(function(it) {
+        return it.x < 75 && /^\d{10,13}$/.test(it.str);
+      }).sort(function(a, b) { return b.y - a.y; });
+
+      anchors.forEach(function(anc, aIdx) {
+        var topBound = aIdx === 0 ? (anc.y + 24) : ((anchors[aIdx - 1].y + anc.y) / 2);
+        var botBound = aIdx === anchors.length - 1 ? (anc.y - 26) : ((anc.y + anchors[aIdx + 1].y) / 2);
+
+        var band = items.filter(function(it) { return it.y <= topBound && it.y >= botBound; })
+                        .sort(function(a, b) { return (Math.abs(b.y - a.y) > 2 ? (b.y - a.y) : (a.x - b.x)); });
+
+        var procTokens = [], occTokens = [], plateTokens = [], catTokens = [], concTokens = [], locTokens = [], valTokens = [];
+        band.forEach(function(w) {
+          if (w.x >= 72 && w.x < 148) procTokens.push(w.str);
+          else if (w.x >= 148 && w.x < 208) occTokens.push(w.str);
+          else if (w.x >= 260 && w.x < 312) plateTokens.push(w.str);
+          else if (w.x >= 312 && w.x < 362) catTokens.push(w.str);
+          else if (w.x >= 362 && w.x < 438) concTokens.push(w.str);
+          else if (w.x >= 438 && w.x < 508) locTokens.push(w.str);
+          else if (w.x >= 508 && w.x < 543) valTokens.push(w.str);
+        });
+
+        var plateStr = (plateTokens.join("").match(/[A-Z]{3}[0-9][A-Z0-9][0-9]{2}/i) || [plateTokens.join(" ")])[0].toUpperCase();
+        var catFull = catTokens.join(" ");
+        var axleMatch = catFull.match(/(\d+)\s*eixo/i) || catFull.match(/CAT0?(\d+)/i);
+        var axleNum = axleMatch ? axleMatch[1] : (catFull || "-");
+        var concStr = concTokens.join(" ").trim();
+        var locStr = locTokens.join(" ").replace(/\s*-\s*/g, " - ").trim();
+        var plazaFull = [concStr, locStr].filter(Boolean).join(" - ") || "-";
+
+        extracted.push({
+          txId: anc.str,
+          procDate: procTokens.join(" ").trim() || "-",
+          dateTime: occTokens.join(" ").trim() || procTokens.join(" ").trim() || "-",
+          plate: plateStr || "-",
+          axleCharged: axleNum,
+          plaza: plazaFull,
+          value: valTokens.join(" ").trim() || "-",
           axleCorrect: ""
         });
       });
     }
-    return rows;
+    return extracted;
   }
 
-  async function importContestFile(file) {
-    if (!file) return;
-    var b64 = await new Promise(function(res, rej) {
-      var rd = new FileReader();
-      rd.onload = function() { var s = String(rd.result || ""); res(s.indexOf(",") !== -1 ? s.split(",")[1] : s); };
-      rd.onerror = rej;
-      rd.readAsDataURL(file);
-    });
-    var ext = (file.name.split(".").pop() || "").toLowerCase();
-    var extracted = [];
-    try {
-      if ((ext === "xlsx" || ext === "xls") && window.XLSX) {
-        var ab = await file.arrayBuffer();
-        var wb = XLSX.read(ab, { type: "array" });
-        var csv = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: ";" });
-        extracted = parsePassagesFromText(csv);
-      } else if (ext === "pdf" && window.pdfjsLib) {
-        var pbuf = await file.arrayBuffer();
-        var pdf = await pdfjsLib.getDocument({ data: pbuf }).promise;
-        var ptxt = "";
-        for (var p = 1; p <= pdf.numPages; p++) {
-          var pg = await pdf.getPage(p);
-          var tc = await pg.getTextContent();
-          ptxt += tc.items.map(function(i) { return i.str; }).join(" ") + "\n";
-        }
-        extracted = parsePassagesFromText(ptxt);
-      } else {
-        var rawTxt = await file.text();
-        extracted = parsePassagesFromText(rawTxt);
-      }
-    } catch (e) { console.warn("Erro ao ler passagens:", e); }
+  function parseTabularContestText(text) {
+    var lines = String(text || "").split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+    if (lines.length < 2) return [];
+    var sep = lines[0].indexOf(";") !== -1 ? ";" : (lines[0].indexOf("\t") !== -1 ? "\t" : ",");
+    var hdr = lines[0].split(sep).map(function(h) { return h.replace(/^["']|["']$/g, "").trim().toLowerCase(); });
+    var iTx = hdr.findIndex(function(h) { return /transaction|^id$/i.test(h); });
+    var iPr = hdr.findIndex(function(h) { return /processamento/i.test(h); });
+    var iOc = hdr.findIndex(function(h) { return /ocorr[eê]ncia|data/i.test(h); });
+    var iPl = hdr.findIndex(function(h) { return /placa/i.test(h); });
+    var iCt = hdr.findIndex(function(h) { return /categoria|eixo/i.test(h); });
+    var iCn = hdr.findIndex(function(h) { return /concession[aá]ria|local|pra[cç]a/i.test(h); });
+    var iVl = hdr.findIndex(function(h) { return /valor/i.test(h); });
 
-    contestPassages = extracted;
-    contestAttachment = { name: file.name, mimeType: file.type || "application/octet-stream", base64: b64 };
-    renderContestPassagesList();
-    syncContestHiddenDesc();
-  }
-
-  function syncContestHiddenDesc() {
-    var descEl = document.getElementById("modalDescInput");
-    if (!descEl) return;
-    var sub = (document.getElementById("v109ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-    var obs = (document.getElementById("v109ContestObs") || {}).value || "";
-    var summaryLines = contestPassages.map(function(r) {
-      return "TX " + r.txId + " | Placa " + r.plate + " | " + r.dateTime + " | " + r.plaza + " | Cobrado: " + r.axleCharged + (sub === "DIVERGENCIA_EIXOS" ? (" -> Correto: " + (r.axleCorrect || "-")) : "");
-    });
-    descEl.value = (obs ? (obs.trim() + "\n") : "") + (summaryLines.length ? summaryLines.join("\n") : ("Arquivo anexado: " + (contestAttachment ? contestAttachment.name : "Contestação")));
-  }
-
-  function renderContestPassagesList() {
-    var statusEl = document.getElementById("v109ContestFileStatus");
-    var batchBar = document.getElementById("v109ContestBatchBar");
-    var listEl = document.getElementById("v109ContestRowsList");
-    var sub = (document.getElementById("v109ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-    if (statusEl) {
-      statusEl.textContent = contestAttachment
-        ? ("📎 " + contestAttachment.name + " • " + contestPassages.length + " passagem(ns) identificada(s)")
-        : "PDF, Excel (.xlsx/.xls), CSV ou TXT padronizado";
+    var out = [];
+    for (var r = 1; r < lines.length; r++) {
+      var cols = lines[r].split(sep).map(function(c) { return c.replace(/^["']|["']$/g, "").trim(); });
+      var pl = (iPl >= 0 ? cols[iPl] : lines[r]).match(/\b[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}\b/i);
+      if (!pl) continue;
+      var catRaw = iCt >= 0 ? cols[iCt] : "";
+      var axM = catRaw.match(/(\d+)\s*eixo/i) || catRaw.match(/CAT0?(\d+)/i) || catRaw.match(/\b(\d+)\b/);
+      out.push({
+        txId: iTx >= 0 ? (cols[iTx] || "-") : ((lines[r].match(/\b\d{10,13}\b/) || ["-"])[0]),
+        procDate: iPr >= 0 ? (cols[iPr] || "-") : "-",
+        dateTime: iOc >= 0 ? (cols[iOc] || "-") : "-",
+        plate: pl[0].replace("-", "").toUpperCase(),
+        axleCharged: axM ? axM[1] : (catRaw || "-"),
+        plaza: iCn >= 0 ? (cols[iCn] || "-") : "-",
+        value: iVl >= 0 ? (cols[iVl] || "-") : "-",
+        axleCorrect: ""
+      });
     }
-    if (batchBar) batchBar.style.display = (contestPassages.length > 0 && sub === "DIVERGENCIA_EIXOS") ? "flex" : "none";
+    return out;
+  }
+
+  async function handleContestFilesSelected(fileList) {
+    if (!fileList || !fileList.length) return;
+    for (var i = 0; i < fileList.length; i++) {
+      var file = fileList[i];
+      var b64 = await new Promise(function(res, rej) {
+        var rd = new FileReader();
+        rd.onload = function() { var s = String(rd.result || ""); res(s.indexOf(",") !== -1 ? s.split(",")[1] : s); };
+        rd.onerror = rej;
+        rd.readAsDataURL(file);
+      });
+
+      var ext = (file.name.split(".").pop() || "").toLowerCase();
+      var parsedRows = [];
+      try {
+        if (ext === "pdf") {
+          var buf = await file.arrayBuffer();
+          parsedRows = await extractMoveMaisPdfPassages(buf);
+        } else if ((ext === "xlsx" || ext === "xls") && window.XLSX) {
+          var ab = await file.arrayBuffer();
+          var wb = XLSX.read(ab, { type: "array" });
+          var csv = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: ";" });
+          parsedRows = parseTabularContestText(csv);
+        } else {
+          var txt = await file.text();
+          parsedRows = parseTabularContestText(txt);
+        }
+      } catch (err) {
+        console.warn("Falha ao ler arquivo de contestação:", err);
+      }
+
+      if (!contestFiles.some(function(f) { return f.name === file.name && f.size === file.size; })) {
+        contestFiles.push({ name: file.name, size: file.size, mimeType: file.type || "application/pdf", base64: b64 });
+      }
+      parsedRows.forEach(function(nr) {
+        var dup = contestRows.some(function(er) { return er.txId !== "-" && er.txId === nr.txId && er.plate === nr.plate; });
+        if (!dup) contestRows.push(nr);
+      });
+    }
+    renderContestModalRows();
+    syncContestInternalNoteOnly();
+  }
+
+  window.v110RemoveContestFile = function(idx) {
+    contestFiles.splice(idx, 1);
+    if (!contestFiles.length) contestRows = [];
+    renderContestModalRows();
+    syncContestInternalNoteOnly();
+  };
+
+  window.v110SetContestRowAxle = function(idx, val) {
+    if (contestRows[idx]) contestRows[idx].axleCorrect = val;
+  };
+
+  window.v110ApplyContestAxleAll = function() {
+    var v = (document.getElementById("v110MasterAxle") || {}).value;
+    if (!v) return;
+    contestRows.forEach(function(r) { r.axleCorrect = v; });
+    renderContestModalRows();
+  };
+
+  function syncContestInternalNoteOnly() {
+    var descEl = document.getElementById("modalDescInput");
+    var obsEl = document.getElementById("v110ContestInternalObs");
+    if (!descEl) return;
+    var obs = (obsEl ? obsEl.value : "").trim();
+    descEl.value = obs || ("Contestação registrada (" + contestRows.length + " passagem(ns)).");
+  }
+
+  function renderContestModalRows() {
+    var filesBox = document.getElementById("v110ContestFilesPills");
+    var batchBar = document.getElementById("v110ContestBatchBar");
+    var listEl = document.getElementById("v110ContestPlatesOnlyList");
+    var sub = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+
+    if (filesBox) {
+      filesBox.innerHTML = contestFiles.map(function(f, i) {
+        return '<div class="v68-file-pill" style="margin-top:5px;">' +
+                 '<span>📎 <strong>' + escapeHtml(f.name) + '</strong></span>' +
+                 '<button type="button" class="btn-stamp" onclick="window.v110RemoveContestFile(' + i + ')">✕</button>' +
+               '</div>';
+      }).join("");
+    }
+
+    if (batchBar) batchBar.style.display = (sub === "DIVERGENCIA_EIXOS" && contestRows.length > 0) ? "flex" : "none";
     if (!listEl) return;
-    if (!contestPassages.length) { listEl.innerHTML = ""; return; }
+    if (sub !== "DIVERGENCIA_EIXOS" || !contestRows.length) {
+      listEl.innerHTML = contestRows.length ? ('<div style="font-size:11.5px;color:var(--ref-green);">' + contestRows.length + ' passagem(ns) carregada(s) para envio.</div>') : "";
+      return;
+    }
 
-    listEl.innerHTML = contestPassages.map(function(r, idx) {
-      var rightCtrl = sub === "DIVERGENCIA_EIXOS"
-        ? ('<select class="field-select" onchange="window.v109SetRowAxle(' + idx + ', this.value)">' +
-             '<option value="">Eixo correto *</option>' +
-             [2,3,4,5,6,7,8,9,10].map(function(n) { return '<option value="' + n + '"' + (String(r.axleCorrect) === String(n) ? " selected" : "") + '>' + n + ' eixos</option>'; }).join("") +
-           '</select>')
-        : '<span style="font-size:11px;color:var(--tp-green);">Incluída</span>';
-
+    listEl.innerHTML = contestRows.map(function(r, idx) {
       return (
-        '<div class="v85-plate-row" style="grid-template-columns: 1fr 135px;">' +
-          '<div style="font-size:11.5px;line-height:1.4;">' +
-            '<strong>' + escapeHtml(r.plate) + '</strong> • <span style="font-family:var(--font-mono);">ID ' + escapeHtml(r.txId) + '</span> • ' + escapeHtml(r.dateTime) +
-            '<div style="color:var(--text-muted);font-size:11px;">' + escapeHtml(r.plaza) + ' • Eixo cobrado: <strong>' + escapeHtml(r.axleCharged) + '</strong></div>' +
+        '<div class="v85-plate-row" style="grid-template-columns: 1fr 145px;">' +
+          '<div style="font-size:12.5px;display:flex;align-items:center;gap:10px;">' +
+            '<strong>' + escapeHtml(r.plate) + '</strong>' +
+            '<span style="color:var(--text-muted);font-size:11.5px;">Eixo cobrado: <strong style="color:var(--ref-text);">' + escapeHtml(r.axleCharged) + '</strong></span>' +
           '</div>' +
-          rightCtrl +
+          '<select class="field-select" onchange="window.v110SetContestRowAxle(' + idx + ', this.value)">' +
+            '<option value="">Eixo correto *</option>' +
+            [2,3,4,5,6,7,8,9,10].map(function(n) {
+              return '<option value="' + n + '"' + (String(r.axleCorrect) === String(n) ? " selected" : "") + '>' + n + ' eixos</option>';
+            }).join("") +
+          '</select>' +
         '</div>'
       );
     }).join("");
   }
 
-  window.v109SetRowAxle = function(idx, val) {
-    if (contestPassages[idx]) contestPassages[idx].axleCorrect = val;
-    syncContestHiddenDesc();
-  };
-
-  window.v109ApplyBatchAxle = function() {
-    var v = (document.getElementById("v109BatchAxleSelect") || {}).value;
-    if (!v) return;
-    contestPassages.forEach(function(r) { r.axleCorrect = v; });
-    renderContestPassagesList();
-    syncContestHiddenDesc();
-  };
-
-  function ensureContestStep3Panel() {
+  function ensureContestStep3Dom() {
     var form = document.getElementById("newDemandForm");
-    if (!form || document.getElementById("v109ContestStep3Box")) return;
+    if (!form || document.getElementById("v110ContestBox")) return;
+
     var box = document.createElement("div");
-    box.id = "v109ContestStep3Box";
-    box.className = "form-col-full v68-vpo-section-block";
-    box.style.display = "none";
+    box.id = "v110ContestBox";
+    box.className = "form-col-full";
+    box.style.cssText = "display:none;flex-direction:column;gap:10px;";
     box.innerHTML =
-      '<div class="v68-vpo-block-title">Dados da Contestação</div>' +
+      '<div id="v110ContestEmailSlot"></div>' +
       '<div>' +
         '<label class="edit-label">Tipo de contestação *</label>' +
-        '<select class="edit-select" id="v109ContestSubtype" onchange="window.v109OnContestSubtypeChange()">' +
-          '<option value="DIVERGENCIA_EIXOS">Cobrança de eixo indevido (divergência de eixos)</option>' +
+        '<select class="edit-select" id="v110ContestSubtype" onchange="window.v110OnSubtypeChange()">' +
+          '<option value="DIVERGENCIA_EIXOS">Cobrança de eixo indevido</option>' +
           '<option value="DUPLICIDADE">Cobrança em duplicidade</option>' +
           '<option value="AUTUACAO">Autuação</option>' +
         '</select>' +
       '</div>' +
-      '<div>' +
-        '<label class="edit-label">Arquivo de passagens (ID Transaction, Placa, Praça/Concessionária, Eixo cobrado) *</label>' +
-        '<div class="v85-dropzone" id="v109ContestDropzone">' +
-          '<strong>📥 Arraste o arquivo aqui ou clique para importar</strong>' +
-          '<div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="v109ContestFileStatus">PDF, Excel (.xlsx/.xls), CSV ou TXT padronizado</div>' +
+      '<div id="v110ContestUploadSection" class="v68-vpo-section-block">' +
+        '<div class="v85-dropzone" id="v110ContestDropzone">' +
+          '<strong>📥 Arraste o(s) arquivo(s) aqui ou clique para importar</strong>' +
+          '<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Aceita 1 ou mais extratos PDF MoveMais, CSV ou Excel (de uma só vez ou um por vez)</div>' +
         '</div>' +
-        '<input type="file" id="v109ContestFileInput" accept=".csv,.xlsx,.xls,.pdf,.txt" style="display:none;" />' +
+        '<input type="file" id="v110ContestFileInput" accept=".pdf,.csv,.xlsx,.xls,.txt" multiple style="display:none;" />' +
+        '<div id="v110ContestFilesPills"></div>' +
+        '<div id="v110ContestBatchBar" style="display:none;gap:8px;align-items:center;margin-top:6px;">' +
+          '<select class="edit-select" id="v110MasterAxle" style="flex:1;">' +
+            '<option value="">Selecionar eixo correto para todas...</option>' +
+            [2,3,4,5,6,7,8,9,10].map(function(n) { return '<option value="' + n + '">' + n + ' eixos</option>'; }).join("") +
+          '</select>' +
+          '<button type="button" class="btn-stamp" onclick="window.v110ApplyContestAxleAll()">Aplicar em todas</button>' +
+        '</div>' +
+        '<div id="v110ContestPlatesOnlyList" style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto;margin-top:4px;"></div>' +
       '</div>' +
-      '<div id="v109ContestBatchBar" style="display:none;gap:8px;align-items:center;">' +
-        '<select class="edit-select" id="v109BatchAxleSelect" style="flex:1;">' +
-          '<option value="">Selecionar eixo correto para todas...</option>' +
-          [2,3,4,5,6,7,8,9,10].map(function(n) { return '<option value="' + n + '">' + n + ' eixos</option>'; }).join("") +
-        '</select>' +
-        '<button type="button" class="btn-stamp" onclick="window.v109ApplyBatchAxle()">Aplicar em todas</button>' +
-      '</div>' +
-      '<div id="v109ContestRowsList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>' +
       '<div>' +
-        '<label class="edit-label">Observações adicionais (opcional)</label>' +
-        '<textarea class="edit-textarea" id="v109ContestObs" rows="2" placeholder="Observação opcional..." oninput="window.v109SyncObs()"></textarea>' +
+        '<label class="edit-label">Informações adicionais / Observações (Nota interna — não vai no e-mail)</label>' +
+        '<textarea class="edit-textarea" id="v110ContestInternalObs" rows="2" placeholder="Anotação interna da equipe (opcional)..." oninput="window.v110SyncContestObs()"></textarea>' +
       '</div>';
 
     var summaryBox = document.getElementById("v59SummaryBox");
     if (summaryBox && summaryBox.parentNode === form) form.insertBefore(box, summaryBox);
     else form.appendChild(box);
 
-    var dz = document.getElementById("v109ContestDropzone");
-    var fi = document.getElementById("v109ContestFileInput");
+    var dz = document.getElementById("v110ContestDropzone");
+    var fi = document.getElementById("v110ContestFileInput");
     if (dz && fi) {
       dz.addEventListener("click", function() { fi.click(); });
       dz.addEventListener("dragover", function(e) { e.preventDefault(); dz.classList.add("is-dragover"); });
       dz.addEventListener("dragleave", function() { dz.classList.remove("is-dragover"); });
-      dz.addEventListener("drop", function(e) { e.preventDefault(); dz.classList.remove("is-dragover"); if (e.dataTransfer?.files?.[0]) importContestFile(e.dataTransfer.files[0]); });
-      fi.addEventListener("change", function() { if (fi.files?.[0]) importContestFile(fi.files[0]); });
+      dz.addEventListener("drop", function(e) {
+        e.preventDefault(); dz.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleContestFilesSelected(e.dataTransfer.files);
+      });
+      fi.addEventListener("change", function() {
+        if (fi.files && fi.files.length) handleContestFilesSelected(fi.files);
+        fi.value = "";
+      });
     }
   }
 
-  window.v109OnContestSubtypeChange = function() { renderContestPassagesList(); syncContestHiddenDesc(); };
-  window.v109SyncObs = syncContestHiddenDesc;
+  window.v110OnSubtypeChange = function() { renderContestModalRows(); syncContestInternalNoteOnly(); };
+  window.v110SyncContestObs = syncContestInternalNoteOnly;
 
-  function syncModalStep3ForContest() {
-    ensureContestStep3Panel();
+  function syncContestWizardView() {
+    attachPhoneMasks();
+    ensureContestStep3Dom();
     var form = document.getElementById("newDemandForm");
-    var panel = document.getElementById("v109ContestStep3Box");
-    if (!form || !panel) return;
+    var box = document.getElementById("v110ContestBox");
+    if (!form || !box) return;
 
-    // Nunca exibir campo de Data de Retorno / Calcular data estimada na abertura do card
     var retInp = document.getElementById("modalReturnDateInput");
     if (retInp && retInp.parentElement) retInp.parentElement.style.display = "none";
-    var calcBtn = document.getElementById("btnCalculateReturnDate");
-    if (calcBtn) calcBtn.style.display = "none";
 
     var prod = String(document.getElementById("modalProductSelect")?.value || "").toUpperCase();
     var serv = String(document.getElementById("modalServiceSelect")?.value || "");
-    var activeStepEl = form.querySelector(".v59-step-indicator.active");
-    var isStep3 = activeStepEl && /3|dados/i.test(activeStepEl.textContent || "");
+    var activeStep = form.querySelector(".v59-step-indicator.active");
+    var stepText = activeStep ? (activeStep.textContent || "") : "";
+    var isStep2 = /2|classifica/i.test(stepText);
+    var isStep3 = /3|dados/i.test(stepText);
 
-    // Na Etapa 2 de Contestação, restringe Parceiro a MoveMais ou ConnectCar (padrão MoveMais)
     var terSel = document.getElementById("modalTerceiroSelect");
-    var isStep2 = activeStepEl && /2|classifica/i.test(activeStepEl.textContent || "");
-    if (terSel && serv === "Contestação" && isStep2) {
-      Array.from(terSel.options).forEach(function(opt) {
-        if (!opt.value) return;
-        opt.style.display = (opt.value === "MoveMais" || opt.value === "ConnectCar") ? "" : "none";
+    if (terSel && isStep2 && serv === "Contestação") {
+      Array.from(terSel.options).forEach(function(o) {
+        if (!o.value) return;
+        o.style.display = (o.value === "MoveMais" || o.value === "ConnectCar") ? "" : "none";
       });
       if (terSel.value !== "MoveMais" && terSel.value !== "ConnectCar") terSel.value = "MoveMais";
     } else if (terSel && isStep2) {
-      Array.from(terSel.options).forEach(function(opt) { opt.style.display = ""; });
+      Array.from(terSel.options).forEach(function(o) { optShow(o); });
     }
+    function optShow(o) { o.style.display = ""; }
+
+    var emailInp = document.getElementById("modalClientEmailInput");
+    var emailWrap = emailInp ? emailInp.parentElement : null;
 
     if (prod.indexOf("PED") !== -1 && serv === "Contestação" && isStep3) {
+      var emailSlot = document.getElementById("v110ContestEmailSlot");
+      if (emailSlot && emailWrap && emailWrap.parentElement !== emailSlot) emailSlot.appendChild(emailWrap);
+      if (emailWrap) emailWrap.style.display = "block";
+
       var hc = document.getElementById("v45HelperContainer");
       if (hc) hc.style.display = "none";
       var descWrap = document.getElementById("modalDescInput")?.parentElement;
       if (descWrap) descWrap.style.display = "none";
-      panel.style.display = "flex";
+
+      syncContestInternalNoteOnly();
+      box.style.display = "flex";
     } else {
-      panel.style.display = "none";
+      box.style.display = "none";
     }
   }
 
-  // Anexa contestRows e contestAttachment no POST ao registrar Contestação
+  var origOpenNewModal = window.openNewModal;
+  if (typeof origOpenNewModal === "function") {
+    window.openNewModal = function() {
+      contestFiles = [];
+      contestRows = [];
+      var r = origOpenNewModal.apply(this, arguments);
+      var obsEl = document.getElementById("v110ContestInternalObs");
+      if (obsEl) obsEl.value = "";
+      renderContestModalRows();
+      setTimeout(syncContestWizardView, 20);
+      return r;
+    };
+  }
+
   var origFetch = window.fetch;
   window.fetch = function(url, opts) {
     try {
       if (opts && typeof opts.body === "string" && opts.body.indexOf('"action":"create"') !== -1) {
         var parsed = JSON.parse(opts.body);
-        if (parsed && parsed.ticket && parsed.ticket.solicitacao === "Contestação") {
-          parsed.contestRows = contestPassages;
-          parsed.contestAttachment = contestAttachment;
-          parsed.ticket.contestSubtype = (document.getElementById("v109ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
-          parsed.ticket.vpoPlates = contestPassages.map(function(r) { return r.plate; }).filter(Boolean).join(", ");
-          if (contestPassages[0]) {
-            parsed.ticket.contestTransactionId = contestPassages[0].txId || "";
-            parsed.ticket.contestAxleCharged = contestPassages[0].axleCharged || "";
-          }
-          if (contestAttachment) {
-            parsed.ticket.contestPdfName = contestAttachment.name;
-            parsed.ticket.contestPdfBase64 = contestAttachment.base64;
+        if (parsed && parsed.ticket) {
+          if (parsed.ticket.contact) parsed.ticket.contact = formatPhoneStateDddNumber(parsed.ticket.contact);
+          parsed.internalNotesOnly = true;
+          if (parsed.vpoExtraNotes) parsed.vpoExtraNotes = "";
+
+          if (parsed.ticket.solicitacao === "Contestação") {
+            var internalObs = (document.getElementById("v110ContestInternalObs")?.value || "").trim();
+            var op = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(parsed.ticket.operator) : (parsed.ticket.operator || "Operador");
+            parsed.ticket.description = internalObs ? ("[" + nowStampWithSeconds() + " - " + op + " • Nota]: " + internalObs) : "";
+            parsed.ticket.contestSubtype = (document.getElementById("v110ContestSubtype") || {}).value || "DIVERGENCIA_EIXOS";
+            parsed.ticket.vpoPlates = Array.from(new Set(contestRows.map(function(r) { return r.plate; }).filter(Boolean))).join(", ");
+            if (contestRows[0]) {
+              parsed.ticket.contestTransactionId = contestRows[0].txId || "";
+              parsed.ticket.contestAxleCharged = contestRows[0].axleCharged || "";
+            }
+            parsed.contestRows = contestRows;
+            parsed.contestAttachments = contestFiles.map(function(f) {
+              return { name: f.name, mimeType: f.mimeType, base64: f.base64 };
+            });
+            parsed.contestObservation = "";
+            parsed.contestObservationInEmail = false;
+            parsed.notifyClient = !!String(parsed.ticket.clientEmail || "").trim();
+            parsed.notifyPartner = true;
+
+            window.allTickets = (window.allTickets || []).map(function(tk) {
+              return tk.id === parsed.ticket.id ? Object.assign({}, tk, {
+                description: parsed.ticket.description,
+                vpoPlates: parsed.ticket.vpoPlates,
+                contestTransactionId: parsed.ticket.contestTransactionId
+              }) : tk;
+            });
+            if (typeof saveStoredTickets === "function") saveStoredTickets();
+          } else if (parsed.ticket.description && !/^\[/.test(parsed.ticket.description)) {
+            var opG = typeof window.v61CleanOperatorName === "function" ? window.v61CleanOperatorName(parsed.ticket.operator) : (parsed.ticket.operator || "Operador");
+            parsed.ticket.description = "[" + nowStampWithSeconds() + " - " + opG + " • Nota]: " + parsed.ticket.description.trim();
           }
           opts = Object.assign({}, opts, { body: JSON.stringify(parsed) });
         }
@@ -15673,60 +16240,11 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     return origFetch.call(this, url, opts);
   };
 
-  // Hook único e limpo no openDrawer (sem duplicar histórico, atualizando status e SLA recolhido)
-  var origOpenDrawer = window.openDrawer;
-  window.openDrawer = function(ticket, keepViewMode) {
-    var res = origOpenDrawer.apply(this, arguments);
-    var t = window.activeSelectedTicket || ticket;
-    if (!t) return res;
-
-    // Atualiza status no topo do drawer
-    var stLabel = resolveCleanCardStatus(t);
-    var tabBtn = document.getElementById("btnDrawerTabResumo");
-    if (tabBtn) tabBtn.textContent = stLabel;
-
-    // Bloco discreto recolhido "Informações adicionais / Acordo SLA" para Contestação (30 dias MoveMais)
-    var resumoPane = document.getElementById("drawerTabPaneResumo");
-    var slaAccordion = document.getElementById("v109SlaDetailsAccordion");
-    if (resumoPane && t.solicitacao === "Contestação") {
-      var due30 = typeof getOfficialDeadline === "function" ? getOfficialDeadline(t) : "";
-      if (!slaAccordion) {
-        slaAccordion = document.createElement("details");
-        slaAccordion.id = "v109SlaDetailsAccordion";
-        slaAccordion.style.cssText = "background:var(--ref-bg-card);border:1px solid var(--ref-border);border-radius:8px;padding:8px 12px;font-size:11.5px;";
-        resumoPane.insertBefore(slaAccordion, document.getElementById("v61ResumoObsContainer") || resumoPane.lastChild);
-      }
-      slaAccordion.style.display = "block";
-      slaAccordion.innerHTML =
-        '<summary style="cursor:pointer;font-weight:700;color:var(--text-muted);user-select:none;">Informações adicionais (SLA interno MoveMais)</summary>' +
-        '<div style="margin-top:8px;color:var(--text-secondary);display:flex;justify-content:space-between;">' +
-          '<span>Acordo SLA Operadora: <strong>30 dias corridos</strong></span>' +
-          '<span>Referência interna: <strong>' + escapeHtml(due30 || "-") + '</strong></span>' +
-        '</div>';
-    } else if (slaAccordion) {
-      slaAccordion.style.display = "none";
-    }
-
-    // Remove barra avulsa "Retorno cliente" antiga se o chat já está integrado
-    var oldRetBar = document.getElementById("v70ResumoClientReturnBar");
-    if (oldRetBar) oldRetBar.style.display = "none";
-
-    upgradeNativeChatComposer(t);
-    return res;
-  };
-
-  var origOpenNewModal = window.openNewModal;
-  window.openNewModal = function() {
-    contestPassages = [];
-    contestAttachment = null;
-    var r = origOpenNewModal.apply(this, arguments);
-    setTimeout(syncModalStep3ForContest, 20);
-    return r;
-  };
-
-  document.addEventListener("click", function() { setTimeout(syncModalStep3ForContest, 20); });
-  document.addEventListener("change", function() { setTimeout(syncModalStep3ForContest, 20); });
+  document.addEventListener("click", function() { setTimeout(syncContestWizardView, 20); });
+  document.addEventListener("change", function() { setTimeout(syncContestWizardView, 20); });
+  if (typeof window.renderAll === "function") window.renderAll();
 })();
 </script>
+
 </body>
 </html>
