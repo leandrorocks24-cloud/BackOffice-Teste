@@ -15683,7 +15683,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
                   '</span>' +
                   '<span class="v66-chat-time">' + escapeHtml(en.timeDisp) + '</span>' +
                 '</div>' +
-                '<div class="v66-chat-text">' + escapeHtml(shownText) + '</div>' +
+                '<div class="v66-chat-text" data-full-text="' + escapeHtml(en.fullBody) + '" data-summary-text="' + escapeHtml(en.summaryBody) + '">' + escapeHtml(shownText) + '</div>' +
               '</div>' +
             '</div>'
           );
@@ -15755,10 +15755,23 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
   };
 
-  window.v110ToggleEmailExpand = function(entryId) {
-    drawerDraftState.expandedEmails[entryId] = !drawerDraftState.expandedEmails[entryId];
+  window.v110ToggleEmailExpand = function(entryId, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var nextState = !drawerDraftState.expandedEmails[entryId];
+    drawerDraftState.expandedEmails[entryId] = nextState;
     var ta = document.getElementById("v66QuickChatInput");
     if (ta) drawerDraftState.text = ta.value;
+
+    var bubble = document.querySelector('.v66-chat-bubble[data-entry-id="' + entryId + '"]');
+    if (bubble) {
+      bubble.classList.toggle("is-collapsed", !nextState);
+      var hint = bubble.querySelector(".v110-expand-hint");
+      if (hint) hint.textContent = nextState ? "▴ Recolher" : "▾ Ver";
+      var txtEl = bubble.querySelector(".v66-chat-text");
+      if (txtEl && txtEl.dataset.fullText) {
+        txtEl.textContent = nextState ? txtEl.dataset.fullText : (txtEl.dataset.summaryText || txtEl.dataset.fullText);
+      }
+    }
     if (window.activeSelectedTicket) renderOrderedDrawerLayout(window.activeSelectedTicket, true);
   };
 
