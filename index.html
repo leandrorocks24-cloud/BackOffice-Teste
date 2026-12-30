@@ -7975,7 +7975,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
         }
 
         hasLoadedFromSheet = true;
-        if (Array.isArray(resp.nps)) { allNpsRecords = resp.nps; }
         var delList = getDeletedIds();
         var delChanged = false;
         if (Array.isArray(resp.deletedIds)) {
@@ -9983,38 +9982,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     // =========================================================================
     // VISÃO GERENCIAL & PROJEÇÃO
     // =========================================================================
-    
-    var allNpsRecords = [];
-    function getNpsStatsForTickets(ticketList) {
-      var ids = {};
-      (ticketList || []).forEach(function(t) { if (t && t.id) ids[String(t.id).trim()] = true; });
-      var list = (allNpsRecords || []).filter(function(n) {
-        return !ticketList || ticketList.length === 0 || !!ids[String(n.ticketId || '').trim()];
-      });
-      var totalAnswered = list.length;
-      var sum = 0;
-      var promoters = 0;
-      var detractors = 0;
-      list.forEach(function(n) {
-        var sc = Number(n.score || 0);
-        if (sc >= 1 && sc <= 5) {
-          sum += sc;
-          if (sc >= 5) promoters++;
-          if (sc <= 2) detractors++;
-        }
-      });
-      var avg = totalAnswered > 0 ? (sum / totalAnswered) : null;
-      var denom = (ticketList && ticketList.length > 0) ? ticketList.length : totalAnswered;
-      var responseRate = denom > 0 ? Math.round((totalAnswered / denom) * 100) : 0;
-      return {
-        answered: totalAnswered,
-        avg: avg,
-        promoters: promoters,
-        detractors: detractors,
-        responseRate: responseRate
-      };
-    }
-
     var biFilterProduct = '';
     var biFilterThird = '';
     var biFilterPartnerType = '';
@@ -10195,17 +10162,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var overallAvg = biAverage(completed);
       var totalAuto = completed.filter(isTicketAutoClosedBi).length;
       var overallAutoPct = totalCompleted > 0 ? Math.round((totalAuto / totalCompleted) * 100) : 0;
-      var npsStats = getNpsStatsForTickets(completed);
-      var biKpisEl = document.getElementById('biExecutiveKpis');
-      if (biKpisEl) {
-        var npsAvgTxt = npsStats.avg !== null ? (npsStats.avg.toFixed(1).replace('.', ',') + ' / 5') : '—';
-        biKpisEl.innerHTML =
-          '<div class="tp-bi-kpi-card"><span class="tp-bi-kpi-label">Concluídos</span><strong class="tp-bi-kpi-val">' + totalCompleted + '</strong><span class="tp-bi-kpi-sub">Ext: ' + extCount + ' · Int: ' + intCount + '</span></div>' +
-          '<div class="tp-bi-kpi-card"><span class="tp-bi-kpi-label">% Automação</span><strong class="tp-bi-kpi-val">' + overallAutoPct + '%</strong><span class="tp-bi-kpi-sub">' + totalAuto + ' fechos automáticos</span></div>' +
-          '<div class="tp-bi-kpi-card"><span class="tp-bi-kpi-label">SLA Médio</span><strong class="tp-bi-kpi-val">' + formatBiDays(overallAvg) + '</strong><span class="tp-bi-kpi-sub">Aderência: ' + adherenceText + '</span></div>' +
-          '<div class="tp-bi-kpi-card"><span class="tp-bi-kpi-label">Nota NPS (CSAT)</span><strong class="tp-bi-kpi-val">' + npsAvgTxt + '</strong><span class="tp-bi-kpi-sub">Promotores (5): ' + npsStats.promoters + '</span></div>' +
-          '<div class="tp-bi-kpi-card"><span class="tp-bi-kpi-label">Qtd. Respondida</span><strong class="tp-bi-kpi-val">' + npsStats.answered + '</strong><span class="tp-bi-kpi-sub">Taxa: ' + npsStats.responseRate + '% · Detratores: ' + npsStats.detractors + '</span></div>';
-      }
 
       var formalTickets = completed.filter(function(t) {
         return biOfficialDays(normalizeProduct(t.product), getDisplaySolicitation(t)) !== null &&
