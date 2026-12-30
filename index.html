@@ -15659,13 +15659,13 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       : entries.map(function(en) {
           var st = window.v61GetOperatorStyle(en.author);
           var initial = String(en.author || "•").charAt(0).toUpperCase();
-          var isExpanded = !!drawerDraftState.expandedEmails[en.idKey];
+         var isExpanded = !!drawerDraftState.expandedEmails[en.idKey];
+          var needsExpandControl = (en.fullBody.indexOf("\n") !== -1 || en.fullBody.length > 96);
           var bubbleCls = "v66-chat-bubble" +
             (en.isSuccess ? " is-success" : (en.isWarn ? " is-partner-warn" : (en.isEmail ? " is-mail" : ""))) +
-            (en.isEmail ? (" is-clickable-mail" + (isExpanded ? "" : " is-collapsed")) : "");
-          var clickAttr = needsExpandControl ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\')" title="Clique para expandir ou recolher o e-mail completo"') : "";
-          var shownText = (!en.isEmail || isExpanded) ? en.fullBody : en.summaryBody;
-          var needsExpandControl = en.isEmail && (en.fullBody.indexOf("\n") !== -1 || en.fullBody.length > 78);
+            (needsExpandControl ? (" is-clickable-mail" + (isExpanded ? "" : " is-collapsed")) : "");
+          var clickAttr = needsExpandControl ? (' onclick="window.v110ToggleEmailExpand(\'' + en.idKey + '\', event)" title="Clique para expandir ou recolher a mensagem completa"') : "";
+          var shownText = (!needsExpandControl || isExpanded) ? en.fullBody : en.summaryBody;
           var expandBadge = needsExpandControl
             ? ('<span class="v110-expand-hint">' + (isExpanded ? "▴ Recolher" : "▾ Ver") + '</span>')
             : "";
