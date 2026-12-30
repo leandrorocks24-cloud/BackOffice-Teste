@@ -5545,6 +5545,70 @@ svg:not(.xmas-tree-svg):not(.xmas-santa-hat) line {
   color: #06130b !important;
   animation: v75BellPulse 1.4s ease-in-out infinite;
 }
+    /* BI EXECUTIVO CONSOLIDADO (VISÃO NATIVA) */
+#viewPaneReport .tp-bi-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+#viewPaneReport .tp-bi-kpi-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+body.theme-light #viewPaneReport .tp-bi-kpi-card {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+}
+#viewPaneReport .tp-bi-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #94A3B8);
+}
+#viewPaneReport .tp-bi-kpi-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-primary, #F8FAFC);
+  font-family: 'JetBrains Mono', monospace;
+}
+body.theme-light #viewPaneReport .tp-bi-kpi-val {
+  color: #0F172A;
+}
+#viewPaneReport .tp-bi-kpi-sub {
+  font-size: 11px;
+  color: var(--text-muted, #94A3B8);
+}
+#viewPaneReport .tp-sla-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+#viewPaneReport .tp-sla-pill.is-ok {
+  background: rgba(0, 214, 89, 0.14);
+  color: #00D659;
+}
+#viewPaneReport .tp-sla-pill.is-warn {
+  background: rgba(248, 113, 113, 0.15);
+  color: #F87171;
+}
+#viewPaneReport .tp-sla-pill.is-neutral {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94A3B8;
+}
+#viewPaneReport tr.tp-row-selected td {
+  background: rgba(0, 214, 89, 0.09) !important;
+}
 </style>
 
 
@@ -6314,21 +6378,70 @@ table.dense-table tbody tr:hover td,
         <label>Produto <select id="biFilterProduct" onchange="applyBiFilters()"><option value="">Todos os produtos</option><option value="PEDÁGIO">Pedágio</option><option value="ABASTECIMENTO">Abastecimento</option><option value="MANUTENÇÃO">Manutenção</option></select></label>
         <button type="button" class="bi-clear-btn" onclick="clearBiFilters()">Limpar filtros</button>
       </div>
-      <section class="bi-section bi-section-macro">
-        <div class="bi-section-heading"><div><span class="bi-step">01</span><div><h2>Resultado por parceiro</h2><p>Indicadores executivos separados entre parceiros externos e setores internos. Clique em um parceiro para filtrar.</p></div></div><span class="bi-section-note">MACRO POR PARCEIRO</span></div>
-        <div id="biProductCards"></div>
-      </section>
+      <div id="biExecutiveKpis" class="tp-bi-kpi-grid"></div>
+
       <section class="bi-section">
-        <div class="bi-section-heading"><div><span class="bi-step bi-step-blue">02</span><div><h2>Comparativo de desempenho por parceiro</h2><p>Volume concluído, participação na operação, SLA médio e distribuição por produto.</p></div></div><span class="bi-section-note">RANKING DE PARCEIROS</span></div>
+        <div class="bi-section-heading">
+          <div>
+            <span class="bi-step">01</span>
+            <div>
+              <h2>Matriz consolidada por parceiro</h2>
+              <p>Externos e setores internos unificados sem duplicação. Clique numa linha para filtrar por parceiro.</p>
+            </div>
+          </div>
+          <span class="bi-section-note">DESEMPENHO & AUTOMAÇÃO</span>
+        </div>
         <div id="biPartnerVolumeChart" class="bi-horizontal-chart" style="margin-bottom:16px;"></div>
-        <div class="bi-compact-table-wrap"><table class="bi-data-table"><thead><tr><th>Parceiro</th><th>Classificação</th><th>Volume concluído</th><th>SLA médio</th><th>Composição por produto</th></tr></thead><tbody id="biPartnerBody"></tbody></table></div>
+        <div class="bi-compact-table-wrap">
+          <table class="bi-data-table">
+            <thead>
+              <tr>
+                <th>Parceiro</th>
+                <th>Classificação</th>
+                <th>Concluídos</th>
+                <th>% Automação</th>
+                <th class="th-sla-medio">SLA médio</th>
+                <th>Composição por produto</th>
+              </tr>
+            </thead>
+            <tbody id="biPartnerBody"></tbody>
+          </table>
+        </div>
       </section>
+
       <section class="bi-section">
-        <div class="bi-section-heading"><div><span class="bi-step bi-step-purple">03</span><div><h2>Solicitações por parceiro</h2><p>Detalhamento das solicitações atendidas por cada parceiro e seus respectivos tempos médios.</p></div></div><span class="bi-section-note">VISÃO ANALÍTICA</span></div>
-        <div class="bi-micro-toolbar"><span id="biSolicitationCount">—</span><span>O SLA oficial é exibido somente nas solicitações com prazo formal.</span></div>
-        <div class="bi-compact-table-wrap"><table class="bi-data-table"><thead><tr><th>Parceiro</th><th>Solicitação</th><th class="th-product-muted">Produto</th><th>Volume concluído</th><th class="th-sla-medio">SLA médio</th><th class="th-sla-oficial">SLA oficial</th></tr></thead><tbody id="biSolicitationBody"></tbody></table></div>
+        <div class="bi-section-heading">
+          <div>
+            <span class="bi-step bi-step-purple">02</span>
+            <div>
+              <h2>Solicitações e aderência ao SLA oficial</h2>
+              <p>Tempos médios por tipo de solicitação comparados com o prazo formal acordado.</p>
+            </div>
+          </div>
+          <span class="bi-section-note">VISÃO ANALÍTICA</span>
+        </div>
+        <div class="bi-micro-toolbar">
+          <span id="biSolicitationCount">—</span>
+          <span>O status compara o SLA médio real com o SLA oficial quando há prazo formal definido.</span>
+        </div>
+        <div class="bi-compact-table-wrap">
+          <table class="bi-data-table">
+            <thead>
+              <tr>
+                <th>Parceiro</th>
+                <th>Solicitação</th>
+                <th class="th-product-muted">Produto</th>
+                <th>Concluídos</th>
+                <th class="th-sla-medio">SLA médio</th>
+                <th class="th-sla-oficial">SLA oficial</th>
+                <th>Status SLA</th>
+              </tr>
+            </thead>
+            <tbody id="biSolicitationBody"></tbody>
+          </table>
+        </div>
       </section>
-      <div class="bi-footnote">SLA médio calculado a partir das demandas concluídas com duração registrada. O SLA oficial é o prazo formal do parceiro; não representa o SLA do operador da ferramenta.</div>
+      <div class="bi-footnote">SLA médio calculado sobre todas as demandas concluídas com duração registada. Fechos automáticos contabilizam retornos processados via leitura de e-mail.</div>
     </div>
 
     <!-- TELA 4: PROJEÇÃO DA FILA -->
@@ -9908,8 +10021,16 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
     function formatBiDays(value) { return value === null || !isFinite(value) ? '—' : value.toFixed(1).replace('.', ',') + ' dias'; }
     function biAverage(items) {
-      var vals=items.filter(function(t){return t.solicitacao !== 'Isenção' && t.durationDays!==null && t.durationDays!==undefined && t.durationDays!=='';}).map(function(t){return Number(t.durationDays);}).filter(function(v){return isFinite(v) && v >= 0;});
-      return vals.length ? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+   var vals=items.filter(function(t){return t.durationDays!==null && t.durationDays!==undefined && t.durationDays!=='';}).map(function(t){return Number(t.durationDays);}).filter(function(v){return !isNaN(v) && v >= 0;});
+   return vals.length ? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+ }
+ function isTicketAutoClosedBi(t) {
+   if (!t) return false;
+   if (String(t.autoClosedAt || '').trim() || String(t.autoClosedReason || '').trim()) return true;
+   if (t.isAutoReturn === true || String(t.isAutoReturn) === 'true') return true;
+   var desc = String(t.description || '');
+   return /enviada automaticamente ao cliente e card conclu[ií]do|enviado automaticamente ao cliente.*card conclu[ií]do|AUTO_PROCEDENTE/i.test(desc);
+ }
     }
     function biOfficialDays(product, service) {
       var p=normalizeProduct(product), s=String(service||'');
@@ -9995,130 +10116,182 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
     }
 
     function renderSlaReport() {
-      var completed=getBiFilteredTickets('Concluído');
+      var completed = getBiFilteredTickets('Concluído');
       var totalCompleted = completed.length;
-      var period=document.getElementById('biPeriodCaption');
-      if(period) {
+      var period = document.getElementById('biPeriodCaption');
+      if (period) {
         var partsCap = [];
-        if (biFilterFrom || biFilterTo) partsCap.push((biFilterFrom||'Início')+' — '+(biFilterTo||'Hoje'));
+        if (biFilterFrom || biFilterTo) partsCap.push((biFilterFrom || 'Início') + ' — ' + (biFilterTo || 'Hoje'));
         else partsCap.push('Todo o histórico');
         if (biFilterThird) partsCap.push('Parceiro: ' + biFilterThird);
         if (biFilterPartnerType) partsCap.push(biFilterPartnerType + 's');
+        if (biFilterProduct) partsCap.push(biFilterProduct);
         period.textContent = partsCap.join(' · ');
       }
 
-      var knownPartners=['MoveMais','T.I','Financeiro','ConnectCar','Cadastro','Control','Outros'];
-      var dynamicPartners = Array.from(new Set(completed.map(function(t){ return getTicketThird(t) || 'Outros'; })));
+      var knownPartners = ['MoveMais', 'Conect', 'ConnectCar', 'T.I', 'Financeiro', 'Cadastro', 'Control', 'Outros'];
+      var dynamicPartners = Array.from(new Set(completed.map(function(t) { return getTicketThird(t) || 'Outros'; })));
       var allPartnerNames = knownPartners.slice();
-      dynamicPartners.forEach(function(dp){ if (allPartnerNames.indexOf(dp) === -1) allPartnerNames.push(dp); });
+      dynamicPartners.forEach(function(dp) { if (allPartnerNames.indexOf(dp) === -1) allPartnerNames.push(dp); });
 
-      var partnerRows=allPartnerNames.filter(function(n){
+      var partnerRows = allPartnerNames.filter(function(n) {
         if (biFilterThird && n !== biFilterThird) return false;
         if (biFilterPartnerType && getPartnerType(n) !== biFilterPartnerType) return false;
         return true;
-      }).map(function(n){
-        var list=completed.filter(function(t){return (getTicketThird(t) || 'Outros')===n;});
+      }).map(function(n) {
+        var list = completed.filter(function(t) { return (getTicketThird(t) || 'Outros') === n; });
+        var autoCount = list.filter(isTicketAutoClosedBi).length;
         var share = totalCompleted > 0 ? Math.round((list.length / totalCompleted) * 100) : 0;
+        var autoPct = list.length > 0 ? Math.round((autoCount / list.length) * 100) : 0;
         return {
           name: n,
           type: getPartnerType(n),
           count: list.length,
+          autoCount: autoCount,
+          autoPct: autoPct,
           share: share,
           avg: biAverage(list),
           items: list,
           breakdown: formatPartnerProductBreakdown(list)
         };
-      }).filter(function(r){return r.count>0;}).sort(function(a,b){return b.count-a.count || a.name.localeCompare(b.name,'pt-BR');});
+      }).filter(function(r) { return r.count > 0; }).sort(function(a, b) {
+        return b.count - a.count || a.name.localeCompare(b.name, 'pt-BR');
+      });
 
-      var extList=completed.filter(function(t){return getPartnerType(getTicketThird(t))==='Externo';});
-      var intList=completed.filter(function(t){return getPartnerType(getTicketThird(t))==='Interno';});
-      var extShare = totalCompleted > 0 ? Math.round((extList.length / totalCompleted) * 100) : 0;
-      var intShare = totalCompleted > 0 ? Math.round((intList.length / totalCompleted) * 100) : 0;
-      var extNames=Array.from(new Set(extList.map(function(t){return getTicketThird(t);}))).join(', ') || 'Ex.: MoveMais, ConnectCar';
-      var intNames=Array.from(new Set(intList.map(function(t){return getTicketThird(t);}))).join(', ') || 'Ex.: T.I, Financeiro, Cadastro, Control';
+      var extCount = completed.filter(function(t) { return getPartnerType(getTicketThird(t)) === 'Externo'; }).length;
+      var intCount = totalCompleted - extCount;
+      var overallAvg = biAverage(completed);
+      var totalAuto = completed.filter(isTicketAutoClosedBi).length;
+      var overallAutoPct = totalCompleted > 0 ? Math.round((totalAuto / totalCompleted) * 100) : 0;
 
-      var productCards=document.getElementById('biProductCards');
-      if(productCards){
-        var extPartners = partnerRows.filter(function(r){ return r.type === 'Externo'; });
-        var intPartners = partnerRows.filter(function(r){ return r.type === 'Interno'; });
-        var extActiveClass = biFilterPartnerType === 'Externo' ? ' bi-card-selected' : '';
-        var intActiveClass = biFilterPartnerType === 'Interno' ? ' bi-card-selected' : '';
+      var formalTickets = completed.filter(function(t) {
+        return biOfficialDays(normalizeProduct(t.product), getDisplaySolicitation(t)) !== null &&
+               t.durationDays !== null && t.durationDays !== undefined && t.durationDays !== '';
+      });
+      var withinFormal = formalTickets.filter(function(t) {
+        var lim = biOfficialDays(normalizeProduct(t.product), getDisplaySolicitation(t));
+        return Number(t.durationDays) <= lim;
+      }).length;
+      var adherenceText = formalTickets.length > 0
+        ? (Math.round((withinFormal / formalTickets.length) * 100) + '%')
+        : '—';
 
-        function renderSubPartnerCard(r) {
-          var isExt = r.type === 'Externo';
-          var isSelected = biFilterThird === r.name ? ' bi-card-selected' : '';
-          return '<article class="bi-product-card bi-product-clickable bi-nested-card' + isSelected + '" data-partner="' + escapeHtml(r.name) + '" onclick="selectBiPartner(this.getAttribute(\'data-partner\'))" title="Clique para filtrar por ' + escapeHtml(r.name) + '">' +
-            '<div class="bi-product-card-top"><span>' + escapeHtml(r.name) + '</span><span class="bi-type-badge ' + (isExt ? 'ext' : 'int') + '">' + r.share + '%</span></div>' +
-            '<div class="bi-product-kpis"><div><strong>' + r.count + '</strong><small>Concluídos</small></div><div><strong>' + formatBiDays(r.avg) + '</strong><small>SLA médio</small></div></div>' +
-            '<div class="bi-product-card-foot">' + escapeHtml(r.breakdown) + '</div>' +
-          '</article>';
-        }
+      var groups = {};
+      completed.forEach(function(t) {
+        var service = getDisplaySolicitation(t) || 'Outros';
+        var product = normalizeProduct(t.product) || 'Não informado';
+        var third = getTicketThird(t) || 'Outros';
+        var key = third + '|' + service;
+        if (!groups[key]) groups[key] = { service: service, third: third, products: {}, items: [] };
+        groups[key].products[product] = true;
+        groups[key].items.push(t);
+      });
 
-        var extCardsHtml = extPartners.length
-          ? '<div class="bi-group-subgrid">' + extPartners.map(renderSubPartnerCard).join('') + '</div>'
-          : '<div class="bi-empty">Sem demandas de parceiros externos no período.</div>';
+      var micro = Object.keys(groups).map(function(k) {
+        var r = groups[k];
+        var prodList = Object.keys(r.products).sort();
+        var prodLabel = prodList.join(' • ');
+        var official = null;
+        prodList.forEach(function(p) { var o = biOfficialDays(p, r.service); if (o) official = o; });
+        var avgVal = biAverage(r.items);
+        var overSla = (official !== null && avgVal !== null && avgVal > official);
+        return {
+          service: r.service,
+          product: prodLabel,
+          third: r.third,
+          count: r.items.length,
+          avg: avgVal,
+          official: official,
+          overSla: overSla
+        };
+      }).sort(function(a, b) {
+        return (b.overSla ? 1 : 0) - (a.overSla ? 1 : 0) || b.count - a.count || a.third.localeCompare(b.third, 'pt-BR');
+      });
 
-        var intCardsHtml = intPartners.length
-          ? '<div class="bi-group-subgrid">' + intPartners.map(renderSubPartnerCard).join('') + '</div>'
-          : '<div class="bi-empty">Sem demandas de setores internos no período.</div>';
+      var bottlenecksCount = micro.filter(function(m) { return m.overSla; }).length;
 
-        productCards.innerHTML =
-          '<div class="bi-groups-split">' +
-            '<div class="bi-group-box bi-group-external">' +
-              '<div class="bi-group-box-head' + extActiveClass + '" data-partner-type="Externo" onclick="selectBiPartnerType(this.getAttribute(\'data-partner-type\'))" title="Clique para filtrar somente parceiros externos">' +
-                '<div class="bi-group-title-wrap"><span class="bi-group-kicker">PARCEIROS EXTERNOS</span><strong>' + extList.length + ' concluídos · SLA médio ' + formatBiDays(biAverage(extList)) + '</strong></div>' +
-                '<span class="bi-type-badge ext">' + extShare + '% do total</span>' +
-              '</div>' +
-              extCardsHtml +
-            '</div>' +
-            '<div class="bi-group-box bi-group-internal">' +
-              '<div class="bi-group-box-head' + intActiveClass + '" data-partner-type="Interno" onclick="selectBiPartnerType(this.getAttribute(\'data-partner-type\'))" title="Clique para filtrar somente setores internos">' +
-                '<div class="bi-group-title-wrap"><span class="bi-group-kicker">SETORES INTERNOS (T.I, Financeiro, Cadastro, Control)</span><strong>' + intList.length + ' concluídos · SLA médio ' + formatBiDays(biAverage(intList)) + '</strong></div>' +
-                '<span class="bi-type-badge int">' + intShare + '% do total</span>' +
-              '</div>' +
-              intCardsHtml +
-            '</div>' +
+      var kpiHost = document.getElementById('biExecutiveKpis');
+      if (kpiHost) {
+        kpiHost.innerHTML =
+          '<div class="tp-bi-kpi-card">' +
+            '<span class="tp-bi-kpi-label">Concluídos no período</span>' +
+            '<strong class="tp-bi-kpi-val">' + totalCompleted + '</strong>' +
+            '<span class="tp-bi-kpi-sub">' + extCount + ' externos · ' + intCount + ' internos</span>' +
+          '</div>' +
+          '<div class="tp-bi-kpi-card">' +
+            '<span class="tp-bi-kpi-label">SLA médio geral</span>' +
+            '<strong class="tp-bi-kpi-val">' + formatBiDays(overallAvg) + '</strong>' +
+            '<span class="tp-bi-kpi-sub">Tempo médio até conclusão</span>' +
+          '</div>' +
+          '<div class="tp-bi-kpi-card">' +
+            '<span class="tp-bi-kpi-label">% Fecho automático</span>' +
+            '<strong class="tp-bi-kpi-val">' + overallAutoPct + '%</strong>' +
+            '<span class="tp-bi-kpi-sub">' + totalAuto + ' de ' + totalCompleted + ' concluídos via automação</span>' +
+          '</div>' +
+          '<div class="tp-bi-kpi-card">' +
+            '<span class="tp-bi-kpi-label">Aderência ao SLA oficial</span>' +
+            '<strong class="tp-bi-kpi-val">' + adherenceText + '</strong>' +
+            '<span class="tp-bi-kpi-sub">' + (formalTickets.length ? (withinFormal + '/' + formalTickets.length + ' dentro do prazo formal') : 'Sem demandas com prazo formal no filtro') + '</span>' +
+          '</div>' +
+          '<div class="tp-bi-kpi-card">' +
+            '<span class="tp-bi-kpi-label">Solicitações acima do SLA</span>' +
+            '<strong class="tp-bi-kpi-val">' + bottlenecksCount + '</strong>' +
+            '<span class="tp-bi-kpi-sub">Combinações parceiro/serviço fora da meta</span>' +
           '</div>';
       }
 
       var partnerChartEl = document.getElementById('biPartnerVolumeChart');
       if (partnerChartEl) {
-        renderBiBars(partnerChartEl, partnerRows.map(function(r){ return { label: r.name + ' (' + r.type + ')', count: r.count }; }), 'label', 'count', 'bi-fill-cyan');
+        renderBiBars(
+          partnerChartEl,
+          partnerRows.map(function(r) { return { label: r.name + ' (' + r.type + ')', count: r.count }; }),
+          'label',
+          'count',
+          'bi-fill-blue'
+        );
       }
 
-      var partnerBody=document.getElementById('biPartnerBody');
-      if(partnerBody){
-        partnerBody.innerHTML=partnerRows.length?partnerRows.map(function(r){
+      var partnerBody = document.getElementById('biPartnerBody');
+      if (partnerBody) {
+        partnerBody.innerHTML = partnerRows.length ? partnerRows.map(function(r) {
           var isExt = r.type === 'Externo';
-          return '<tr style="cursor:pointer;" data-partner="' + escapeHtml(r.name) + '" onclick="selectBiPartner(this.getAttribute(\'data-partner\'))">' +
-            '<td><span class="bi-partner-tag">'+escapeHtml(r.name)+'</span></td>' +
-            '<td><span class="bi-type-badge '+(isExt?'ext':'int')+'">'+r.type+'</span></td>' +
-            '<td><strong>'+r.count+'</strong> <span style="color:var(--text-muted); font-size:10px;">('+r.share+'%)</span></td>' +
-            '<td class="td-sla-medio">'+formatBiDays(r.avg)+'</td>' +
-            '<td><span class="sla-product-muted">'+escapeHtml(r.breakdown)+'</span></td>' +
+          var selCls = biFilterThird === r.name ? ' class="tp-row-selected"' : '';
+          return '<tr' + selCls + ' style="cursor:pointer;" data-partner="' + escapeHtml(r.name) + '" onclick="selectBiPartner(this.getAttribute(\'data-partner\'))">' +
+            '<td><span class="bi-partner-tag">' + escapeHtml(r.name) + '</span></td>' +
+            '<td><span class="bi-type-badge ' + (isExt ? 'ext' : 'int') + '">' + r.type + '</span></td>' +
+            '<td><strong>' + r.count + '</strong> <span style="color:var(--text-muted); font-size:10px;">(' + r.share + '%)</span></td>' +
+            '<td><strong>' + r.autoPct + '%</strong> <span style="color:var(--text-muted); font-size:10px;">(' + r.autoCount + ')</span></td>' +
+            '<td class="td-sla-medio">' + formatBiDays(r.avg) + '</td>' +
+            '<td><span class="sla-product-muted">' + escapeHtml(r.breakdown) + '</span></td>' +
           '</tr>';
-        }).join(''):'<tr><td colspan="5">Sem demandas concluídas para os filtros selecionados.</td></tr>';
+        }).join('') : '<tr><td colspan="6">Sem demandas concluídas para os filtros selecionados.</td></tr>';
       }
 
-      var groups={};completed.forEach(function(t){
-        var service=getDisplaySolicitation(t)||'Outros';
-        var product=normalizeProduct(t.product)||'Não informado';
-        var third=getTicketThird(t)||'Outros';
-        var key=third+'|'+service;
-        if(!groups[key]) groups[key]={service:service,third:third,products:{},items:[]};
-        groups[key].products[product]=true;
-        groups[key].items.push(t);
-      });
-      var micro=Object.keys(groups).map(function(k){
-        var r=groups[k];
-        var prodList=Object.keys(r.products).sort();
-        var prodLabel=prodList.join(' • ');
-        var official=null;
-        prodList.forEach(function(p){ var o=biOfficialDays(p,r.service); if(o) official=o; });
-        return {service:r.service,product:prodLabel,third:r.third,count:r.items.length,avg:biAverage(r.items),official:official};
-      }).sort(function(a,b){return b.count-a.count||a.third.localeCompare(b.third,'pt-BR')||a.service.localeCompare(b.service,'pt-BR');});
-      var microBody=document.getElementById('biSolicitationBody');if(microBody)microBody.innerHTML=micro.length?micro.map(function(r){return '<tr><td><span class="bi-partner-tag">'+escapeHtml(r.third)+'</span></td><td><strong>'+escapeHtml(r.service)+'</strong></td><td><span class="sla-product-muted">'+escapeHtml(r.product)+'</span></td><td><strong>'+r.count+'</strong></td><td class="td-sla-medio">'+formatBiDays(r.avg)+'</td><td class="td-sla-oficial">'+(r.official?r.official+' dias '+(r.service.indexOf('fora da TAG') !== -1 ? 'úteis' : 'corridos'):'<span class="bi-no-sla">Não definido</span>')+'</td></tr>';}).join(''):'<tr><td colspan="6">Sem solicitações concluídas para os filtros selecionados.</td></tr>';
-      var microCount=document.getElementById('biSolicitationCount');if(microCount)microCount.textContent=micro.length+' combinações de parceiro e solicitação';
+      var microBody = document.getElementById('biSolicitationBody');
+      if (microBody) {
+        microBody.innerHTML = micro.length ? micro.map(function(r) {
+          var statusPill = '<span class="tp-sla-pill is-neutral">Sem meta formal</span>';
+          if (r.official !== null && r.avg !== null) {
+            var diff = +(r.avg - r.official).toFixed(1);
+            statusPill = diff <= 0
+              ? '<span class="tp-sla-pill is-ok">Dentro da meta (' + String(diff).replace('.', ',') + 'd)</span>'
+              : '<span class="tp-sla-pill is-warn">+' + String(diff).replace('.', ',') + 'd acima</span>';
+          }
+          return '<tr>' +
+            '<td><span class="bi-partner-tag">' + escapeHtml(r.third) + '</span></td>' +
+            '<td><strong>' + escapeHtml(r.service) + '</strong></td>' +
+            '<td><span class="sla-product-muted">' + escapeHtml(r.product) + '</span></td>' +
+            '<td><strong>' + r.count + '</strong></td>' +
+            '<td class="td-sla-medio">' + formatBiDays(r.avg) + '</td>' +
+            '<td class="td-sla-oficial">' + (r.official ? (r.official + ' dias') : '—') + '</td>' +
+            '<td>' + statusPill + '</td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="7">Sem solicitações concluídas para os filtros selecionados.</td></tr>';
+      }
+
+      var microCount = document.getElementById('biSolicitationCount');
+      if (microCount) microCount.textContent = micro.length + ' combinações de parceiro e solicitação';
+    }
     }
 
 // Atalho global (ESC fechar modais)
