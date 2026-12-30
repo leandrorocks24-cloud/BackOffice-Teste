@@ -10031,7 +10031,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
    var desc = String(t.description || '');
    return /enviada automaticamente ao cliente e card conclu[ií]do|enviado automaticamente ao cliente.*card conclu[ií]do|AUTO_PROCEDENTE/i.test(desc);
  }
-    }
     function biOfficialDays(product, service) {
       var p=normalizeProduct(product), s=String(service||'');
       if (p==='PEDÁGIO' && s==='Contestação') return 30;
@@ -10292,8 +10291,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7C8vzv6umg
       var microCount = document.getElementById('biSolicitationCount');
       if (microCount) microCount.textContent = micro.length + ' combinações de parceiro e solicitação';
     }
-    }
-
 // Atalho global (ESC fechar modais)
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' || e.keyCode === 27) {
